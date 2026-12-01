@@ -286,54 +286,72 @@
           <!-- Desktop / tablette : tableau classique -->
           <div class="table-responsive d-none d-md-block">
             <table class="table mb-0 items-table" [class.items-table--tdm]="authService.isTdm">
+              <colgroup *ngIf="authService.isTdm">
+                <col class="il-col-id">
+                <col class="il-col-titre">
+                <col class="il-col-type">
+                <col class="il-col-priorite">
+                <col class="il-col-isbn">
+                <col class="il-col-bib">
+                <col class="il-col-fonds">
+                <col class="il-col-demandeur">
+                <col class="il-col-statut-acq">
+                <col class="il-col-suivi">
+                <col class="il-col-oclc">
+                <col class="il-col-catalogue">
+                <col class="il-col-date">
+                <col class="il-col-actions">
+              </colgroup>
               <thead class="table-light">
                 <tr>
-                  <th class="col-id sortable-col" (click)="sortBy('item_id')">
-                    {{ 'items.col-id' | translate }} <i class="bi {{ getSortIcon('item_id') }} ms-1"></i>
+                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-id sortable-col" (click)="sortBy('item_id')">
+                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-id' | translate }}</span><i class="bi {{ getSortIcon('item_id') }}"></i></span>
                   </th>
-                  <th class="col-titre sortable-col" (click)="sortBy('titre_document')">
-                    {{ 'items.col-titre' | translate }} <i class="bi {{ getSortIcon('titre_document') }} ms-1"></i>
+                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-titre sortable-col" (click)="sortBy('titre_document')">
+                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-titre' | translate }}</span><i class="bi {{ getSortIcon('titre_document') }}"></i></span>
                   </th>
-                  <th class="col-type sortable-col" (click)="sortBy('formulaire_type')">
-                    {{ 'items.col-type' | translate }} <i class="bi {{ getSortIcon('formulaire_type') }} ms-1"></i>
+                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-type sortable-col" (click)="sortBy('formulaire_type')">
+                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-type' | translate }}</span><i class="bi {{ getSortIcon('formulaire_type') }}"></i></span>
                   </th>
-                  <th class="col-priorite sortable-col" (click)="sortBy('priorite_demande')">
-                    {{ 'items.col-priorite' | translate }} <i class="bi {{ getSortIcon('priorite_demande') }} ms-1"></i>
+                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-priorite sortable-col" (click)="sortBy('priorite_demande')">
+                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-priorite' | translate }}</span><i class="bi {{ getSortIcon('priorite_demande') }}"></i></span>
                   </th>
-                  <th class="col-isbn sortable-col" (click)="sortBy('isbn_issn')">
-                    {{ 'items.col-isbn' | translate }} <i class="bi {{ getSortIcon('isbn_issn') }} ms-1"></i>
+                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-isbn sortable-col" (click)="sortBy('isbn_issn')">
+                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-isbn' | translate }}</span><i class="bi {{ getSortIcon('isbn_issn') }}"></i></span>
                   </th>
-                  <th class="col-bib sortable-col" (click)="sortBy('bibliotheque')">
-                    {{ 'items.col-bib' | translate }} <i class="bi {{ getSortIcon('bibliotheque') }} ms-1"></i>
+                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-bib sortable-col" (click)="sortBy('bibliotheque')">
+                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-bib' | translate }}</span><i class="bi {{ getSortIcon('bibliotheque') }}"></i></span>
                   </th>
-                  <th class="col-fonds sortable-col" (click)="sortBy('fonds_budgetaire')">
-                    {{ 'items.col-fonds' | translate }} <i class="bi {{ getSortIcon('fonds_budgetaire') }} ms-1"></i>
+                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-fonds sortable-col" (click)="sortBy('fonds_budgetaire')">
+                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-fonds' | translate }}</span><i class="bi {{ getSortIcon('fonds_budgetaire') }}"></i></span>
                   </th>
-                  <th class="col-demandeur sortable-col" (click)="sortBy('demandeur')">
-                    {{ 'items.col-demandeur' | translate }} <i class="bi {{ getSortIcon('demandeur') }} ms-1"></i>
+                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-demandeur sortable-col" (click)="sortBy('demandeur')">
+                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-demandeur' | translate }}</span><i class="bi {{ getSortIcon('demandeur') }}"></i></span>
                   </th>
-                  <th class="col-statut-bib sortable-col" (click)="sortBy('statut_bibliotheque')">
-                    {{ 'items.col-statut-bib' | translate }} <i class="bi {{ getSortIcon('statut_bibliotheque') }} ms-1"></i>
+                  <th *ngIf="!authService.isTdm" class="col-statut-bib sortable-col" (click)="sortBy('statut_bibliotheque')">
+                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-statut-bib' | translate }}</span><i class="bi {{ getSortIcon('statut_bibliotheque') }}"></i></span>
                   </th>
-                  <th class="col-statut-acq sortable-col" (click)="sortBy('statut_acq')">
-                    {{ 'items.col-statut-acq' | translate }} <i class="bi {{ getSortIcon('statut_acq') }} ms-1"></i>
+                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-statut-acq sortable-col" (click)="sortBy('statut_acq')">
+                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-statut-acq' | translate }}</span><i class="bi {{ getSortIcon('statut_acq') }}"></i></span>
                   </th>
-                  <th class="col-suivi sortable-col" (click)="sortBy('suivi_acq')">
-                    {{ 'items.col-suivi' | translate }} <i class="bi {{ getSortIcon('suivi_acq') }} ms-1"></i>
+                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-suivi sortable-col" (click)="sortBy('suivi_acq')">
+                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-suivi' | translate }}</span><i class="bi {{ getSortIcon('suivi_acq') }}"></i></span>
                   </th>
-                  <ng-container *ngIf="authService.isTdm">
-                    <th class="col-oclc sortable-col" (click)="sortBy('note_dtdm')">
-                      {{ 'item-formulaire.note-dtdm' | translate }} <i class="bi {{ getSortIcon('note_dtdm') }} ms-1"></i>
-                    </th>
-                    <th class="col-catalogue sortable-col" (click)="sortBy('catalogue')">
-                      {{ 'item-formulaire.suivi-catalogage' | translate }} <i class="bi {{ getSortIcon('catalogue') }} ms-1"></i>
-                    </th>
-                    <th class="col-note-interne">{{ 'item-formulaire.note-interne-dtdm' | translate }}</th>
-                  </ng-container>
-                  <th class="col-date sortable-col" (click)="sortBy('date_modification')">
-                    {{ 'items.col-date' | translate }} <i class="bi {{ getSortIcon('date_modification') }} ms-1"></i>
+                  <!-- Profil TDM : mêmes colonnes que l'Admin (sauf Statut biblio.), plus le groupe
+                       « TDM » au-dessus de ses 2 colonnes -->
+                  <th *ngIf="authService.isTdm" colspan="2" class="il-th-groupe">TDM</th>
+                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-date sortable-col" (click)="sortBy('date_modification')">
+                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-date' | translate }}</span><i class="bi {{ getSortIcon('date_modification') }}"></i></span>
                   </th>
-                  <th class="col-actions text-center">{{ 'items.col-actions' | translate }}</th>
+                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-actions text-center">{{ 'items.col-actions' | translate }}</th>
+                </tr>
+                <tr *ngIf="authService.isTdm" class="il-th-sous">
+                  <th class="sortable-col" (click)="sortBy('note_dtdm')">
+                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-tdm-oclc' | translate }}</span><i class="bi {{ getSortIcon('note_dtdm') }}"></i></span>
+                  </th>
+                  <th class="sortable-col" (click)="sortBy('catalogue')">
+                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-tdm-catalogage' | translate }}</span><i class="bi {{ getSortIcon('catalogue') }}"></i></span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -386,7 +404,7 @@
                       <i class="bi bi-person"></i> {{ item.saisie_par_nom }}
                     </div>
                   </td>
-                  <td class="col-statut-bib">
+                  <td *ngIf="!authService.isTdm" class="col-statut-bib">
                     <span *ngIf="item.statut_bibliotheque" class="badge" [ngClass]="getStatutBiblioBadgeClass(item.statut_bibliotheque)">
                       {{ getStatutBiblioLabel(item.statut_bibliotheque) }}
                     </span>
@@ -403,18 +421,23 @@
                     <ng-template #noSuivi><span class="text-muted">—</span></ng-template>
                   </td>
                   <ng-container *ngIf="authService.isTdm">
-                    <td class="col-oclc">{{ item.note_dtdm || '—' }}</td>
-                    <td class="col-catalogue">
-                      <span *ngIf="item.catalogue; else sansCatalogue" class="badge badge-statut-acq align-self-start">{{ item.catalogue }}</span>
-                      <ng-template #sansCatalogue><span class="text-muted">—</span></ng-template>
+                    <td class="col-oclc">
+                      <span *ngIf="item.note_dtdm; else sansOclc">{{ item.note_dtdm }}</span>
+                      <ng-template #sansOclc><span class="text-muted">—</span></ng-template>
                     </td>
-                    <td class="col-note-interne">
-                      <div class="il-note-interne" *ngIf="item.note_interne_dtdm; else sansNote" [title]="item.note_interne_dtdm">{{ item.note_interne_dtdm }}</div>
-                      <ng-template #sansNote><span class="text-muted">—</span></ng-template>
+                    <td class="col-catalogue">
+                      <span *ngIf="item.catalogue; else sansCatalogue" class="badge badge-statut-acq">{{ item.catalogue }}</span>
+                      <ng-template #sansCatalogue><span class="text-muted">—</span></ng-template>
+                      <!-- Note interne : icône sous le suivi, texte complet dans une boîte d'information -->
+                      <button *ngIf="item.note_interne_dtdm" type="button" class="il-note-btn"
+                              (click)="voirNoteInterne(item)" [title]="'items.col-tdm-note' | translate">
+                        <i class="bi bi-sticky"></i> {{ 'items.col-tdm-note' | translate }}
+                      </button>
                     </td>
                   </ng-container>
                   <td class="col-date">
-                    <div>{{ formatDate(item.date_modification || item.date_creation) }}</div>
+                    <div>{{ formatJour(item.date_modification || item.date_creation) }}</div>
+                    <div class="il-heure">{{ formatHeure(item.date_modification || item.date_creation) }}</div>
                     <div class="il-qui" *ngIf="item.utilisateur_modification" title="Modifiée par">
                       <i class="bi bi-pencil"></i> {{ item.utilisateur_modification }}
                     </div>

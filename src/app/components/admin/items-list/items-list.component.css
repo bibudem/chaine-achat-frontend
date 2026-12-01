@@ -196,18 +196,18 @@
 
 /* 13 colonnes — total ≈ 100% */
 .col-id          { width: 4%;  }
-.col-titre       { width: 9%;  }
+.col-titre       { width: 11%; }
 .col-type        { width: 7%;  }
 .col-priorite    { width: 6%;  }
-.col-isbn        { width: 6%;  }
+.col-isbn        { width: 7%;  }
 .col-bib         { width: 7%;  }
-.col-fonds       { width: 4%;  }
-.col-demandeur   { width: 7%;  }
-.col-statut-bib  { width: 9%;  }
-.col-statut-acq  { width: 9%;  }
+.col-fonds       { width: 6%;  }
+.col-demandeur   { width: 8%;  }
+.col-statut-bib  { width: 8%;  }
+.col-statut-acq  { width: 7%;  }
 .col-suivi       { width: 9%;  }
-.col-date        { width: 10%; }
-.col-actions     { width: 12%; }
+.col-date        { width: 9%;  }
+.col-actions     { width: 11%; }
 
 /* Précision de la demande (Modification et CCOL), affichée sous le titre */
 .il-titre-precision { margin-top: 2px; color: #3a6ea5; white-space: normal; }
@@ -254,10 +254,10 @@
   border-bottom:   1.5px solid #e2e8f0;
   border-top:      none;
   color:           #64748b;
-  font-size:       .7rem;
-  font-weight:     700;
-  text-transform:  uppercase;
-  letter-spacing:  .06em;
+  font-size:       .78rem;
+  font-weight:     600;
+  text-transform:  none;   /* libellés en casse de phrase (Titre, Dern. mise à jour…) */
+  letter-spacing:  0;
   white-space:     nowrap;
   vertical-align:  middle;
   padding:         .6rem .65rem;
@@ -274,9 +274,12 @@
   white-space:    normal;
 }
 .items-table tbody tr:last-child td { border-bottom: none; }
-.items-table td.col-id      { white-space: nowrap; vertical-align: middle; }
-.items-table td.col-date    { white-space: nowrap; vertical-align: middle; color: #64748b; }
-.items-table td.col-actions { white-space: nowrap; vertical-align: middle; }
+.items-table td.col-id      { white-space: nowrap; }
+/* Fonds : code court (ex. MO-093), jamais coupé au tiret */
+.items-table td.col-fonds   { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.items-table td.col-date    { white-space: nowrap; color: #475569; line-height: 1.35; }
+.il-heure { margin-top: 1px; font-size: .78rem; color: #94a3b8; }
+.items-table td.col-actions { white-space: nowrap; padding-top: .45rem; }
 .items-table td.col-titre .fw-semibold { font-weight: 500; }
 
 /* Hover sur les lignes */
@@ -337,11 +340,16 @@
   font-weight:  600;
   max-width:    100%;
   white-space:  normal;
-  word-break:   break-word;
+  word-break:   normal;
+  overflow-wrap: break-word;
   display:      inline-block;
   border-radius: 5px;
   padding:      .22rem .5rem;
+  line-height:  1.3;
+  text-align:   left;
 }
+/* Statut ACQ, Suivi ACQ, Suivi catalogage : badges plus légers (texte souvent sur 2 lignes) */
+.items-table .badge-statut-acq { font-weight: 500; background: #f8fafc; padding: .18rem .45rem; }
 
 /* Pagination */
 .pagination-wrapper {
@@ -463,29 +471,49 @@
 .il-tdm-filtre__label { font-size: .8rem; color: #475569; white-space: nowrap; }
 .il-tdm-filtre .filterbar__select { min-width: 120px; }
 
-/* ── Profil TDM : colonnes Numéro OCLC, Suivi Catalogage et Note interne (16 colonnes ≈ 100 %) ── */
-.items-table--tdm .col-id          { width: 4%; }
-.items-table--tdm .col-titre       { width: 9%; }
-.items-table--tdm .col-type        { width: 6%; }
-.items-table--tdm .col-priorite    { width: 5%; }
-.items-table--tdm .col-isbn        { width: 5%; }
-.items-table--tdm .col-bib         { width: 6%; }
-.items-table--tdm .col-fonds       { width: 4%; }
-.items-table--tdm .col-demandeur   { width: 6%; }
-.items-table--tdm .col-statut-bib  { width: 6%; }
-.items-table--tdm .col-statut-acq  { width: 6%; }
-.items-table--tdm .col-suivi       { width: 6%; }
-.items-table--tdm .col-oclc        { width: 7%; }
-.items-table--tdm .col-catalogue   { width: 7%; }
-.items-table--tdm .col-note-interne{ width: 9%; }
-.items-table--tdm .col-date        { width: 7%; }
-.items-table--tdm .col-actions     { width: 7%; }
-.items-table th.col-oclc,
-.items-table th.col-catalogue,
-.items-table th.col-note-interne { white-space: normal; line-height: 1.2; }
-.items-table td.col-oclc { word-break: break-word; }
-/* Note interne : 3 lignes max, texte complet au survol */
-.il-note-interne {
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
-  overflow: hidden; white-space: pre-line; font-size: .82rem; color: #475569;
+/* ── En-têtes : libellé et flèche de tri dans un même bloc (flèche à droite, centrée) ── */
+.il-th { display: inline-flex; align-items: center; gap: .3rem; max-width: 100%; }
+.il-th__lbl { min-width: 0; }
+.il-th > i { flex-shrink: 0; font-size: .72rem; opacity: .6; }
+.sortable-col:hover .il-th > i { opacity: 1; }
+
+/* ── Profil TDM : mêmes colonnes que l'Admin (sauf Statut biblio.) + groupe « TDM »
+   (14 colonnes = 100 %) ── */
+.il-col-id           { width: 4%; }
+.il-col-titre        { width: 12%; }
+.il-col-type         { width: 7%; }
+.il-col-priorite     { width: 6%; }
+.il-col-isbn         { width: 7%; }
+.il-col-bib          { width: 8%; }
+.il-col-fonds        { width: 5%; }
+.il-col-demandeur    { width: 8%; }
+.il-col-statut-acq   { width: 7%; }
+.il-col-suivi        { width: 8%; }
+.il-col-oclc         { width: 7%; }
+.il-col-catalogue    { width: 8%; }
+.il-col-date         { width: 8%; }
+.il-col-actions      { width: 5%; }
+/* Actions du profil TDM (Consulter, Décision) : marges réduites pour tenir dans 5 % */
+.items-table--tdm td.col-actions, .items-table--tdm th.col-actions { padding-left: .3rem; padding-right: .3rem; }
+
+/* Libellés longs sur 2 lignes, sans chevauchement ; tous les en-têtes centrés verticalement */
+.items-table--tdm thead th { white-space: normal; line-height: 1.25; vertical-align: middle; }
+/* Groupe « TDM » et sa ligne de sous-colonnes */
+.items-table--tdm thead th.il-th-groupe {
+  text-align: center; color: #3a6ea5; background: #f1f6fb;
+  border-bottom: 1px solid #dbe5f0; padding: .35rem .65rem;
 }
+.items-table--tdm thead tr.il-th-sous th {
+  background: #f6f9fc; font-size: .74rem; padding: .4rem .65rem;
+}
+.items-table--tdm td { word-break: normal; overflow-wrap: break-word; }
+.items-table--tdm td.col-oclc { overflow-wrap: anywhere; }
+.items-table--tdm .badge { white-space: normal; text-align: left; line-height: 1.25; }
+
+/* Note interne TDM : lien discret sous le suivi catalogage, ouvre une boîte d'information */
+.il-note-btn {
+  display: inline-flex; align-items: center; gap: .3rem; margin-top: .35rem; padding: 0;
+  border: 0; background: none; font-size: .76rem; color: #3a6ea5; cursor: pointer;
+}
+.il-note-btn:hover { color: #1d4f86; text-decoration: underline; }
+.il-note-btn:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; border-radius: 3px; }

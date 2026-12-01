@@ -9,6 +9,7 @@ import { AuthService } from '../../../services/auth.service';
 import { ReponsesService } from '../../../services/reponses.service';
 import { BibliothequesService } from '../../../services/bibliotheques.service';
 import { FondsBudgetairesService } from '../../../services/fonds-budgetaires.service';
+import { TranslateService } from '@ngx-translate/core';
 
 interface FavoriFilter {
   nom: string;
@@ -241,7 +242,8 @@ export class ItemsListComponent implements OnInit, OnDestroy {
     public  authService:     AuthService,
     private reponsesService: ReponsesService,
     private bibliothequesService: BibliothequesService,
-    private fondsService: FondsBudgetairesService
+    private fondsService: FondsBudgetairesService,
+    private translate: TranslateService
   ) {}
 
   ngOnInit(): void {
@@ -643,6 +645,19 @@ export class ItemsListComponent implements OnInit, OnDestroy {
     } catch { return dateString; }
   }
 
+  /** Colonne « Dern. mise à jour » : jour (ex. 25 nov. 2026) et heure (14 h 23) sur 2 lignes. */
+  formatJour(dateString?: string): string {
+    if (!dateString) return 'Non spécifié';
+    const d = new Date(dateString);
+    return isNaN(d.getTime()) ? dateString : d.toLocaleDateString('fr-CA', { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  formatHeure(dateString?: string): string {
+    if (!dateString) return '';
+    const d = new Date(dateString);
+    return isNaN(d.getTime()) ? '' : d.toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' });
+  }
+
   /** Statut Bibliothèque (onglet Recherche, code de couleur) : gris tant que la demande est
    *  encore en traitement en bibliothèque (l'équipe ACQ ne devrait pas la modifier), vert
    *  une fois réellement soumise aux ACQ. */
@@ -663,6 +678,12 @@ export class ItemsListComponent implements OnInit, OnDestroy {
       'Archives de monographies': 'ARCH_MONO'
     };
     return abbreviations[category] || category.substring(0, 4).toUpperCase();
+  }
+
+  /** Profil TDM : affiche la note interne TDM d'un item dans une boîte d'information. */
+  voirNoteInterne(item: Item): void {
+    if (!item.note_interne_dtdm) return;
+    this.dialogService.showInfo(item.note_interne_dtdm, `${this.translate.instant('items.col-tdm-note')} — #${item.item_id}`);
   }
 
   getFormatSupport(format?: string): string {
