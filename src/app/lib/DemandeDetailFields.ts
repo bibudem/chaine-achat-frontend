@@ -48,7 +48,7 @@ export const FIELD_LABELS: Record<string, string> = {
   localisation_emplacement: 'Localisation / Emplacement',
   nombre_titres_inclus: 'Nombre de titres inclus',
   personne_a_aviser_courriel: 'Personne à aviser (courriel)',
-  creation_notice_dtdm: 'Création notice DTDM',
+  creation_notice_dtdm: 'Création de notice TDM',
   reserve_cours: 'Réserve de cours',
   reserve_cours_sigle: 'Sigle du cours',
   reserve_cours_session: 'Session',

@@ -40,7 +40,7 @@
                 [routerLink]="['/statut-decision']" [queryParams]="{item_id: item.item_id}">
           <i class="bi bi-clipboard-check me-1"></i>{{ 'item-detail.decision-acq' | translate }}
         </button>
-        <button *ngIf="authService.isGestion && item.creation_notice_dtdm != null"
+        <button *ngIf="authService.isGestion"
                 class="btn btn-outline-secondary btn-sm"
                 [routerLink]="['/statut-decision']" [queryParams]="{item_id: item.item_id, tab: 'tdm'}">
           <i class="bi bi-journal-bookmark me-1"></i>{{ 'tdm-decision.onglet-choix-notice' | translate }}
@@ -828,13 +828,13 @@
         </div>
 
         <!-- ── Section : TDM – Choix de notice ─────────────── -->
-        <div class="itd-card" *ngIf="item.creation_notice_dtdm != null">
+        <div class="itd-card" *ngIf="item.creation_notice_dtdm != null || item.note_dtdm || item.note_interne_dtdm || item.catalogue">
           <div class="itd-card__header">
             <i class="bi bi-journal-bookmark me-2"></i>{{ 'tdm-decision.onglet-choix-notice' | translate }}
           </div>
           <div class="itd-card__body">
             <div class="row g-3">
-              <div class="col-md-3">
+              <div class="col-md-3" *ngIf="item.creation_notice_dtdm != null">
                 <div class="itd-field">
                   <span class="itd-field__label">{{ 'item-detail.notice-dtdm' | translate }}</span>
                   <span class="badge" [ngClass]="item.creation_notice_dtdm ? 'bg-success' : 'bg-light text-dark border'">
