@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { Item, ItemFormulaireService, ApiResponse } from '../../../services/items-formulaire.service';
-import { ListeChoixOptions, TYPES_DOCUMENT_SUGGESTION } from '../../../lib/ListeChoixOptions';
+import { ListeChoixOptions, TYPES_DOCUMENT_SUGGESTION, creationNoticeParDefaut, FORMATS } from '../../../lib/ListeChoixOptions';
 import { DialogService } from '../../../services/dialog.service';
 import { Location } from '@angular/common';
 import { ReponsesService } from '../../../services/reponses.service';
@@ -18,6 +18,9 @@ import { FondsRepartitionComponent } from '../../shared/fonds-repartition/fonds-
   styleUrls: ['./item-formulaire.component.css']
 })
 export class ItemFormulaireComponent implements OnInit {
+  /** Valeurs de format_support, pour le template. */
+  readonly FORMATS = FORMATS;
+
   itemForm: FormGroup;
   itemId: number | null = null;
   /** id de la réponse usager d'origine en mode création (history.state.fromReponse) — permet
@@ -169,7 +172,7 @@ export class ItemFormulaireComponent implements OnInit {
   }
 
   // Même règle que StatutDecisionComponent.applyAcqDefaults() : Oui si le format n'est pas
-  // Électronique (Imprimé/support physique ou Imprimé et électronique), Non si Électronique —
+  // Électronique (Imprimé/support physique, Imprimé et électronique, Absent dans Mentor), Non si Électronique —
   // sans jamais écraser une valeur déjà renseignée (décision ACQ existante ou chargée en édition).
   private applyCreationNoticeDefault(): void {
     const ctrl = this.itemForm.get('creation_notice_dtdm');
@@ -177,7 +180,7 @@ export class ItemFormulaireComponent implements OnInit {
     if (this.itemForm.get('statut_bibliotheque')?.value !== 'Soumettre aux ACQ') { return; }
     const format = this.itemForm.get('format_support')?.value;
     if (format) {
-      ctrl.setValue(format !== 'Électronique', { emitEvent: false });
+      ctrl.setValue(creationNoticeParDefaut(format), { emitEvent: false });
     }
   }
 

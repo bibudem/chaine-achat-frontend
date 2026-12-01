@@ -5,7 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { take } from 'rxjs/operators';
 import { ReponsesService } from '../../../../services/reponses.service';
 import { BibliothequesService } from '../../../../services/bibliotheques.service';
-import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE } from '../../../../lib/ListeChoixOptions';
+import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE, creationNoticeParDefaut, FORMATS } from '../../../../lib/ListeChoixOptions';
 import { courrielsMultiples } from '../../../../lib/ValidateurCourriels';
 import { FondsRepartitionComponent } from '../../../shared/fonds-repartition/fonds-repartition.component';
 import { IDENTIFIANT_MAX, nettoyerIdentifiant } from '../../../../lib/IdentifiantDocument';
@@ -17,6 +17,9 @@ import { AuteurDemande, auteurSiAutre, messageServeur } from '../../../../lib/Ed
   styleUrls: ['./modification-ccol.component.css']
 })
 export class ModificationCcolComponent implements OnInit {
+  /** Valeurs de format_support, pour le template. */
+  readonly FORMATS = FORMATS;
+
   form!: FormGroup;
   submitted        = false;
   success          = false;
@@ -115,7 +118,7 @@ export class ModificationCcolComponent implements OnInit {
       numero_oclc:           [''],
       periode_couverte:      [''],
       catalogue:             ['', Validators.maxLength(200)],
-      format_support:           ['Imprimé/support physique', Validators.required],
+      format_support:           [FORMATS.imprime, Validators.required],
       localisation_emplacement: [''],
       creation_notice_dtdm:     [true],
       lien_plateforme:          [''],
@@ -176,12 +179,12 @@ export class ModificationCcolComponent implements OnInit {
   private majValidationFormatSupport(): void {
     const val   = this.form.get('format_support')!.value;
     const exige = this.exigeTousLesChamps;
-    this.showElectronique = val === 'Électronique' || val === 'Imprimé et électronique';
-    this.showImprime      = val === 'Imprimé/support physique' || val === 'Imprimé et électronique';
+    this.showElectronique = val === FORMATS.electronique || val === FORMATS.mixte;
+    this.showImprime      = val === FORMATS.imprime || val === FORMATS.mixte;
     const lien   = this.form.get('lien_plateforme')!;
     const aviser = this.form.get('usager_aviser_activation')!;
     const personne = this.form.get('personne_a_aviser_courriel')!;
-    this.form.get('creation_notice_dtdm')!.setValue(val !== 'Électronique', { emitEvent: false });
+    this.form.get('creation_notice_dtdm')!.setValue(creationNoticeParDefaut(val), { emitEvent: false });
     if (this.showElectronique) {
       lien.setValidators(exige ? [Validators.required, Validators.pattern('https?://.+')] : [Validators.pattern('https?://.+')]);
       aviser.enable();
@@ -323,7 +326,7 @@ export class ModificationCcolComponent implements OnInit {
       nom:                   `${sessionStorage.getItem('prenomAdmin') ?? ''} ${sessionStorage.getItem('nomAdmin') ?? ''}`.trim(),
       courriel:              sessionStorage.getItem('courrielAdmin') ?? '',
       priorite_demande:     'Régulier',
-      format_support:       'Imprimé/support physique',
+      format_support:       FORMATS.imprime,
       nombre_utilisateurs:  'Accès illimité',
       creation_notice_dtdm: true,
       statut_bibliotheque:  'Saisie en cours - En attente',

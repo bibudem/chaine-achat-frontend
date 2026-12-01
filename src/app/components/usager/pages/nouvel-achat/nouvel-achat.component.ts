@@ -5,7 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { take } from 'rxjs/operators';
 import { ReponsesService } from '../../../../services/reponses.service';
 import { BibliothequesService } from '../../../../services/bibliotheques.service';
-import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE } from '../../../../lib/ListeChoixOptions';
+import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE, FORMATS } from '../../../../lib/ListeChoixOptions';
 import { courrielsMultiples } from '../../../../lib/ValidateurCourriels';
 import { FondsRepartitionComponent } from '../../../shared/fonds-repartition/fonds-repartition.component';
 import { IDENTIFIANT_MAX, nettoyerIdentifiant } from '../../../../lib/IdentifiantDocument';
@@ -17,6 +17,9 @@ import { AuteurDemande, auteurSiAutre, messageServeur } from '../../../../lib/Ed
   styleUrls: ['./nouvel-achat.component.css']
 })
 export class NouvelAchatComponent implements OnInit {
+  /** Valeurs de format_support, pour le template. */
+  readonly FORMATS = FORMATS;
+
   form!: FormGroup;
   submitted             = false;
   success               = false;
@@ -108,7 +111,7 @@ export class NouvelAchatComponent implements OnInit {
       source_information:          ['', Validators.required],
       categorie_document:          ['', Validators.required],
       type_monographie:            [{ value: '', disabled: true }],
-      format_support:              ['Imprimé/support physique', Validators.required],
+      format_support:              [FORMATS.imprime, Validators.required],
       format_pret_numerique:       ["Ne s'applique pas"],
       nombre_utilisateurs:         ['Accès illimité'],
       lien_plateforme:             [''],
@@ -222,8 +225,8 @@ export class NouvelAchatComponent implements OnInit {
   private majValidationFormatSupport(): void {
     const val   = this.form.get('format_support')!.value;
     const exige = this.exigeTousLesChamps;
-    this.showElectronique      = val === 'Électronique';
-    this.showAviserReservation = val === 'Imprimé/support physique';
+    this.showElectronique      = val === FORMATS.electronique;
+    this.showAviserReservation = val === FORMATS.imprime;
     const lien      = this.form.get('lien_plateforme')!;
     const aviserRes = this.form.get('aviser_reservation')!;
     const aviserAct = this.form.get('aviser_activation')!;
@@ -384,7 +387,7 @@ export class NouvelAchatComponent implements OnInit {
       nom:                    `${sessionStorage.getItem('prenomAdmin') ?? ''} ${sessionStorage.getItem('nomAdmin') ?? ''}`.trim(),
       courriel:               sessionStorage.getItem('courrielAdmin') ?? '',
       priorite_demande:      'Régulier',
-      format_support:        'Imprimé/support physique',
+      format_support:        FORMATS.imprime,
       format_pret_numerique: "Ne s'applique pas",
       nombre_utilisateurs:   'Accès illimité',
       mettreReserve:         false,

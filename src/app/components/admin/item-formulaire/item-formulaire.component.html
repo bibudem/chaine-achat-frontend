@@ -210,9 +210,7 @@
               <select class="form-select form-control" formControlName="format_support"
                       [class.is-invalid]="isInvalid('format_support')">
                 <option value="">{{ 'item-formulaire.selectionner' | translate }}</option>
-                <option value="Imprimé/support physique">Imprimé/support physique</option>
-                <option value="Électronique">Électronique</option>
-                <option value="Imprimé et électronique">Imprimé et électronique</option>
+                <option *ngFor="let t of options.typeTraitementOptions" [value]="t">{{ t }}</option>
               </select>
               <div class="invalid-feedback" *ngIf="hasError('format_support', 'required')">{{ 'item-formulaire.format-required' | translate }}</div>
             </div>
@@ -243,7 +241,7 @@
         <div class="row" *ngIf="selectedFormulaireType && itemForm.get('format_support')?.value">
 
           <div class="col-md"
-               *ngIf="itemForm.get('format_support')?.value && itemForm.get('format_support')?.value == 'Imprimé/support physique'">
+               *ngIf="itemForm.get('format_support')?.value && itemForm.get('format_support')?.value == FORMATS.imprime">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.localisation' | translate }}</label>
               <input type="text" class="form-control" formControlName="localisation_emplacement">
@@ -251,7 +249,7 @@
           </div>
 
           <div class="col-md"
-               *ngIf="itemForm.get('format_support')?.value === 'Électronique' || itemForm.get('format_support')?.value === 'Imprimé et électronique'">
+               *ngIf="itemForm.get('format_support')?.value === FORMATS.electronique || itemForm.get('format_support')?.value === FORMATS.mixte">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.nb-titres' | translate }}</label>
               <input type="number" class="form-control" formControlName="nombre_titres_inclus"
@@ -261,7 +259,7 @@
           </div>
 
           <div class="col-md"
-               *ngIf="selectedFormulaireType && itemForm.get('format_support')?.value === 'Électronique'">
+               *ngIf="selectedFormulaireType && itemForm.get('format_support')?.value === FORMATS.electronique">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.nb-utilisateurs' | translate }}</label>
               <select class="form-select form-control" formControlName="nombre_utilisateurs">
@@ -275,7 +273,7 @@
           </div>
 
           <div class="col-md"
-               *ngIf="itemForm.get('format_support')?.value === 'Électronique' && (isNouvelAchatUnique() || isRequeteAccessibilite())">
+               *ngIf="itemForm.get('format_support')?.value === FORMATS.electronique && (isNouvelAchatUnique() || isRequeteAccessibilite())">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.format-pret' | translate }}</label>
               <select class="form-select form-control" formControlName="format_pret_numerique">
@@ -288,7 +286,7 @@
           </div>
 
           <div class="col-md"
-               *ngIf="selectedFormulaireType && itemForm.get('format_support')?.value === 'Électronique' && (isNouvelAchatUnique() || isModificationCCOL() || isNouvelAbonnement())">
+               *ngIf="selectedFormulaireType && itemForm.get('format_support')?.value === FORMATS.electronique && (isNouvelAchatUnique() || isModificationCCOL() || isNouvelAbonnement())">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.lien-plateforme' | translate }}</label>
               <input type="url" class="form-control" formControlName="lien_plateforme"
@@ -427,7 +425,7 @@
         </div>
         <!-- Rangée 6 :Personne a aviser -->
            <div class="row"
-               *ngIf="selectedFormulaireType && itemForm.get('format_support')?.value === 'Électronique'">
+               *ngIf="selectedFormulaireType && itemForm.get('format_support')?.value === FORMATS.electronique">
             <div class="border-top pt-2">
               <small class="text-muted fw-semibold d-block mb-2">
                 <i class="bi bi-bell me-1"></i>{{ 'item-formulaire.personne-aviser-section' | translate }}
@@ -535,7 +533,7 @@
             </div>
           </div>
           <div class="row"
-               *ngIf="itemForm.get('format_support')?.value === 'Électronique' || itemForm.get('format_support')?.value === 'Imprimé et électronique'">
+               *ngIf="itemForm.get('format_support')?.value === FORMATS.electronique || itemForm.get('format_support')?.value === FORMATS.mixte">
             <div class="col-md-6">
               <div class="mb-3">
                 <label class="form-label">{{ 'item-formulaire.usager-aviser-activation' | translate }}</label>
@@ -581,7 +579,7 @@
             </div>
           </div>
           <div class="row"
-               *ngIf="itemForm.get('format_support')?.value === 'Imprimé/support physique'">
+               *ngIf="itemForm.get('format_support')?.value === FORMATS.imprime">
             <div class="col-md-6">
               <div class="mb-3">
                 <label class="form-label">{{ 'item-formulaire.usager-aviser-reservation' | translate }}</label>
@@ -595,7 +593,7 @@
             </div>
           </div>
           <div class="row"
-               *ngIf="itemForm.get('format_support')?.value === 'Électronique' || itemForm.get('format_support')?.value === 'Imprimé et électronique'">
+               *ngIf="itemForm.get('format_support')?.value === FORMATS.electronique || itemForm.get('format_support')?.value === FORMATS.mixte">
             <div class="col-md-6">
               <div class="mb-3">
                 <label class="form-label">{{ 'item-formulaire.usager-aviser-activation' | translate }}</label>
@@ -714,9 +712,9 @@
                 <label class="form-label">
                   {{ 'item-formulaire.usager-aviser-activation' | translate }}
                   <span class="text-muted fw-normal small"
-                        *ngIf="itemForm.get('format_support')?.value === 'Électronique'"> {{ 'item-formulaire.electronique-label' | translate }}</span>
+                        *ngIf="itemForm.get('format_support')?.value === FORMATS.electronique"> {{ 'item-formulaire.electronique-label' | translate }}</span>
                   <span class="text-muted fw-normal small"
-                        *ngIf="itemForm.get('format_support')?.value === 'Imprimé/support physique'"> {{ 'item-formulaire.imprime-label' | translate }}</span>
+                        *ngIf="itemForm.get('format_support')?.value === FORMATS.imprime"> {{ 'item-formulaire.imprime-label' | translate }}</span>
                 </label>
                 <input type="text" inputmode="email" class="form-control" formControlName="usager_aviser_activation"
                        appEmailMask
@@ -1224,9 +1222,7 @@
               <label class="form-label">{{ 'item-formulaire.type-traitement' | translate }}</label>
               <select class="form-select form-control" formControlName="format_support">
                 <option value="">{{ 'item-formulaire.selectionner' | translate }}</option>
-                <option value="Imprimé/support physique">Imprimé/support physique</option>
-                <option value="Électronique">Électronique</option>
-                <option value="Imprimé et électronique">Imprimé et électronique</option>
+                <option *ngFor="let t of options.typeTraitementOptions" [value]="t">{{ t }}</option>
               </select>
             </div>
           </div>

@@ -5,7 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { take } from 'rxjs/operators';
 import { ReponsesService } from '../../../../services/reponses.service';
 import { BibliothequesService } from '../../../../services/bibliotheques.service';
-import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE } from '../../../../lib/ListeChoixOptions';
+import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE, FORMATS } from '../../../../lib/ListeChoixOptions';
 import { courrielsMultiples } from '../../../../lib/ValidateurCourriels';
 import { FondsRepartitionComponent } from '../../../shared/fonds-repartition/fonds-repartition.component';
 import { IDENTIFIANT_MAX, nettoyerIdentifiant } from '../../../../lib/IdentifiantDocument';
@@ -17,6 +17,9 @@ import { AuteurDemande, auteurSiAutre, messageServeur } from '../../../../lib/Ed
   styleUrls:   ['./nouvel-abonnement.component.css']
 })
 export class NouvelAbonnementComponent implements OnInit {
+  /** Valeurs de format_support, pour le template. */
+  readonly FORMATS = FORMATS;
+
   form!: FormGroup;
   submitted              = false;
   success                = false;
@@ -108,7 +111,7 @@ export class NouvelAbonnementComponent implements OnInit {
       date_debut_abonnement:    ['', Validators.required],
       periode_couverte:         [''],
       usager_aviser_reservation:[{ value: '', disabled: true }, Validators.email],
-      format_support:       ['Électronique', Validators.required],
+      format_support:       [FORMATS.electronique, Validators.required],
       nombre_titres_inclus: [null, Validators.min(1)],
       nombre_utilisateurs:  ['Accès illimité'],
       lien_plateforme:      ['', [Validators.required, Validators.pattern('https?://.+')]],
@@ -187,9 +190,9 @@ export class NouvelAbonnementComponent implements OnInit {
   private majValidationFormatSupport(): void {
     const val   = this.form.get('format_support')!.value;
     const exige = this.exigeTousLesChamps;
-    this.showElectronique = val === 'Électronique' || val === 'Imprimé et électronique';
-    this.showImprime      = val === 'Imprimé/support physique' || val === 'Imprimé et électronique';
-    this.showMixte        = val === 'Imprimé et électronique';
+    this.showElectronique = val === FORMATS.electronique || val === FORMATS.mixte;
+    this.showImprime      = val === FORMATS.imprime || val === FORMATS.mixte;
+    this.showMixte        = val === FORMATS.mixte;
     const lien      = this.form.get('lien_plateforme')!;
     const personne  = this.form.get('personne_a_aviser_courriel')!;
     const aviserAct = this.form.get('usager_aviser_activation')!;
@@ -343,7 +346,7 @@ export class NouvelAbonnementComponent implements OnInit {
       nom:                  `${sessionStorage.getItem('prenomAdmin') ?? ''} ${sessionStorage.getItem('nomAdmin') ?? ''}`.trim(),
       courriel:             sessionStorage.getItem('courrielAdmin') ?? '',
       priorite_demande:    'Régulier',
-      format_support:      'Électronique',
+      format_support:      FORMATS.electronique,
       nombre_utilisateurs: 'Accès illimité',
       statut_bibliotheque: 'Saisie en cours - En attente',
     });

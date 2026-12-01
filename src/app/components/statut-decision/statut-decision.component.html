@@ -307,9 +307,7 @@
                 <select id="format_support" formControlName="format_support"
                         class="form-select form-select-lg">
                   <option value="">{{ 'acq-decision.selectionner-suivi' | translate }}</option>
-                  <option value="Imprimé/support physique">Imprimé/support physique</option>
-                  <option value="Électronique">Électronique</option>
-                  <option value="Imprimé et électronique">Imprimé et électronique</option>
+                  <option *ngFor="let t of options.typeTraitementOptions" [value]="t">{{ t }}</option>
                 </select>
               </div>
             </div>

@@ -5,7 +5,7 @@ import { DialogService } from '../../../services/dialog.service';
 import { Location } from '@angular/common';
 import { AuthService } from '../../../services/auth.service';
 import { Courriel, CourrielsService, STATUTS_COURRIEL, libelleTypeCourriel } from '../../../services/courriels.service';
-import { formulaireTypeLabel } from '../../../lib/ListeChoixOptions';
+import { formulaireTypeLabel, FORMATS } from '../../../lib/ListeChoixOptions';
 import { ouvrirFenetreImpression, ecrireImpressionBordereau, RangeeImpression } from '../../../lib/PrintBordereau';
 
 @Component({
@@ -127,7 +127,7 @@ case "Suggestion d'achat - Usager": return `${base} badge-type--suggest`;
   }
 
   isElectronique(): boolean {
-    return this.item?.format_support === 'Électronique';
+    return this.item?.format_support === FORMATS.electronique;
   }
 
   hasFinancialData(): boolean {

@@ -6,7 +6,7 @@ import { take } from 'rxjs/operators';
 import { ReponsesService } from '../../../../services/reponses.service';
 import { ConfigService, TauxRates } from '../../../../services/config.service';
 import { BibliothequesService } from '../../../../services/bibliotheques.service';
-import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE } from '../../../../lib/ListeChoixOptions';
+import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE, creationNoticeParDefaut, FORMATS } from '../../../../lib/ListeChoixOptions';
 import { convertirPrixCad, estDeviseConvertible } from '../../../../lib/ConversionDevise';
 import { IDENTIFIANT_MAX, nettoyerIdentifiant } from '../../../../lib/IdentifiantDocument';
 import { AuteurDemande, auteurSiAutre, messageServeur } from '../../../../lib/EditionCollaborative';
@@ -17,6 +17,9 @@ import { AuteurDemande, auteurSiAutre, messageServeur } from '../../../../lib/Ed
   styleUrls: ['./peb-tipasa-numerique.component.css']
 })
 export class PebTipasaNumeriqueComponent implements OnInit {
+  /** Valeurs de format_support, pour le template. */
+  readonly FORMATS = FORMATS;
+
   form!: FormGroup;
   submitted        = false;
   success          = false;
@@ -103,7 +106,7 @@ export class PebTipasaNumeriqueComponent implements OnInit {
       gobi_vu_format_numerique:   [''],
       gobi_version_moins_365_usd: [''],
       reference_tipasa:         [''],
-      format_support:            ['Électronique'],
+      format_support:            [FORMATS.electronique],
       // Masquée dans le formulaire : déduite du format (Imprimé = Oui, Électronique = Non).
       creation_notice_dtdm:      [false],
       devise_originale:      [''],
@@ -117,8 +120,8 @@ export class PebTipasaNumeriqueComponent implements OnInit {
     });
 
     this.form.get('format_support')!.valueChanges.subscribe(val => {
-      this.showImprime      = val === 'Imprimé/support physique' || val === 'Imprimé et électronique';
-      this.form.get('creation_notice_dtdm')!.setValue(val !== 'Électronique', { emitEvent: false });
+      this.showImprime      = val === FORMATS.imprime || val === FORMATS.mixte;
+      this.form.get('creation_notice_dtdm')!.setValue(creationNoticeParDefaut(val), { emitEvent: false });
     });
 
     this.form.get('prix_devise_originale')!.valueChanges.subscribe(() => this.convertirPrix());
@@ -273,7 +276,7 @@ export class PebTipasaNumeriqueComponent implements OnInit {
       priorite_demande:     'Urgent',
       categorie_document:   'Monographie',
       fonds_budgetaire:     'MO-093',
-      format_support:       'Électronique',
+      format_support:       FORMATS.electronique,
       creation_notice_dtdm: false,
       gobi_version_moins_365_usd: '',
       type_monographie:     'Livre',

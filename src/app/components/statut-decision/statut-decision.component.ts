@@ -5,7 +5,7 @@ import { Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { ListeChoixOptions, formulaireTypeLabel, formulaireTypeIcon } from '../../lib/ListeChoixOptions';
+import { ListeChoixOptions, formulaireTypeLabel, formulaireTypeIcon, creationNoticeParDefaut } from '../../lib/ListeChoixOptions';
 import { ouvrirFenetreImpression, ecrireImpressionBordereau } from '../../lib/PrintBordereau';
 import { Item, ItemFormulaireService } from '../../services/items-formulaire.service';
 import { ReponsesService } from '../../services/reponses.service';
@@ -305,7 +305,7 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
   // respective, s'ils ne sont pas déjà renseignés (mêmes valeurs que ItemFormulaireComponent
   // et creerItemDepuisReponse côté backend).
   // creation_notice_dtdm suit la même logique de pré-remplissage : Oui si le format n'est pas
-  // Électronique (Imprimé/support physique ou Imprimé et électronique), Non si Électronique —
+  // Électronique (Imprimé/support physique, Imprimé et électronique, Absent dans Mentor), Non si Électronique —
   // sans jamais écraser une valeur déjà renseignée (par l'usager ou une décision précédente).
   private applyAcqDefaults(
     statutBibliotheque: string | undefined,
@@ -322,7 +322,7 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
       // saisi par les ACQ, pas par l'usager) — dans ce cas on ne présume pas "Oui".
       creation_notice_dtdm: creationNoticeActuelle != null
         ? creationNoticeActuelle
-        : (soumiseAuxAcq && formatSupport ? (formatSupport === 'Électronique' ? false : true) : null),
+        : (soumiseAuxAcq && formatSupport ? creationNoticeParDefaut(formatSupport) : null),
     };
   }
 

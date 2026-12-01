@@ -226,24 +226,24 @@
             <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'forms-usager.format-support' | translate }}</label>
             <div class="format-toggle">
               <div class="format-toggle-btn"
-                   [class.format-toggle-btn--active]="form.get('format_support')?.value === 'Imprimé/support physique'"
+                   [class.format-toggle-btn--active]="form.get('format_support')?.value === FORMATS.imprime"
                    role="button" tabindex="0"
-                   (click)="form.patchValue({ format_support: 'Imprimé/support physique' })"
-                   (keydown.enter)="form.patchValue({ format_support: 'Imprimé/support physique' })">
+                   (click)="form.patchValue({ format_support: FORMATS.imprime })"
+                   (keydown.enter)="form.patchValue({ format_support: FORMATS.imprime })">
                 <i class="fas fa-book"></i>{{ 'forms-usager.imprime-physique' | translate }}
               </div>
               <div class="format-toggle-btn"
-                   [class.format-toggle-btn--active]="form.get('format_support')?.value === 'Électronique'"
+                   [class.format-toggle-btn--active]="form.get('format_support')?.value === FORMATS.electronique"
                    role="button" tabindex="0"
-                   (click)="form.patchValue({ format_support: 'Électronique' })"
-                   (keydown.enter)="form.patchValue({ format_support: 'Électronique' })">
+                   (click)="form.patchValue({ format_support: FORMATS.electronique })"
+                   (keydown.enter)="form.patchValue({ format_support: FORMATS.electronique })">
                 <i class="fas fa-laptop"></i>{{ 'forms-usager.electronique' | translate }}
               </div>
               <div class="format-toggle-btn"
-                   [class.format-toggle-btn--active]="form.get('format_support')?.value === 'Imprimé et électronique'"
+                   [class.format-toggle-btn--active]="form.get('format_support')?.value === FORMATS.mixte"
                    role="button" tabindex="0"
-                   (click)="form.patchValue({ format_support: 'Imprimé et électronique' })"
-                   (keydown.enter)="form.patchValue({ format_support: 'Imprimé et électronique' })">
+                   (click)="form.patchValue({ format_support: FORMATS.mixte })"
+                   (keydown.enter)="form.patchValue({ format_support: FORMATS.mixte })">
                 <i class="fas fa-layer-group"></i>{{ 'forms-usager.imprime-et-electronique' | translate }}
               </div>
             </div>

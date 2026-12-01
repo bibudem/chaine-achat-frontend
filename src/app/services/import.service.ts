@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 import * as XLSX from 'xlsx';
-import { formulaireTypeLabel, FORMULAIRE_TYPE_DESCRIPTIONS, FORMULAIRE_TYPES_ORDRE } from '../lib/ListeChoixOptions';
+import { formulaireTypeLabel, FORMULAIRE_TYPE_DESCRIPTIONS, FORMULAIRE_TYPES_ORDRE, FORMATS } from '../lib/ListeChoixOptions';
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    TYPES
@@ -81,7 +81,7 @@ export const FORM_TYPES: FormTypeInfo[] = ([
       { name: 'isbn_issn',                 required: true,  example: '9782070360024' },
       { name: 'editeur',                   required: true,  example: 'Gallimard' },
       { name: 'categorie_document',        required: true,  example: 'Monographie' },
-      { name: 'format_support',            required: true,  example: 'Imprimé/support physique' },
+      { name: 'format_support',            required: true,  example: FORMATS.imprime },
       { name: 'devise_originale',          required: true,  example: 'CAD' },
       { name: 'prix_devise_originale',     required: true,  example: '49.95' },
       { name: 'prix_cad',                  required: true,  example: '49.95' },
@@ -133,7 +133,7 @@ export const FORM_TYPES: FormTypeInfo[] = ([
       { name: 'isbn_issn',                 required: true,  example: '00280836' },
       { name: 'editeur',                   required: true,  example: 'Springer Nature' },
       { name: 'categorie_document',        required: true,  example: 'Périodique' },
-      { name: 'format_support',            required: true,  example: 'Électronique' },
+      { name: 'format_support',            required: true,  example: FORMATS.electronique },
       { name: 'devise_originale',          required: true,  example: 'USD' },
       { name: 'prix_devise_originale',     required: true,  example: '900.00' },
       { name: 'prix_cad',                  required: true,  example: '1200.00' },
@@ -180,7 +180,7 @@ export const FORM_TYPES: FormTypeInfo[] = ([
       { name: 'editeur',                  required: true,  example: 'Gallimard' },
       { name: 'precision_demande',         required: true,  example: 'Correction champ 245' },
       { name: 'categorie_document',        required: true,  example: 'Périodique' },
-      { name: 'format_support',            required: true,  example: 'Électronique' },
+      { name: 'format_support',            required: true,  example: FORMATS.electronique },
       { name: 'devise_originale',          required: true,  example: 'CAD' },
       { name: 'prix_devise_originale',     required: true,  example: '49.95' },
       { name: 'prix_cad',                  required: true,  example: '49.95' },
@@ -222,7 +222,7 @@ export const FORM_TYPES: FormTypeInfo[] = ([
       { name: 'isbn_issn',                   required: true,  example: '9782070360024' },
       { name: 'editeur',                     required: true,  example: 'Springer' },
       { name: 'categorie_document',          required: true,  example: 'Monographie' },
-      { name: 'format_support',              required: true,  example: 'Électronique' },
+      { name: 'format_support',              required: true,  example: FORMATS.electronique },
       { name: 'devise_originale',            required: true,  example: 'CAD' },
       { name: 'prix_devise_originale',       required: true,  example: '49.95' },
       { name: 'prix_cad',                    required: true,  example: '49.95' },
@@ -263,7 +263,7 @@ export const FORM_TYPES: FormTypeInfo[] = ([
       { name: 'bibliotheque',                 required: true,  example: 'Service Accessibilité' },
       { name: 'isbn_issn',                    required: true,  example: '9782070360024' },
       { name: 'editeur',                      required: true,  example: 'PUF' },
-      { name: 'format_support',               required: true,  example: 'Imprimé/support physique' },
+      { name: 'format_support',               required: true,  example: FORMATS.imprime },
       { name: 'devise_originale',             required: true,  example: 'CAD' },
       { name: 'prix_devise_originale',        required: true,  example: '49.95' },
       { name: 'prix_cad',                     required: true,  example: '49.95' },
@@ -312,7 +312,7 @@ export const FORM_TYPES: FormTypeInfo[] = ([
       { name: 'isbn_issn',                    required: true,  example: '9782070360024' },
       { name: 'editeur',                      required: true,  example: 'O\'Reilly' },
       { name: 'categorie_document',           required: true,  example: 'Monographie' },
-      { name: 'format_support',               required: true,  example: 'Imprimé/support physique' },
+      { name: 'format_support',               required: true,  example: FORMATS.imprime },
       { name: 'devise_originale',             required: true,  example: 'CAD' },
       { name: 'prix_devise_originale',        required: true,  example: '79.95' },
       { name: 'prix_cad',                     required: true,  example: '79.95' },

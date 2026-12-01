@@ -3,7 +3,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { Item, ItemFormulaireService, ApiResponse } from '../../../services/items-formulaire.service';
-import { ListeChoixOptions, formulaireTypeLabel } from '../../../lib/ListeChoixOptions';
+import { ListeChoixOptions, formulaireTypeLabel, FORMATS } from '../../../lib/ListeChoixOptions';
 import { DialogService } from '../../../services/dialog.service';
 import { AuthService } from '../../../services/auth.service';
 import { ReponsesService } from '../../../services/reponses.service';
@@ -664,8 +664,8 @@ export class ItemsListComponent implements OnInit, OnDestroy {
 
   getFormatSupport(format?: string): string {
     if (!format) return '';
-    return format === 'Imprimé/support physique' ? 'Imprimé'
-         : format === 'Électronique' ? 'Électronique' : format;
+    // Libellé court pour l'imprimé ; les autres valeurs s'affichent telles quelles.
+    return format === FORMATS.imprime ? 'Imprimé' : format;
   }
 
   /** Ligne discrète sous le titre : Type de document · Type de monographie · Format

@@ -120,6 +120,26 @@ export function formulaireTypeCouleur(value: string | undefined | null): string 
   return (value && FORMULAIRE_TYPE_COULEURS[value]) || 'autre';
 }
 
+/** Valeurs de « Type de traitement » (tbl_items.format_support). Les formulaires usager n'en
+ *  proposent qu'une partie ; « Absent dans Mentor » est réservé aux ACQ. */
+export const FORMATS = {
+  imprime:      'Imprimé/support physique',
+  electronique: 'Électronique',
+  mixte:        'Imprimé et électronique',
+  absentMentor: 'Absent dans Mentor',
+} as const;
+
+/** Toutes les valeurs, dans l'ordre des menus admin / décision ACQ. */
+export const TYPES_TRAITEMENT: readonly string[] = [
+  FORMATS.imprime, FORMATS.electronique, FORMATS.mixte, FORMATS.absentMentor,
+];
+
+/** Création de notice TDM par défaut : Oui sauf pour l'électronique (même règle que le backend,
+ *  models/reponses.js). */
+export function creationNoticeParDefaut(format: string | null | undefined): boolean {
+  return format !== FORMATS.electronique;
+}
+
 export class ListeChoixOptions {
 
   // Options pour la devise originale — toutes les devises disponibles dans WMS (voir
@@ -239,6 +259,9 @@ export class ListeChoixOptions {
     'Soumis aux ACQ : Formulaire complété et prêt à être transmis aux Acquisitions.'
   ];
 
+  // Type de traitement (format_support) — menus du formulaire admin et de la décision ACQ
+  typeTraitementOptions = TYPES_TRAITEMENT;
+
   // Options pour la notice DTDM
   noticeDTDMOptions = [
     'Non',
@@ -313,11 +336,5 @@ export class ListeChoixOptions {
     {id: 4, name: '4'},
     {id: 5, name: '5'},
     {id: 6, name: 'illimités'}
-  ];
-
-  listFormat = [
-    { id: 1, name: "Électronique" },
-    { id: 2, name: "Papier" },
-    { id: 3, name: "Élect. + Papier" }
   ];
 }

@@ -6,7 +6,7 @@ import { take } from 'rxjs/operators';
 import { ReponsesService } from '../../../../services/reponses.service';
 import { ConfigService, TauxRates } from '../../../../services/config.service';
 import { BibliothequesService } from '../../../../services/bibliotheques.service';
-import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE } from '../../../../lib/ListeChoixOptions';
+import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE, FORMATS } from '../../../../lib/ListeChoixOptions';
 import { convertirPrixCad, estDeviseConvertible } from '../../../../lib/ConversionDevise';
 import { IDENTIFIANT_MAX, nettoyerIdentifiant } from '../../../../lib/IdentifiantDocument';
 import { AuteurDemande, auteurSiAutre, messageServeur } from '../../../../lib/EditionCollaborative';
@@ -123,7 +123,7 @@ export class RequeteAccessibiliteComponent implements OnInit {
       // format_support n'est plus saisi directement (voir "besoin spécifique/format" qui le
       // pilote) — conservé en champ caché, dérivé automatiquement, pour ne pas casser les
       // rapports/filtres existants qui lisent tbl_items.format_support.
-      format_support:             ['Électronique'],
+      format_support:             [FORMATS.electronique],
       nombre_utilisateurs:        ['Accès illimité'],
       format_pret_numerique:      ["Ne s'applique pas"],
       devise_originale:      [''],
@@ -275,7 +275,7 @@ export class RequeteAccessibiliteComponent implements OnInit {
     this.showImprime      = estImprime;
 
     this.form.get('format_support')!.setValue(
-      estImprime ? 'Imprimé/support physique' : 'Électronique',
+      estImprime ? FORMATS.imprime : FORMATS.electronique,
       { emitEvent: false }
     );
 
@@ -341,7 +341,7 @@ export class RequeteAccessibiliteComponent implements OnInit {
       bibliotheque:           'Service Accessibilité',
       fonds_budgetaire:       'MO-097',
       priorite_demande:      'Urgent',
-      format_support:        'Électronique',
+      format_support:        FORMATS.electronique,
       nombre_utilisateurs:   'Accès illimité',
       format_pret_numerique: "Ne s'applique pas",
       type_monographie:      'Livre',
