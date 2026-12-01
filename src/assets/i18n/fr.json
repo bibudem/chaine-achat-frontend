@@ -1132,7 +1132,7 @@
   },
   "tdm-decision": {
     "onglet-choix-notice": "TDM – Choix de notice",
-    "suivi-interne-seulement": "Aucune notice requise : champs de suivi interne seulement."
+    "suivi-interne-seulement": "Aucune création de notice requise ; les champs TDM restent disponibles pour le suivi."
   },
   "tdm-items-page": {
     "titre": "Mes items à traiter",

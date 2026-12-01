@@ -370,16 +370,15 @@
 
             </div><!-- /tab-pane acq -->
 
-            <!-- ════════ ONGLET : TDM – CHOIX DE NOTICE — Note interne et Suivi Catalogage
-                 toujours disponibles (suivi interne) ; Numéro OCLC seulement si Création de
-                 notice TDM = Oui ════════ -->
+            <!-- ════════ ONGLET : TDM – CHOIX DE NOTICE — Numéro OCLC, Suivi Catalogage et
+                 Note interne toujours disponibles, même si Création de notice TDM = Non ════════ -->
             <div class="tab-pane" [class.show]="ongletActif === 'tdm'" [class.active]="ongletActif === 'tdm'">
               <p *ngIf="form.get('creation_notice_dtdm')?.value !== true" class="text-muted fst-italic small mb-3">
                 {{ 'tdm-decision.suivi-interne-seulement' | translate }}
               </p>
               <!-- Champs courts sur une ligne (même hauteur), note pleine largeur dessous -->
               <div class="row g-3 mb-4 tdm-champs">
-                <div class="col-md-6" *ngIf="form.get('creation_notice_dtdm')?.value === true">
+                <div class="col-md-6">
                   <label for="note_dtdm" class="form-label fw-semibold">
                     {{ 'item-formulaire.note-dtdm' | translate }}
                   </label>

@@ -67,14 +67,14 @@
 
         <!-- Champs TDM -->
         <div class="ts-decision">
-          <!-- Note interne et Suivi Catalogage toujours disponibles (suivi interne) ;
-               Numéro OCLC seulement si Création de notice TDM = Oui. -->
+          <!-- Numéro OCLC, Suivi Catalogage et Note interne toujours disponibles,
+               même si Création de notice TDM = Non. -->
           <p *ngIf="!item.creation_notice_dtdm" class="text-muted fst-italic small mb-2">
             {{ 'tdm-decision.suivi-interne-seulement' | translate }}
           </p>
           <!-- Champs courts sur une ligne (même hauteur), note pleine largeur dessous -->
           <div class="row g-3 tdm-champs">
-            <div class="col-md-6" *ngIf="item.creation_notice_dtdm">
+            <div class="col-md-6">
               <label class="form-label" for="note_dtdm">{{ 'item-formulaire.note-dtdm' | translate }}</label>
               <input id="note_dtdm" type="text" class="form-control" [(ngModel)]="note_dtdm" [disabled]="submitting">
             </div>

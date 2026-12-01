@@ -842,8 +842,8 @@
                   </span>
                 </div>
               </div>
-              <!-- Note interne et Suivi Catalogage : affichés même si Création de notice = Non -->
-              <div class="col-md-3" *ngIf="item.creation_notice_dtdm && item.note_dtdm">
+              <!-- Numéro OCLC, Note interne et Suivi Catalogage : affichés même si Création de notice = Non -->
+              <div class="col-md-3" *ngIf="item.note_dtdm">
                 <div class="itd-field">
                   <span class="itd-field__label">{{ 'item-detail.note-dtdm' | translate }}</span>
                   <span class="itd-note">{{ item.note_dtdm }}</span>

@@ -1220,7 +1220,7 @@
   },
   "tdm-decision": {
     "onglet-choix-notice": "TDM – Notice choice",
-    "suivi-interne-seulement": "No notice required: internal follow-up fields only."
+    "suivi-interne-seulement": "No notice creation required; TDM fields remain available for follow-up."
   },
   "tdm-items-page": {
     "titre": "My items to process",
