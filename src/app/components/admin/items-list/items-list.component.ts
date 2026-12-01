@@ -174,7 +174,8 @@ export class ItemsListComponent implements OnInit, OnDestroy {
 
   /** Nombre de filtres TDM actifs (libellé du menu « TDM »). */
   get tdmFiltresActifs(): number {
-    return [this.selectedCreationNotice, this.selectedNoteDtdm, this.selectedNoteInterneDtdm, this.selectedCatalogue].filter(v => !!v).length;
+    const noteInterne = this.authService.isTdm ? '' : this.selectedNoteInterneDtdm;
+    return [this.selectedCreationNotice, this.selectedNoteDtdm, noteInterne, this.selectedCatalogue].filter(v => !!v).length;
   }
 
   /** Filtres sans contrôle dans la barre (posés par un lien du tableau de bord ou un
@@ -253,6 +254,7 @@ export class ItemsListComponent implements OnInit, OnDestroy {
 
     this.lireDecisionParams();
     const etatRestaure = this.restoreFilterState();
+    if (this.authService.isTdm) this.selectedNoteInterneDtdm = '';
 
     // Raccourcis depuis le tableau de bord admin (catalogue de types, Répartition par type,
     // carte Demandes en attente) — vue déterministe : on repart des autres filtres à vide
@@ -354,7 +356,8 @@ export class ItemsListComponent implements OnInit, OnDestroy {
       statut_bibliotheque:   this.selectedStatutBib      || undefined,
       demandeur:             this.selectedDemandeur      || undefined,
       note_dtdm:             this.selectedNoteDtdm        || undefined,
-      note_interne_dtdm:     this.selectedNoteInterneDtdm || undefined,
+      // Filtre Note interne : Admin seulement (retiré du profil TDM, affiché en colonne)
+      note_interne_dtdm:     (!this.authService.isTdm && this.selectedNoteInterneDtdm) || undefined,
       catalogue:             this.selectedCatalogue       || undefined,
       creation_notice_dtdm:  this.selectedCreationNotice ? this.selectedCreationNotice === 'oui' : undefined,
       suivi_acq:             this.selectedSuiviAcq       || undefined,
@@ -566,7 +569,7 @@ export class ItemsListComponent implements OnInit, OnDestroy {
     this.selectedStatutBib      = f.selectedStatutBib ?? '';
     this.selectedDemandeur      = f.selectedDemandeur ?? '';
     this.selectedNoteDtdm        = f.selectedNoteDtdm        ?? '';
-    this.selectedNoteInterneDtdm = f.selectedNoteInterneDtdm ?? '';
+    this.selectedNoteInterneDtdm = this.authService.isTdm ? '' : (f.selectedNoteInterneDtdm ?? '');
     this.selectedCatalogue       = f.selectedCatalogue       ?? '';
     this.selectedCreationNotice  = f.selectedCreationNotice  ?? '';
     this.currentPage            = 1;

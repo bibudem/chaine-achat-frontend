@@ -103,8 +103,8 @@
       </div>
     </div>
 
-    <!-- Champs TDM : vide ou complété -->
-    <div class="il-ms" (click)="$event.stopPropagation()">
+    <!-- Champs TDM : vide ou complété (Admin) — le profil TDM a sa propre ligne de filtres plus bas -->
+    <div class="il-ms" *ngIf="!authService.isTdm" (click)="$event.stopPropagation()">
       <button type="button" class="filterbar__select il-ms__trigger"
               [class.il-ms__trigger--actif]="tdmFiltresActifs"
               (click)="tdmOuvert = !tdmOuvert; fondsOuvert = false; showFavorisPanel = false">
@@ -230,6 +230,35 @@
 
   </div>
 
+  <!-- Profil TDM : filtres du catalogage sur une ligne dédiée -->
+  <div class="filterbar il-filterbar-tdm mb-3" *ngIf="authService.isTdm">
+    <span class="il-filterbar-tdm__titre"><i class="bi bi-journal-check"></i> {{ 'items.filtre-tdm' | translate }}</span>
+    <label class="il-tdm-filtre">
+      <span class="il-tdm-filtre__label">{{ 'item-formulaire.creation-notice' | translate }}</span>
+      <select class="filterbar__select" [(ngModel)]="selectedCreationNotice" (change)="onFilterChange()">
+        <option value="">{{ 'items.tdm-tous' | translate }}</option>
+        <option value="oui">{{ 'item-formulaire.oui' | translate }}</option>
+        <option value="non">{{ 'item-formulaire.non' | translate }}</option>
+      </select>
+    </label>
+    <label class="il-tdm-filtre">
+      <span class="il-tdm-filtre__label">{{ 'item-formulaire.note-dtdm' | translate }}</span>
+      <select class="filterbar__select" [(ngModel)]="selectedNoteDtdm" (change)="onFilterChange()">
+        <option value="">{{ 'items.tdm-tous' | translate }}</option>
+        <option value="vide">{{ 'items.tdm-vide' | translate }}</option>
+        <option value="rempli">{{ 'items.tdm-complete' | translate }}</option>
+      </select>
+    </label>
+    <label class="il-tdm-filtre">
+      <span class="il-tdm-filtre__label">{{ 'item-formulaire.suivi-catalogage' | translate }}</span>
+      <select class="filterbar__select" [(ngModel)]="selectedCatalogue" (change)="onFilterChange()">
+        <option value="">{{ 'items.tdm-tous' | translate }}</option>
+        <option value="vide">{{ 'items.tdm-vide' | translate }}</option>
+        <option value="rempli">{{ 'items.tdm-complete' | translate }}</option>
+      </select>
+    </label>
+  </div>
+
   <!-- Filtres sans contrôle dans la barre (liens du tableau de bord) -->
   <div class="il-pastilles mb-3" *ngIf="filtresSansControle.length">
     <span class="il-pastille" *ngFor="let f of filtresSansControle">
@@ -256,7 +285,7 @@
 
           <!-- Desktop / tablette : tableau classique -->
           <div class="table-responsive d-none d-md-block">
-            <table class="table mb-0 items-table">
+            <table class="table mb-0 items-table" [class.items-table--tdm]="authService.isTdm">
               <thead class="table-light">
                 <tr>
                   <th class="col-id sortable-col" (click)="sortBy('item_id')">
@@ -292,6 +321,15 @@
                   <th class="col-suivi sortable-col" (click)="sortBy('suivi_acq')">
                     {{ 'items.col-suivi' | translate }} <i class="bi {{ getSortIcon('suivi_acq') }} ms-1"></i>
                   </th>
+                  <ng-container *ngIf="authService.isTdm">
+                    <th class="col-oclc sortable-col" (click)="sortBy('note_dtdm')">
+                      {{ 'item-formulaire.note-dtdm' | translate }} <i class="bi {{ getSortIcon('note_dtdm') }} ms-1"></i>
+                    </th>
+                    <th class="col-catalogue sortable-col" (click)="sortBy('catalogue')">
+                      {{ 'item-formulaire.suivi-catalogage' | translate }} <i class="bi {{ getSortIcon('catalogue') }} ms-1"></i>
+                    </th>
+                    <th class="col-note-interne">{{ 'item-formulaire.note-interne-dtdm' | translate }}</th>
+                  </ng-container>
                   <th class="col-date sortable-col" (click)="sortBy('date_modification')">
                     {{ 'items.col-date' | translate }} <i class="bi {{ getSortIcon('date_modification') }} ms-1"></i>
                   </th>
@@ -310,7 +348,7 @@
                   <td class="col-titre">
                     <div class="fw-semibold">{{ item.titre_document || ('items.sans-titre' | translate) }}</div>
                     <div class="small text-muted" *ngIf="getInfoDocument(item) as info">{{ info }}</div>
-                    <div class="small text-muted" *ngIf="item.catalogue">
+                    <div class="small text-muted" *ngIf="item.catalogue && !authService.isTdm">
                       <i class="bi bi-journal-check me-1"></i>{{ 'item-formulaire.suivi-catalogage' | translate }} : {{ item.catalogue }}
                     </div>
                     <div class="small il-titre-precision" *ngIf="item.precision_demande"
@@ -364,6 +402,17 @@
                     </span>
                     <ng-template #noSuivi><span class="text-muted">—</span></ng-template>
                   </td>
+                  <ng-container *ngIf="authService.isTdm">
+                    <td class="col-oclc">{{ item.note_dtdm || '—' }}</td>
+                    <td class="col-catalogue">
+                      <span *ngIf="item.catalogue; else sansCatalogue" class="badge badge-statut-acq align-self-start">{{ item.catalogue }}</span>
+                      <ng-template #sansCatalogue><span class="text-muted">—</span></ng-template>
+                    </td>
+                    <td class="col-note-interne">
+                      <div class="il-note-interne" *ngIf="item.note_interne_dtdm; else sansNote" [title]="item.note_interne_dtdm">{{ item.note_interne_dtdm }}</div>
+                      <ng-template #sansNote><span class="text-muted">—</span></ng-template>
+                    </td>
+                  </ng-container>
                   <td class="col-date">
                     <div>{{ formatDate(item.date_modification || item.date_creation) }}</div>
                     <div class="il-qui" *ngIf="item.utilisateur_modification" title="Modifiée par">
@@ -459,6 +508,16 @@
                   <span class="item-card__label">{{ 'items.col-suivi' | translate }}</span>
                   <span class="badge badge-statut-acq">{{ item.suivi_acq }}</span>
                 </div>
+                <ng-container *ngIf="authService.isTdm">
+                  <div class="item-card__row" *ngIf="item.note_dtdm">
+                    <span class="item-card__label">{{ 'item-formulaire.note-dtdm' | translate }}</span>
+                    <span>{{ item.note_dtdm }}</span>
+                  </div>
+                  <div class="item-card__row" *ngIf="item.note_interne_dtdm">
+                    <span class="item-card__label">{{ 'item-formulaire.note-interne-dtdm' | translate }}</span>
+                    <span>{{ item.note_interne_dtdm }}</span>
+                  </div>
+                </ng-container>
                 <div class="item-card__row">
                   <span class="item-card__label">{{ 'items.col-date' | translate }}</span>
                   <span>{{ formatDate(item.date_modification || item.date_creation) }}<ng-container *ngIf="item.utilisateur_modification"> · {{ item.utilisateur_modification }}</ng-container></span>

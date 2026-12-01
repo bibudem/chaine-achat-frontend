@@ -451,3 +451,41 @@
   max-width: 160px;
 }
 .il-qui i { font-size: .68rem; }
+
+/* ── Profil TDM : ligne de filtres du catalogage ── */
+.il-filterbar-tdm { margin-top: -.5rem; gap: .5rem .9rem; }
+.il-filterbar-tdm__titre {
+  display: inline-flex; align-items: center; gap: .35rem;
+  font-size: .78rem; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: .03em;
+  padding-right: .6rem; border-right: 1px solid #e2e8f0;
+}
+.il-tdm-filtre { display: inline-flex; align-items: center; gap: .4rem; margin: 0; }
+.il-tdm-filtre__label { font-size: .8rem; color: #475569; white-space: nowrap; }
+.il-tdm-filtre .filterbar__select { min-width: 120px; }
+
+/* ── Profil TDM : colonnes Numéro OCLC, Suivi Catalogage et Note interne (16 colonnes ≈ 100 %) ── */
+.items-table--tdm .col-id          { width: 4%; }
+.items-table--tdm .col-titre       { width: 9%; }
+.items-table--tdm .col-type        { width: 6%; }
+.items-table--tdm .col-priorite    { width: 5%; }
+.items-table--tdm .col-isbn        { width: 5%; }
+.items-table--tdm .col-bib         { width: 6%; }
+.items-table--tdm .col-fonds       { width: 4%; }
+.items-table--tdm .col-demandeur   { width: 6%; }
+.items-table--tdm .col-statut-bib  { width: 6%; }
+.items-table--tdm .col-statut-acq  { width: 6%; }
+.items-table--tdm .col-suivi       { width: 6%; }
+.items-table--tdm .col-oclc        { width: 7%; }
+.items-table--tdm .col-catalogue   { width: 7%; }
+.items-table--tdm .col-note-interne{ width: 9%; }
+.items-table--tdm .col-date        { width: 7%; }
+.items-table--tdm .col-actions     { width: 7%; }
+.items-table th.col-oclc,
+.items-table th.col-catalogue,
+.items-table th.col-note-interne { white-space: normal; line-height: 1.2; }
+.items-table td.col-oclc { word-break: break-word; }
+/* Note interne : 3 lignes max, texte complet au survol */
+.il-note-interne {
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  overflow: hidden; white-space: pre-line; font-size: .82rem; color: #475569;
+}
