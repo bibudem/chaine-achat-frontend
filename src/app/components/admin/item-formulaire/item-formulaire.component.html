@@ -380,8 +380,13 @@
             </div>
           </ng-container>
 
+          <!-- Modification et CCOL hors achat : section facultative (aucun montant à prévoir) -->
+          <div class="col-12" *ngIf="gereFondsPartages && financesFacultatives">
+            <small class="form-text"><i class="bi bi-info-circle me-1"></i>{{ 'forms-usager.finances-facultatives' | translate }}</small>
+          </div>
           <app-fonds-repartition *ngIf="gereFondsPartages"
-            [fondsArray]="fondsRepartitionArray" [submitted]="submitted"></app-fonds-repartition>
+            [fondsArray]="fondsRepartitionArray" [submitted]="submitted"
+            [exigeTousLesChamps]="!financesFacultatives" [facultatif]="financesFacultatives"></app-fonds-repartition>
           <div class="col-md-4" *ngIf="!gereFondsPartages">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.fonds-budgetaire' | translate }} <span class="text-danger" *ngIf="financeFieldsRequired">*</span></label>
@@ -399,7 +404,7 @@
           
           <div class="col-md-6" *ngIf="(isNouvelAchatUnique() || isNouvelAbonnement() || isModificationCCOL()) && afficherFondsSN">
             <div class="mb-3">
-              <label class="form-label" [class.required]="fondsSNRequis && financeFieldsRequired">{{ 'item-formulaire.fonds-sn' | translate }}</label>
+              <label class="form-label" [class.required]="fondsSNRequis && financeFieldsRequired && !financesFacultatives">{{ 'item-formulaire.fonds-sn' | translate }}</label>
               <input type="text" class="form-control" formControlName="fonds_sn_projet"
                      [class.is-invalid]="isInvalid('fonds_sn_projet')"
                      [placeholder]="'item-formulaire.fonds-sn-placeholder' | translate">

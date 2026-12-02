@@ -5,7 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { take } from 'rxjs/operators';
 import { ReponsesService } from '../../../../services/reponses.service';
 import { BibliothequesService } from '../../../../services/bibliotheques.service';
-import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE, creationNoticeParDefaut, FORMATS } from '../../../../lib/ListeChoixOptions';
+import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE, creationNoticeParDefaut, FORMATS, financesRequisesPourPrecision } from '../../../../lib/ListeChoixOptions';
 import { courrielsMultiples } from '../../../../lib/ValidateurCourriels';
 import { FondsRepartitionComponent } from '../../../shared/fonds-repartition/fonds-repartition.component';
 import { IDENTIFIANT_MAX, nettoyerIdentifiant } from '../../../../lib/IdentifiantDocument';
@@ -136,9 +136,11 @@ export class ModificationCcolComponent implements OnInit {
     this.form.get('format_support')!.valueChanges.subscribe(() => this.majValidationFormatSupport());
 
     this.form.get('statut_bibliotheque')!.valueChanges.subscribe(() => this.appliquerValidationConditionnelle());
+    // Type de demande : Informations financières obligatoires seulement pour un achat.
+    this.form.get('precision_demande')!.valueChanges.subscribe(() => this.appliquerValidationConditionnelle());
 
     this.fondsRepartitionArray.valueChanges.subscribe(() =>
-      FondsRepartitionComponent.majValidationFondsSN(this.form, this.exigeTousLesChamps));
+      FondsRepartitionComponent.majValidationFondsSN(this.form, this.exigeFinances));
 
     this.appliquerValidationConditionnelle();
 
@@ -152,6 +154,16 @@ export class ModificationCcolComponent implements OnInit {
 
   get exigeTousLesChamps(): boolean {
     return this.form.get('statut_bibliotheque')?.value === 'Soumettre aux ACQ';
+  }
+
+  /** Type de demande autre qu'un achat : aucun montant à prévoir, section facultative. */
+  get financesFacultatives(): boolean {
+    return !financesRequisesPourPrecision(this.form.get('precision_demande')?.value);
+  }
+
+  /** Informations financières exigées : à la soumission aux ACQ, et seulement pour un achat. */
+  get exigeFinances(): boolean {
+    return this.exigeTousLesChamps && !this.financesFacultatives;
   }
 
   private appliquerValidationConditionnelle(): void {
@@ -172,8 +184,8 @@ export class ModificationCcolComponent implements OnInit {
     });
 
     this.majValidationFormatSupport();
-    this.fondsRepartitionArray.controls.forEach(c => FondsRepartitionComponent.appliquerValidation(c as FormGroup, exige));
-    FondsRepartitionComponent.majValidationFondsSN(this.form, exige);
+    this.fondsRepartitionArray.controls.forEach(c => FondsRepartitionComponent.appliquerValidation(c as FormGroup, this.exigeFinances));
+    FondsRepartitionComponent.majValidationFondsSN(this.form, this.exigeFinances);
   }
 
   private majValidationFormatSupport(): void {
@@ -306,7 +318,7 @@ export class ModificationCcolComponent implements OnInit {
         pourcentage:            l.pourcentage != null ? Number(l.pourcentage) : 100,
       }));
     });
-    array.controls.forEach(c => FondsRepartitionComponent.appliquerValidation(c as FormGroup, this.exigeTousLesChamps));
+    array.controls.forEach(c => FondsRepartitionComponent.appliquerValidation(c as FormGroup, this.exigeFinances));
   }
 
   isInvalid(field: string): boolean {

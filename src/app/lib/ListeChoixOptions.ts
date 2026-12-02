@@ -136,6 +136,14 @@ export const TYPES_TRAITEMENT: readonly string[] = [
 
 /** Création de notice TDM par défaut : Oui sauf pour l'électronique (même règle que le backend,
  *  models/reponses.js). */
+/** Modification et CCOL : la section Informations financières n'est obligatoire que pour un
+ *  type de demande d'achat (« Achat de… », « Achat en vue d'un NABO ») — aucun montant à prévoir
+ *  pour les autres (annulation, changement de titre…). Type pas encore choisi : obligatoire. */
+export function financesRequisesPourPrecision(precision: string | null | undefined): boolean {
+  const p = (precision ?? '').trim();
+  return !p || /^achat\b/i.test(p);
+}
+
 export function creationNoticeParDefaut(format: string | null | undefined): boolean {
   return format !== FORMATS.electronique;
 }

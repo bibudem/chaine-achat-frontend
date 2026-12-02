@@ -32,6 +32,9 @@ export class FondsRepartitionComponent implements OnInit {
    *  reconstruction du FormArray (chargement d'une demande, réinitialisation) : cet
    *  @Input ne sert qu'à la ligne ajoutée localement par `ajouter()`. */
   @Input() exigeTousLesChamps = true;
+  /** Section sans objet pour la demande (ex. Modification et CCOL hors achat) : champs
+   *  facultatifs, sans marque « requis à la soumission ». */
+  @Input() facultatif = false;
 
   devises = new ListeChoixOptions().devisesOptions;
   tauxRates: TauxRates = { CAD: 1, USD: 1.368 };

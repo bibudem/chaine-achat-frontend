@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { Item, ItemFormulaireService, ApiResponse } from '../../../services/items-formulaire.service';
-import { ListeChoixOptions, TYPES_DOCUMENT_SUGGESTION, creationNoticeParDefaut, FORMATS } from '../../../lib/ListeChoixOptions';
+import { ListeChoixOptions, TYPES_DOCUMENT_SUGGESTION, creationNoticeParDefaut, FORMATS, financesRequisesPourPrecision } from '../../../lib/ListeChoixOptions';
 import { DialogService } from '../../../services/dialog.service';
 import { Location } from '@angular/common';
 import { ReponsesService } from '../../../services/reponses.service';
@@ -171,6 +171,20 @@ export class ItemFormulaireComponent implements OnInit {
     });
     this.fondsRepartitionArray.valueChanges.subscribe(() => this.updateFondsSNValidator());
     this.itemForm.get('fonds_budgetaire')!.valueChanges.subscribe(() => this.updateFondsSNValidator());
+    // Modification et CCOL : Informations financières obligatoires seulement pour un achat.
+    this.itemForm.get('precision_demande')!.valueChanges.subscribe(() => this.majValidationRepartition());
+    this.itemForm.get('formulaire_type')!.valueChanges.subscribe(() => this.majValidationRepartition());
+  }
+
+  /** Modification et CCOL d'un autre type qu'un achat : aucun montant à prévoir, section facultative. */
+  get financesFacultatives(): boolean {
+    return this.isModificationCCOL() && !financesRequisesPourPrecision(this.itemForm.get('precision_demande')?.value);
+  }
+
+  /** Lignes de fonds (et Fonds SN) obligatoires ou non selon le type de demande. */
+  private majValidationRepartition(): void {
+    this.fondsRepartitionArray.controls.forEach(c => FondsRepartitionComponent.appliquerValidation(c as FormGroup, !this.financesFacultatives));
+    this.updateFondsSNValidator();
   }
 
   // Même règle que StatutDecisionComponent.applyAcqDefaults() : Oui si le format n'est pas
@@ -206,7 +220,7 @@ export class ItemFormulaireComponent implements OnInit {
 
   /** Fonds SN obligatoire (fonds SN-### choisi) seulement hors brouillon, pour les 3 types qui l'affichent. */
   private updateFondsSNValidator(): void {
-    FondsRepartitionComponent.majValidationFondsSN(this.itemForm, this.gereFondsPartages && this.financeFieldsRequired);
+    FondsRepartitionComponent.majValidationFondsSN(this.itemForm, this.gereFondsPartages && this.financeFieldsRequired && !this.financesFacultatives);
   }
 
   get fondsSNRequis(): boolean   { return FondsRepartitionComponent.contientFondsSN(this.itemForm); }
@@ -291,6 +305,7 @@ export class ItemFormulaireComponent implements OnInit {
         pourcentage:            l.pourcentage != null ? Number(l.pourcentage) : 100,
       }));
     });
+    this.majValidationRepartition();
   }
 
   get showDecisionAcqTab(): boolean {

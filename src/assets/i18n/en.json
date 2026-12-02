@@ -1484,7 +1484,8 @@
     "source-info-placeholder": "e.g. URL, attached email, etc.",
     "source-info-hint-autre": "URL where the information was found or other source",
     "source-info-requise": "Information source is required.",
-    "choix-requis": "Please make a selection."
+    "choix-requis": "Please make a selection.",
+    "finances-facultatives": "Optional for this type of request: no amount needed (required only for a purchase)."
   },
   "form-nouvel-achat": {
     "enseignant-placeholder": "Instructor name",

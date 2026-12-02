@@ -1396,7 +1396,8 @@
     "source-info-placeholder": "Ex : URL, courriel en pièce jointe, etc.",
     "source-info-hint-autre": "URL où l'information a été trouvée ou autre source",
     "source-info-requise": "La source d'information est requise.",
-    "choix-requis": "Veuillez faire un choix."
+    "choix-requis": "Veuillez faire un choix.",
+    "finances-facultatives": "Facultatif pour ce type de demande : aucun montant à prévoir (obligatoire seulement pour un achat)."
   },
   "form-nouvel-achat": {
     "enseignant-placeholder": "Nom de l'enseignant",
