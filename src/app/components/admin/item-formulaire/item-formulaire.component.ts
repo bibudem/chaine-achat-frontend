@@ -177,6 +177,13 @@ export class ItemFormulaireComponent implements OnInit {
     this.itemForm.get('precision_demande')!.valueChanges.subscribe(() => this.majValidationRepartition());
     this.itemForm.get('formulaire_type')!.valueChanges.subscribe(() => this.majValidationRepartition());
     this.itemForm.get('gobi_vu_format_numerique')!.valueChanges.subscribe(() => this.majValidationPlateformePeb());
+    // Champ masqué (autre type ou format) : vidé, pour qu'une saisie cachée ne bloque pas l'enregistrement.
+    const viderAviserDisponible = () => {
+      const ctrl = this.itemForm.get('personne_aviser_disponible')!;
+      if (!this.afficherAviserDisponible && ctrl.value) ctrl.setValue('', { emitEvent: false });
+    };
+    this.itemForm.get('format_support')!.valueChanges.subscribe(viderAviserDisponible);
+    this.itemForm.get('formulaire_type')!.valueChanges.subscribe(viderAviserDisponible);
   }
 
   /** « Personne à aviser lorsque le document est disponible » : format imprimé (Achat unique),
