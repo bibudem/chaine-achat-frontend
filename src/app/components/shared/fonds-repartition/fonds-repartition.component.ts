@@ -1,5 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Component, Input, OnInit } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { ConfigService, TauxRates } from '../../../services/config.service';
 import { ListeChoixOptions } from '../../../lib/ListeChoixOptions';
@@ -10,8 +9,10 @@ import { convertirPrixCad, estDeviseConvertible } from '../../../lib/ConversionD
  * Nouvel achat unique, Nouvel abonnement, Modification et CCOL uniquement.
  * Chaque ligne est indépendante (sa propre devise/prix/prix CAD/fonds/pourcentage) ;
  * le montant total payé = la somme des prix CAD de toutes les lignes. Le pourcentage de
- * chaque ligne n'est pas saisi : il est calculé à partir de son prix CAD (part du total
- * payé), en nombre entier, minimum 1 %, total toujours 100 (voir calculerPourcentages).
+ * chaque ligne est calculé à partir de son prix CAD (part du total payé, entier, minimum
+ * 1 %, total 100 — voir calculerPourcentages) dès qu'un prix change ; il reste modifiable
+ * à la main (la dernière ligne, ou l'avant-dernière, prend le complément à 100, voir
+ * onPourcentageSaisi) et un écart avec les prix est signalé (pourcentagesEcartPrix).
  * Avec une seule ligne (cas normal), le composant s'insère dans la même rangée
  * Bootstrap que le reste d'"Informations financières" (voir :host display:contents
  * dans le CSS) ; dès qu'un 2e fonds est ajouté, chaque ligne devient une rangée
@@ -22,7 +23,7 @@ import { convertirPrixCad, estDeviseConvertible } from '../../../lib/ConversionD
   templateUrl: './fonds-repartition.component.html',
   styleUrls: ['./fonds-repartition.component.css']
 })
-export class FondsRepartitionComponent implements OnInit, OnDestroy {
+export class FondsRepartitionComponent implements OnInit {
   @Input() fondsArray!: FormArray;
   @Input() submitted = false;
   /** Quand false (brouillon), aucune ligne de répartition n'est obligatoire — voir
@@ -35,8 +36,6 @@ export class FondsRepartitionComponent implements OnInit, OnDestroy {
   devises = new ListeChoixOptions().devisesOptions;
   tauxRates: TauxRates = { CAD: 1, USD: 1.368 };
 
-  private abonnement?: Subscription;
-
   constructor(private configService: ConfigService) {}
 
   ngOnInit(): void {
@@ -46,19 +45,12 @@ export class FondsRepartitionComponent implements OnInit, OnDestroy {
       this.fondsArray.addValidators(FondsRepartitionComponent.totalMax100);
       this.fondsArray.updateValueAndValidity();
     }
+    // Pas de recalcul au chargement : les pourcentages enregistrés (éventuellement corrigés à
+    // la main) sont conservés ; un écart avec les prix est signalé (pourcentagesEcartPrix).
     this.configService.getTauxRates().subscribe(rates => {
       this.tauxRates = rates;
       this.lignes.forEach(l => this.convertirPrix(l));
-      this.recalculerPourcentages();
     });
-    // Toute modification (prix CAD saisi, ligne ajoutée/retirée, demande chargée par le
-    // parent) recalcule les pourcentages — écrits sans événement, donc sans boucle.
-    this.recalculerPourcentages();
-    this.abonnement = this.fondsArray.valueChanges.subscribe(() => this.recalculerPourcentages());
-  }
-
-  ngOnDestroy(): void {
-    this.abonnement?.unsubscribe();
   }
 
   /** Somme d'un champ numérique sur toutes les lignes, arrondie au centième. */
@@ -180,13 +172,43 @@ export class FondsRepartitionComponent implements OnInit, OnDestroy {
     return res;
   }
 
+  private get pourcentagesCalcules(): (number | null)[] {
+    return FondsRepartitionComponent.calculerPourcentages(this.lignes.map(l => l.get('prix_cad')?.value));
+  }
+
+  /** Recalcul depuis les prix CAD (prix modifié, ligne ajoutée/retirée, bouton « Recalculer »).
+   *  Tant qu'un prix manque, les pourcentages déjà présents sont laissés tels quels. */
   recalculerPourcentages(): void {
-    const pcts = FondsRepartitionComponent.calculerPourcentages(this.lignes.map(l => l.get('prix_cad')?.value));
+    const pcts = this.pourcentagesCalcules;
+    if (pcts.some(p => p == null)) return;
     this.lignes.forEach((l, i) => {
       const ctrl = l.get('pourcentage');
-      if (ctrl && ctrl.value !== pcts[i]) ctrl.setValue(pcts[i], { emitEvent: false });
+      if (ctrl && ctrl.value !== pcts[i]) { ctrl.setValue(pcts[i]); ctrl.markAsTouched(); }
     });
-    this.fondsArray.updateValueAndValidity({ emitEvent: false });
+  }
+
+  /** Pourcentages saisis à la main qui ne correspondent plus aux prix CAD : avertissement
+   *  non bloquant, avec un bouton pour recalculer. */
+  get pourcentagesEcartPrix(): boolean {
+    if (!this.partage) return false;
+    const pcts = this.pourcentagesCalcules;
+    return pcts.every(p => p != null)
+        && this.lignes.some((l, i) => Number(l.get('pourcentage')?.value) !== pcts[i]);
+  }
+
+  /** Saisie d'un pourcentage : une ligne « tampon » prend le complément pour que le total
+   *  fasse 100 — la dernière ligne, ou l'avant-dernière si c'est la dernière qu'on saisit
+   *  (2 fonds : 30 → 70). Si les autres lignes dépassent déjà 100, le tampon tombe à 0 et le
+   *  total reste bloqué (totalMax100). */
+  onPourcentageSaisi(index: number): void {
+    if (!this.partage) return;
+    const valeur = this.lignes[index].get('pourcentage')?.value;
+    if (valeur === null || valeur === '' || isNaN(Number(valeur))) return;
+    const derniere = this.lignes.length - 1;
+    const tampon   = index === derniere ? derniere - 1 : derniere;
+    const autres   = this.lignes.reduce((s, l, i) =>
+      i === tampon ? s : s + (Math.round(Number(l.get('pourcentage')?.value)) || 0), 0);
+    this.lignes[tampon].get('pourcentage')?.setValue(Math.min(100, Math.max(0, 100 - autres)));
   }
 
   /** Montant total réellement payé — toujours la somme des prix CAD de chaque ligne

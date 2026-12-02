@@ -228,7 +228,7 @@ export class FaqComponent {
           <li><strong>Prix en CAD</strong> : calculé automatiquement dès que la devise choisie peut être convertie</li>
         </ul>
         Le <strong>Fonds budgétaire</strong> fonctionne de la même façon : une liste avec recherche, et une option <strong>Autre</strong> si le bon fonds n'y figure pas.
-        <br><br>Si l'achat doit être réparti entre plusieurs fonds, utilisez le bouton <strong>+</strong> à côté du champ : chaque ligne ajoutée a sa propre devise et son prix ; le pourcentage de chaque fonds est calculé automatiquement à partir de son prix en CAD.`,
+        <br><br>Si l'achat doit être réparti entre plusieurs fonds, utilisez le bouton <strong>+</strong> à côté du champ : chaque ligne ajoutée a sa propre devise et son prix ; le pourcentage de chaque fonds est calculé automatiquement à partir de son prix en CAD et peut être corrigé au besoin.`,
       answer: '', open: false, roles: DEMANDEURS
     },
     {
