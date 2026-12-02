@@ -312,25 +312,36 @@
             <!-- Colonnes choisies par la personne (ordre, colonnes affichées — panneau « Colonnes »,
                  voir lib/ColonnesRecherche.ts) ; Actions toujours affichée, en dernier. Largeurs
                  proportionnelles aux colonnes affichées. -->
-            <table class="table mb-0 items-table" [class.items-table--tdm]="authService.isTdm">
+            <table class="table mb-0 items-table" [class.items-table--tdm]="groupeTdm || authService.isTdm">
               <colgroup>
                 <col *ngFor="let c of colonnesVisibles" [style.width.%]="largeur(c)">
                 <col [style.width.%]="largeurActions">
               </colgroup>
               <thead class="table-light">
-                <!-- Une seule ligne d'en-tête : Numéro OCLC et Suivi catalogage portent le préfixe
-                     « TDM : » (teinte TDM), sans ligne de regroupement -->
                 <tr>
-                  <th *ngFor="let c of colonnesVisibles" [ngClass]="'col-' + c.id" [class.sortable-col]="!!c.tri"
-                      [class.il-th-tdm]="c.id === 'oclc' || c.id === 'catalogue'" (click)="trierColonne(c)">
-                    <span class="il-th">
-                      <span class="il-th__lbl">{{ (c.libelleLong || c.libelle) | translate }}</span>
-                      <i *ngIf="c.tri" class="bi {{ getSortIcon(c.tri) }}"></i>
-                    </span>
+                  <ng-container *ngFor="let c of colonnesVisibles">
+                    <!-- Numéro OCLC et Suivi catalogage côte à côte : regroupés sous « TDM » (colspan) -->
+                    <th *ngIf="groupeTdm && c.id === premiereColonneTdm" colspan="2" class="il-th-groupe">TDM</th>
+                    <th *ngIf="!(groupeTdm && estColonneTdm(c.id))" [attr.rowspan]="groupeTdm ? 2 : null"
+                        [ngClass]="'col-' + c.id" [class.sortable-col]="!!c.tri" (click)="trierColonne(c)">
+                      <ng-container *ngTemplateOutlet="enteteColonne; context: { $implicit: c, long: true }"></ng-container>
+                    </th>
+                  </ng-container>
+                  <th [attr.rowspan]="groupeTdm ? 2 : null" class="col-actions text-center">{{ 'items.col-actions' | translate }}</th>
+                </tr>
+                <tr *ngIf="groupeTdm" class="il-th-sous">
+                  <th *ngFor="let c of colonnesTdmGroupe" [ngClass]="'col-' + c.id" class="sortable-col" (click)="trierColonne(c)">
+                    <ng-container *ngTemplateOutlet="enteteColonne; context: { $implicit: c, long: false }"></ng-container>
                   </th>
-                  <th class="col-actions text-center">{{ 'items.col-actions' | translate }}</th>
                 </tr>
               </thead>
+              <!-- Libellé court sous le groupe « TDM », complet (« TDM : … ») ailleurs -->
+              <ng-template #enteteColonne let-c let-long="long">
+                <span class="il-th">
+                  <span class="il-th__lbl">{{ (long && c.libelleLong ? c.libelleLong : c.libelle) | translate }}</span>
+                  <i *ngIf="c.tri" class="bi {{ getSortIcon(c.tri) }}"></i>
+                </span>
+              </ng-template>
               <tbody>
                 <tr *ngFor="let item of pagedItems; trackBy: trackByItemId" class="align-top">
                   <ng-container *ngFor="let c of colonnesVisibles" [ngSwitch]="c.id">

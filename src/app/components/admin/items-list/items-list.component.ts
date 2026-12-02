@@ -683,6 +683,23 @@ export class ItemsListComponent implements OnInit, OnDestroy {
     this.colonnesChangees();
   }
 
+  /** En-tête groupé « TDM » (colspan) : Numéro OCLC et Suivi catalogage affichés côte à côte. */
+  get groupeTdm(): boolean {
+    const i = this.colonnesVisibles.findIndex(c => c.id === 'oclc');
+    const j = this.colonnesVisibles.findIndex(c => c.id === 'catalogue');
+    return i >= 0 && j >= 0 && Math.abs(i - j) === 1;
+  }
+
+  estColonneTdm(id: ColonneId): boolean { return id === 'oclc' || id === 'catalogue'; }
+
+  get premiereColonneTdm(): ColonneId | null {
+    return this.colonnesVisibles.find(c => this.estColonneTdm(c.id))?.id ?? null;
+  }
+
+  get colonnesTdmGroupe(): ColonneDef[] {
+    return this.colonnesVisibles.filter(c => this.estColonneTdm(c.id));
+  }
+
   trierColonne(c: ColonneDef): void {
     if (c.tri) this.sortBy(c.tri);
   }

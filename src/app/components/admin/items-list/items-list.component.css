@@ -460,8 +460,14 @@ a.item-action-btn { display: inline-flex; align-items: center; text-decoration: 
 /* Actions du profil TDM (Consulter, Décision) : marges réduites pour tenir dans 5 % */
 .items-table--tdm td.col-actions, .items-table--tdm th.col-actions { padding-left: .3rem; padding-right: .3rem; }
 
-/* Colonnes TDM (Numéro OCLC, Suivi catalogage) : teinte distincte, sur une seule ligne d'en-tête */
-.items-table thead th.il-th-tdm { background: #f1f6fb; color: #3a6ea5; }
+/* Groupe « TDM » (colspan) et sa ligne de sous-colonnes */
+.items-table--tdm thead th.il-th-groupe {
+  text-align: center; color: #3a6ea5; background: #f1f6fb;
+  border-bottom: 1px solid #dbe5f0; padding: .35rem .65rem;
+}
+.items-table--tdm thead tr.il-th-sous th {
+  background: #f6f9fc; font-size: .74rem; padding: .4rem .65rem;
+}
 .items-table--tdm td { word-break: normal; overflow-wrap: break-word; }
 .items-table--tdm td.col-oclc { overflow-wrap: anywhere; }
 .items-table--tdm .badge { white-space: normal; text-align: left; line-height: 1.25; }
