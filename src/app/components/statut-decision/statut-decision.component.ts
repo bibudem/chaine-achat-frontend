@@ -376,6 +376,7 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
       description_plateforme:         f(bd.description_plateforme, 'description_plateforme'),
       personne_a_aviser_nom:          f(bd.personne_a_aviser_nom,'personne_a_aviser_nom'),
       personne_a_aviser_courriel:     f(bd.personne_a_aviser_courriel,'personne_a_aviser_courriel'),
+      personne_aviser_disponible:     f(bd.personne_aviser_disponible,'personne_aviser_disponible'),
       usager_aviser_reservation:      bd.usager_aviser_reservation || flat.usager_aviser_reservation || sd.usager_aviser_reservation,
       usager_aviser_activation:       bd.usager_aviser_activation  || flat.usager_aviser_activation  || sd.usager_aviser_activation,
       note_commentaire:               f(bd.note_commentaire,'note_commentaire'),
@@ -462,7 +463,7 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
       'source_information', 'prix_cad', 'devise_originale', 'prix_devise_originale',
       'nombre_titres_inclus', 'nombre_utilisateurs', 'lien_plateforme',
       'acq_responsable_nom', 'description_plateforme',
-      'format_pret_numerique', 'personne_a_aviser_nom', 'personne_a_aviser_courriel',
+      'format_pret_numerique', 'personne_a_aviser_nom', 'personne_a_aviser_courriel', 'personne_aviser_disponible',
       'note_commentaire'
     ];
 
@@ -699,6 +700,16 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
         key: 'activation', label: 'Aviser — Activation', icon: 'bi-lightning-fill',
         email: this.item.usager_aviser_activation,
         description: 'Notifier lors de l\'activation de la ressource',
+        selected: false
+      });
+    }
+
+    // Personne à aviser lorsque le document est disponible (imprimé)
+    if (this.item.personne_aviser_disponible) {
+      this.notifTargets.push({
+        key: 'disponible', label: 'Personne à aviser — Disponible', icon: 'bi-box-seam',
+        email: this.item.personne_aviser_disponible,
+        description: 'Notifier lorsque le document est disponible en bibliothèque',
         selected: false
       });
     }

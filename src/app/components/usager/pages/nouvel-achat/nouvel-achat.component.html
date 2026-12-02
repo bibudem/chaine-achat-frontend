@@ -252,7 +252,17 @@
           <!-- Champ courriel — ancré à droite du format, peu importe la sélection -->
           <div class="col-md-6">
             <ng-container *ngIf="showAviserReservation">
-              <label class="form-label">{{ 'forms-usager.aviser-reservation' | translate }}</label>
+              <div>
+                <label class="form-label">{{ 'forms-usager.aviser-disponible' | translate }}</label>
+                <input appCourrielUdem type="text" inputmode="email" formControlName="personne_aviser_disponible" class="form-control"
+                       [class.is-invalid]="isInvalid('personne_aviser_disponible')"
+                       placeholder="prenom.nom">
+                <div *ngIf="isInvalid('personne_aviser_disponible')" class="invalid-feedback">
+                  <i class="fas fa-exclamation-triangle me-1"></i>{{ 'forms-usager.courriel-udem-invalide' | translate }}
+                </div>
+                <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-disponible-hint' | translate }}</small>
+              </div>
+              <label class="form-label mt-3">{{ 'forms-usager.aviser-reservation' | translate }}</label>
               <input appCourrielUdem type="email" formControlName="aviser_reservation" class="form-control"
                      [class.is-invalid]="isInvalid('aviser_reservation')"
                      placeholder="prenom.nom">

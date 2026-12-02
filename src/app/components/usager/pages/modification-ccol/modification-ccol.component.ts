@@ -126,6 +126,7 @@ export class ModificationCcolComponent implements OnInit {
       nombre_titres_inclus:     [null, Validators.min(1)],
       usager_aviser_activation: [{ value: '', disabled: true }, [courrielsUdem, Validators.maxLength(255)]],
       personne_a_aviser_courriel: [{ value: '', disabled: true }, [courrielsUdem, Validators.maxLength(200)]],
+      personne_aviser_disponible: ['', [courrielsUdem, Validators.maxLength(200)]],
       fonds_sn_projet:    ['', Validators.maxLength(50)],
       source_information: ['', Validators.required],
       note_commentaire: ['', Validators.maxLength(1000)],
@@ -206,6 +207,10 @@ export class ModificationCcolComponent implements OnInit {
       aviser.disable();
       personne.disable();
     }
+    // Personne à aviser lorsque le document est disponible : imprimé seulement.
+    const disponible = this.form.get('personne_aviser_disponible')!;
+    if (this.showImprime) disponible.enable();
+    else { disponible.disable(); disponible.setValue('', { emitEvent: false }); }
     lien.updateValueAndValidity({ emitEvent: false });
     aviser.updateValueAndValidity({ emitEvent: false });
     personne.updateValueAndValidity({ emitEvent: false });
@@ -245,6 +250,7 @@ export class ModificationCcolComponent implements OnInit {
           nombre_titres_inclus:     bd.nombre_titres_inclus,
           usager_aviser_activation: sd.usager_aviser_activation,
           personne_a_aviser_courriel: bd.personne_a_aviser_courriel,
+          personne_aviser_disponible: bd.personne_aviser_disponible,
           fonds_sn_projet:          bd.fonds_sn_projet,
           source_information:       bd.source_information,
           note_commentaire:         bd.note_commentaire,
@@ -380,6 +386,7 @@ export class ModificationCcolComponent implements OnInit {
         nombre_utilisateurs:      this.showElectronique ? v.nombre_utilisateurs      : null,
         nombre_titres_inclus:     this.showElectronique ? v.nombre_titres_inclus     : null,
         personne_a_aviser_courriel: this.showElectronique ? v.personne_a_aviser_courriel : null,
+        personne_aviser_disponible: this.showImprime ? (v.personne_aviser_disponible || null) : null,
         catalogue:                v.catalogue,
         // 0 ne peut provenir que de lignes vides (Validators.min(0.01) interdit un vrai 0) —
         // conserver null plutôt que 0 pour ne pas rebloquer la ligne au rechargement en brouillon.
@@ -456,6 +463,7 @@ export class ModificationCcolComponent implements OnInit {
         nombre_utilisateurs:      this.showElectronique ? v.nombre_utilisateurs      : null,
         nombre_titres_inclus:     this.showElectronique ? v.nombre_titres_inclus     : null,
         personne_a_aviser_courriel: this.showElectronique ? v.personne_a_aviser_courriel : null,
+        personne_aviser_disponible: this.showImprime ? (v.personne_aviser_disponible || null) : null,
         catalogue:                v.catalogue,
         // 0 ne peut provenir que de lignes vides (Validators.min(0.01) interdit un vrai 0) —
         // conserver null plutôt que 0 pour ne pas rebloquer la ligne au rechargement en brouillon.

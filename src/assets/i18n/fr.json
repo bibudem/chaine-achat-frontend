@@ -436,7 +436,8 @@
     "type_document": "Type de document (usager)",
     "edition": "Édition",
     "courriel_tierce_personne": "Soumise pour (courriel)",
-    "libraires_version_moins_500_cad": "Leslibraires.ca version -500 CAD"
+    "libraires_version_moins_500_cad": "Leslibraires.ca version -500 CAD",
+    "personne_aviser_disponible": "Personne à aviser — Document disponible"
   },
   "home": {
     "cards-list": "Éditeurs ou fournisseurs",
@@ -1148,7 +1149,8 @@
     "col-numerisation-recommandee": "Numérisation recommandée (ACQ)",
     "col-date-demande-editeur": "Date demande éditeur (ACQ)",
     "col-date-livraison-estimee": "Date livraison estimée (ACQ)",
-    "col-libraires-500": "Leslibraires.ca version < 500 CAD"
+    "col-libraires-500": "Leslibraires.ca version < 500 CAD",
+    "col-aviser-disponible": "Aviser — Document disponible"
   },
   "tdm-decision": {
     "onglet-choix-notice": "TDM – Choix de notice",
@@ -1400,7 +1402,9 @@
     "source-info-requise": "La source d'information est requise.",
     "choix-requis": "Veuillez faire un choix.",
     "finances-facultatives": "Facultatif pour ce type de demande : aucun montant à prévoir (obligatoire seulement pour un achat).",
-    "courriel-udem-invalide": "Adresse @umontreal.ca valide requise. Pour plusieurs adresses, séparez-les par « ; »."
+    "courriel-udem-invalide": "Adresse @umontreal.ca valide requise. Pour plusieurs adresses, séparez-les par « ; ».",
+    "aviser-disponible": "Bibliothèque : Personne à aviser lorsque le document est disponible",
+    "aviser-disponible-hint": "Pour le personnel lors de la réception en bibliothèque (optionnel). Tapez prenom.nom : @umontreal.ca est ajouté automatiquement ; plusieurs adresses séparées par « ; »."
   },
   "form-nouvel-achat": {
     "enseignant-placeholder": "Nom de l'enseignant",

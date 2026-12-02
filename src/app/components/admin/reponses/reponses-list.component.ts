@@ -127,6 +127,7 @@ export class ReponsesListComponent implements OnInit, OnDestroy {
     id_ressource:             'ID de ressource',
     personne_a_aviser_nom:    'Personne à aviser — Nom',
     personne_a_aviser_courriel: 'Personne à aviser — Courriel',
+    personne_aviser_disponible: 'Personne à aviser — Document disponible',
     numero_oclc:              'Numéro OCLC',
     usager_aviser_reservation:'Usager à aviser — Réservation',
     usager_aviser_activation: "Usager à aviser — Activation",

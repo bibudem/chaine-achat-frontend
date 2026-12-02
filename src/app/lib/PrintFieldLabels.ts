@@ -23,7 +23,7 @@ export const PRINT_FIELD_LABELS: Record<string, string> = {
   localisation_emplacement: 'Localisation', nombre_titres_inclus: 'Titres inclus',
   nombre_utilisateurs: 'Nb utilisateurs', format_pret_numerique: 'Format prêt numérique',
   lien_plateforme: 'Lien plateforme', personne_a_aviser_nom: 'Personne à aviser',
-  personne_a_aviser_courriel: 'Courriel (à aviser)', usager_aviser_reservation: 'Aviser — Réservation',
+  personne_a_aviser_courriel: 'Courriel (à aviser)', personne_aviser_disponible: 'Aviser — Document disponible', usager_aviser_reservation: 'Aviser — Réservation',
   usager_aviser_activation: 'Aviser — Activation',
   quantite: 'Quantité', projets_speciaux: 'Projet spécial', type_monographie: 'Type monographie',
   reserve_cours_sigle: 'Sigle du cours', reserve_cours_session: 'Session', reserve_cours_enseignant: 'Enseignant',

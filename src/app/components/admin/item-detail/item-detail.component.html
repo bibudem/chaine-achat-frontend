@@ -98,6 +98,10 @@
           </div>
         </div>
 
+        <div class="itd-sidebar__block" *ngIf="item.personne_aviser_disponible">
+          <div class="itd-sidebar__label">{{ 'forms-usager.aviser-disponible' | translate }}</div>
+          <div class="itd-sidebar__value"><i class="bi bi-envelope me-1 text-muted"></i>{{ item.personne_aviser_disponible }}</div>
+        </div>
         <div class="itd-sidebar__block" *ngIf="item.personne_a_aviser_nom || item.personne_a_aviser_courriel">
           <div class="itd-sidebar__label">{{ 'item-detail.personne-aviser' | translate }}</div>
           <div class="itd-sidebar__value" *ngIf="item.personne_a_aviser_nom">

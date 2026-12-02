@@ -28,6 +28,7 @@ export interface Item {
   demandeur: string;
   personne_a_aviser_nom?: string;
   personne_a_aviser_courriel?: string;
+  personne_aviser_disponible?: string;
   projet_special?: string;
   statut_bibliotheque?: string;
   statut_acq?: string;

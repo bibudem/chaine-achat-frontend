@@ -433,7 +433,23 @@
             </small>
           </div>
         </div>
-        <!-- Rangée 6 :Personne a aviser -->
+        <!-- Personne à aviser lorsque le document est disponible (imprimé) -->
+        <div class="row" *ngIf="afficherAviserDisponible">
+          <div class="col-md-6">
+            <div class="mb-2">
+              <label class="form-label">{{ 'forms-usager.aviser-disponible' | translate }}</label>
+              <input appCourrielUdem type="text" inputmode="email" class="form-control" formControlName="personne_aviser_disponible"
+                     [class.is-invalid]="isInvalid('personne_aviser_disponible')"
+                     placeholder="prenom.nom">
+              <div class="invalid-feedback" *ngIf="hasError('personne_aviser_disponible', 'email')">
+                {{ 'forms-usager.courriel-udem-invalide' | translate }}
+              </div>
+              <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-disponible-hint' | translate }}</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Personne à aviser lors de l'activation (électronique) -->
            <div class="row"
                *ngIf="selectedFormulaireType && itemForm.get('format_support')?.value === FORMATS.electronique">
             <div class="border-top pt-2">

@@ -672,6 +672,7 @@
               <tr *ngIf="item.lien_plateforme"><th>{{ 'acq-decision.col-lien-plateforme' | translate }}</th><td><a [href]="item.lien_plateforme" target="_blank" rel="noopener noreferrer">{{ item.lien_plateforme }}</a></td></tr>
               <tr *ngIf="item.personne_a_aviser_nom"><th>{{ 'acq-decision.col-personne-aviser' | translate }}</th><td>{{ item.personne_a_aviser_nom }}</td></tr>
               <tr *ngIf="item.personne_a_aviser_courriel"><th>{{ 'acq-decision.col-courriel-aviser' | translate }}</th><td>{{ item.personne_a_aviser_courriel }}</td></tr>
+              <tr *ngIf="item.personne_aviser_disponible"><th>{{ 'acq-decision.col-aviser-disponible' | translate }}</th><td>{{ item.personne_aviser_disponible }}</td></tr>
               <tr *ngIf="item.usager_aviser_reservation"><th>{{ 'acq-decision.col-aviser-resa' | translate }}</th><td>{{ item.usager_aviser_reservation }}</td></tr>
               <tr *ngIf="item.usager_aviser_activation"><th>{{ 'acq-decision.col-aviser-activ' | translate }}</th><td>{{ item.usager_aviser_activation }}</td></tr>
               <tr *ngIf="item.acq_responsable_courriel"><th>{{ 'acq-decision.col-responsable-acq' | translate }}</th><td>{{ item.acq_responsable_courriel }}</td></tr>

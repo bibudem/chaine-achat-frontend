@@ -116,6 +116,7 @@ export class NouvelAbonnementComponent implements OnInit {
       nombre_utilisateurs:  ['Accès illimité'],
       lien_plateforme:      ['', [Validators.required, Validators.pattern('https?://.+')]],
       personne_a_aviser_courriel: [{ value: '', disabled: false }, [courrielsUdem, Validators.maxLength(200)]],
+      personne_aviser_disponible: [{ value: '', disabled: true }, [courrielsUdem, Validators.maxLength(200)]],
       usager_aviser_activation:   [{ value: '', disabled: false }, [courrielsUdem, Validators.maxLength(255)]],
       fonds_repartition:    this.fb.array([FondsRepartitionComponent.creerLigne()]),
       fonds_sn_projet:      ['',   Validators.maxLength(50)],
@@ -209,11 +210,15 @@ export class NouvelAbonnementComponent implements OnInit {
       aviserAct.setValue('', { emitEvent: false });
     }
     // « Usager à aviser (réservation) » : affiché pour l'imprimé, y compris Imprimé et électronique.
+    const disponible = this.form.get('personne_aviser_disponible')!;
     if (this.showImprime) {
       aviserRes.enable();
+      disponible.enable();
     } else {
       aviserRes.disable();
       aviserRes.setValue('', { emitEvent: false });
+      disponible.disable();
+      disponible.setValue('', { emitEvent: false });
     }
     lien.updateValueAndValidity({ emitEvent: false });
     personne.updateValueAndValidity({ emitEvent: false });
@@ -249,6 +254,7 @@ export class NouvelAbonnementComponent implements OnInit {
           nombre_utilisateurs:        bd.nombre_utilisateurs,
           lien_plateforme:            bd.lien_plateforme,
           personne_a_aviser_courriel: bd.personne_a_aviser_courriel,
+          personne_aviser_disponible: bd.personne_aviser_disponible,
           type_monographie:           sd.type_monographie,
           fonds_sn_projet:            bd.fonds_sn_projet,
           source_information:         bd.source_information,
@@ -386,6 +392,7 @@ export class NouvelAbonnementComponent implements OnInit {
         nombre_utilisateurs:        this.showElectronique ? v.nombre_utilisateurs : null,
         lien_plateforme:            this.showElectronique ? v.lien_plateforme : null,
         personne_a_aviser_courriel: this.showElectronique ? v.personne_a_aviser_courriel : null,
+        personne_aviser_disponible: this.showImprime ? (v.personne_aviser_disponible || null) : null,
         prix_cad:                   this.dernierPrixCAD,
         devise_originale:           repartition[0]?.devise_originale || '',
         prix_devise_originale:      repartition[0]?.prix_devise_originale ?? null,
@@ -457,6 +464,7 @@ export class NouvelAbonnementComponent implements OnInit {
         nombre_utilisateurs:        this.showElectronique ? v.nombre_utilisateurs : null,
         lien_plateforme:            this.showElectronique ? v.lien_plateforme : null,
         personne_a_aviser_courriel: this.showElectronique ? v.personne_a_aviser_courriel : null,
+        personne_aviser_disponible: this.showImprime ? (v.personne_aviser_disponible || null) : null,
         // 0 ne peut provenir que de lignes vides (Validators.min(0.01) interdit un vrai 0) —
         // conserver null plutôt que 0 pour ne pas rebloquer la ligne au rechargement en brouillon.
         prix_cad:                   totalPrixCad > 0 ? totalPrixCad : null,

@@ -120,6 +120,7 @@ export class NouvelAchatComponent implements OnInit {
       localisation_emplacement:    ['', Validators.maxLength(255)],
       aviser_activation:           [{ value: '', disabled: true }, [courrielsUdem, Validators.maxLength(255)]],
       personne_a_aviser_courriel:  [{ value: '', disabled: true }, [courrielsUdem, Validators.maxLength(200)]],
+      personne_aviser_disponible:  ['', [courrielsUdem, Validators.maxLength(200)]],
       fonds_repartition:           this.fb.array([FondsRepartitionComponent.creerLigne()]),
       fonds_sn_projet:             ['',   Validators.maxLength(50)],
       quantite:                    [1, [Validators.required, Validators.min(1)]],
@@ -231,16 +232,19 @@ export class NouvelAchatComponent implements OnInit {
     const aviserRes = this.form.get('aviser_reservation')!;
     const aviserAct = this.form.get('aviser_activation')!;
     const personne  = this.form.get('personne_a_aviser_courriel')!;
+    const disponible = this.form.get('personne_aviser_disponible')!;
     if (this.showElectronique) {
       lien.setValidators(exige ? [Validators.required, Validators.pattern('https?://.+')] : [Validators.pattern('https?://.+')]);
       aviserAct.enable();
       personne.enable();
       aviserRes.disable();
+      disponible.disable();
     } else {
       lien.clearValidators();
       aviserAct.disable();
       personne.disable();
       aviserRes.enable();
+      disponible.enable();
     }
     lien.updateValueAndValidity({ emitEvent: false });
     aviserRes.updateValueAndValidity({ emitEvent: false });
@@ -284,6 +288,7 @@ export class NouvelAchatComponent implements OnInit {
           localisation_emplacement: bd.localisation_emplacement,
           aviser_activation:      sd.usager_aviser_activation,
           personne_a_aviser_courriel: bd.personne_a_aviser_courriel,
+          personne_aviser_disponible: bd.personne_aviser_disponible,
           fonds_sn_projet:        bd.fonds_sn_projet,
           quantite:               sd.quantite,
           type_monographie:       sd.type_monographie,
@@ -434,6 +439,7 @@ export class NouvelAchatComponent implements OnInit {
         lien_plateforme:       this.showElectronique ? v.lien_plateforme : null,
         nombre_titres_inclus:  this.showElectronique ? v.nombre_titres_inclus : null,
         personne_a_aviser_courriel: this.showElectronique ? v.personne_a_aviser_courriel : null,
+        personne_aviser_disponible: this.showAviserReservation ? (v.personne_aviser_disponible || null) : null,
         prix_cad:              this.dernierPrixCAD,
         devise_originale:      repartition[0]?.devise_originale || '',
         prix_devise_originale: repartition[0]?.prix_devise_originale ?? null,
@@ -513,6 +519,7 @@ export class NouvelAchatComponent implements OnInit {
         lien_plateforme:       this.showElectronique ? v.lien_plateforme : null,
         nombre_titres_inclus:  this.showElectronique ? v.nombre_titres_inclus : null,
         personne_a_aviser_courriel: this.showElectronique ? v.personne_a_aviser_courriel : null,
+        personne_aviser_disponible: this.showAviserReservation ? (v.personne_aviser_disponible || null) : null,
         // 0 ne peut provenir que de lignes vides (Validators.min(0.01) interdit un vrai 0) —
         // conserver null plutôt que 0 pour ne pas rebloquer la ligne au rechargement en brouillon.
         prix_cad:              totalPrixCad > 0 ? totalPrixCad : null,

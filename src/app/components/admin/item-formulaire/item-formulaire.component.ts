@@ -179,6 +179,14 @@ export class ItemFormulaireComponent implements OnInit {
     this.itemForm.get('gobi_vu_format_numerique')!.valueChanges.subscribe(() => this.majValidationPlateformePeb());
   }
 
+  /** « Personne à aviser lorsque le document est disponible » : format imprimé (Achat unique),
+   *  imprimé ou imprimé et électronique (Nouvel abonnement, Modification et CCOL). */
+  get afficherAviserDisponible(): boolean {
+    const f = this.itemForm.get('format_support')?.value;
+    if (this.isNouvelAchatUnique()) return f === FORMATS.imprime;
+    return (this.isNouvelAbonnement() || this.isModificationCCOL()) && (f === FORMATS.imprime || f === FORMATS.mixte);
+  }
+
   /** PEB numérique : plateforme choisie (GOBI ou Leslibraires.ca), ou ancienne réponse Oui / Non. */
   get plateformePeb(): string { return this.itemForm.get('gobi_vu_format_numerique')?.value || ''; }
   get plateformePebAncienne(): boolean { return !!this.plateformePeb && !LISTE_PLATEFORMES_PEB.includes(this.plateformePeb); }
@@ -427,6 +435,7 @@ export class ItemFormulaireComponent implements OnInit {
       demandeur: ['', [Validators.required, Validators.maxLength(200)]],
       personne_a_aviser_nom: ['', Validators.maxLength(200)],
       personne_a_aviser_courriel: ['', [Validators.maxLength(200), courrielsUdem]],
+      personne_aviser_disponible: ['', [Validators.maxLength(200), courrielsUdem]],
       source_information: ['', [Validators.required, Validators.maxLength(500)]],
       note_commentaire: [''],
       id_ressource: ['', Validators.maxLength(50)],
@@ -870,6 +879,7 @@ export class ItemFormulaireComponent implements OnInit {
       demandeur: formData.demandeur,
       personne_a_aviser_nom: formData.personne_a_aviser_nom,
       personne_a_aviser_courriel: formData.personne_a_aviser_courriel,
+      personne_aviser_disponible: this.afficherAviserDisponible ? (formData.personne_aviser_disponible || null) : null,
       statut_bibliotheque: formData.statut_bibliotheque,
       statut_acq: formData.statut_acq,
       suivi_acq: formData.suivi_acq,
