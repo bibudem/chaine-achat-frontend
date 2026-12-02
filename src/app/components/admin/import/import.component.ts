@@ -14,16 +14,14 @@ import { ReponsesService } from '../../../services/reponses.service';
 
 type Step = 'select' | 'notice' | 'upload' | 'preview' | 'result';
 
-// Champs présents dans tbl_items (buildBaseData) — communs à tous les types. "pourcentage"
-// n'existe en réalité que pour 3 types (fonds partagés, voir FONDS_PARTAGES_COLUMNS dans
-// import.service.ts) mais est inclus ici pour s'afficher juste après fonds_budgetaire,
-// dans la même liste — de toute façon absent de selectedType.columns pour les 3 autres
-// types, donc jamais affiché à tort.
+// Champs de tbl_items (buildBaseData), affichés dans la liste des champs communs ; les
+// autres colonnes d'un type sont listées comme champs spécifiques. Un champ propre à
+// certains types (ex. contenu_autochtone) n'apparaît que pour ceux qui l'ont.
 const CHAMPS_COMMUNS_IMPORT = new Set<string>([
-  'titre_document', 'sous_titre', 'isbn_issn', 'editeur', 'date_publication',
+  'titre_document', 'sous_titre', 'contenu_autochtone', 'isbn_issn', 'editeur', 'date_publication',
   'categorie_document', 'format_support', 'bibliotheque', 'localisation_emplacement',
   'demandeur', 'priorite_demande',
-  'fonds_budgetaire', 'pourcentage', 'fonds_sn_projet', 'source_information',
+  'fonds_budgetaire', 'fonds_sn_projet', 'source_information',
   'prix_cad', 'devise_originale', 'prix_devise_originale',
   'nombre_utilisateurs', 'lien_plateforme', 'nombre_titres_inclus', 'periode_couverte',
   'note_commentaire', 'creation_notice_dtdm', 'note_dtdm', 'note_interne_dtdm',
