@@ -821,7 +821,7 @@
     "filtre-vider": "Clear selection",
     "colonnes": "Columns",
     "colonnes-titre": "Table columns",
-    "colonnes-aide": "Check the columns to show and drag them to change their order. Saved to your account.",
+    "colonnes-aide": "Check the columns to show and drag them to change their order (actions always stay at the end). Saved to your account.",
     "colonnes-deplacer": "Move",
     "colonnes-monter": "Move up",
     "colonnes-descendre": "Move down",
@@ -830,7 +830,8 @@
     "exporter": "Excel",
     "exporter-titre": "Export the search results (displayed columns) to Excel",
     "exporter-limite": "Only the first {{n}} of {{total}} rows were exported. Narrow the filters to get the rest.",
-    "exporter-erreur": "The Excel export failed. Please try again."
+    "exporter-erreur": "The Excel export failed. Please try again.",
+    "favoris-titre": "Favorites: saved filters"
   },
   "item-detail": {
     "tri-refusee": "Declined",

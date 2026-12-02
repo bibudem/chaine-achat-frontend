@@ -140,12 +140,14 @@
 
       <!-- Favoris -->
       <div class="il-fav">
-        <button class="il-filterbar__fav"
+        <!-- Boutons d'outils en icône seule : libellé complet au survol (title) -->
+        <button class="il-filterbar__fav il-icone"
                 [class.il-filterbar__fav--active]="favoris.length > 0"
-                (click)="showFavorisPanel = !showFavorisPanel; colonnesOuvert = false">
+                (click)="showFavorisPanel = !showFavorisPanel; colonnesOuvert = false"
+                [title]="'items.favoris-titre' | translate" [attr.aria-label]="'items.favoris-titre' | translate"
+                [attr.aria-expanded]="showFavorisPanel">
           <i class="bi" [class.bi-star-fill]="favoris.length > 0" [class.bi-star]="favoris.length === 0"></i>
-          {{ 'items.favoris' | translate }}
-          <span *ngIf="favoris.length > 0" class="il-fav__count">{{ favoris.length }}</span>
+          <span *ngIf="favoris.length > 0" class="il-fav__count il-icone__pastille">{{ favoris.length }}</span>
         </button>
 
         <div class="il-fav__panel" *ngIf="showFavorisPanel">
@@ -198,10 +200,11 @@
 
       <!-- Colonnes du tableau : affichées et ordre (glisser-déposer), liées au compte -->
       <div class="il-fav">
-        <button class="il-filterbar__fav il-outil" [class.il-outil--actif]="colonnesModifiees"
+        <button class="il-filterbar__fav il-outil il-icone" [class.il-outil--actif]="colonnesModifiees"
                 (click)="colonnesOuvert = !colonnesOuvert; showFavorisPanel = false"
-                [attr.aria-expanded]="colonnesOuvert" [title]="'items.colonnes-titre' | translate">
-          <i class="bi bi-layout-three-columns"></i> {{ 'items.colonnes' | translate }}
+                [attr.aria-expanded]="colonnesOuvert"
+                [title]="'items.colonnes-titre' | translate" [attr.aria-label]="'items.colonnes-titre' | translate">
+          <i class="bi bi-layout-three-columns"></i>
         </button>
         <div class="il-fav__panel il-col-panel" *ngIf="colonnesOuvert">
           <div class="il-fav__panel-header">{{ 'items.colonnes-titre' | translate }}</div>
@@ -220,10 +223,6 @@
                 <button type="button" (click)="monterColonne(c.id, 1)" [attr.aria-label]="'items.colonnes-descendre' | translate"><i class="bi bi-chevron-down"></i></button>
               </span>
             </li>
-            <li class="il-col-panel__ligne il-col-panel__ligne--fixe">
-              <i class="bi bi-lock il-col-panel__poignee"></i>
-              <span>{{ 'items.col-actions' | translate }}</span>
-            </li>
           </ul>
           <div class="il-fav__footer">
             <button class="il-fav__save-btn" (click)="reinitialiserColonnes()" [disabled]="!colonnesModifiees">
@@ -234,20 +233,21 @@
       </div>
 
       <!-- Export Excel : résultats des filtres appliqués, colonnes affichées dans leur ordre -->
-      <button class="il-filterbar__fav il-outil" (click)="exporterExcel()" [disabled]="exportEnCours || total === 0"
-              [title]="'items.exporter-titre' | translate">
+      <button class="il-filterbar__fav il-outil il-icone" (click)="exporterExcel()" [disabled]="exportEnCours || total === 0"
+              [title]="'items.exporter-titre' | translate" [attr.aria-label]="'items.exporter-titre' | translate">
         <span *ngIf="exportEnCours" class="spinner-border spinner-border-sm"></span>
-        <i *ngIf="!exportEnCours" class="bi bi-file-earmark-excel"></i> {{ 'items.exporter' | translate }}
+        <i *ngIf="!exportEnCours" class="bi bi-file-earmark-excel"></i>
       </button>
 
       <!-- Réinitialiser -->
-      <button class="filterbar__reset"
+      <!-- Réinitialiser : nombre de filtres actifs en pastille, détail au survol -->
+      <button class="filterbar__reset il-icone"
               [class.filterbar__reset--active]="activeFiltersCount > 0"
               (click)="resetFilters()"
-              [title]="'btn-reset' | translate">
+              [title]="activeFiltersCount > 0 ? (('btn-reset' | translate) + ' (' + activeFiltersCount + ' filtre' + (activeFiltersCount > 1 ? 's' : '') + ' actif' + (activeFiltersCount > 1 ? 's' : '') + ')') : ('btn-reset' | translate)"
+              [attr.aria-label]="'btn-reset' | translate">
         <i class="bi bi-x-circle"></i>
-        <span *ngIf="activeFiltersCount > 0">{{ activeFiltersCount }} filtre{{ activeFiltersCount > 1 ? 's' : '' }}</span>
-        <span *ngIf="activeFiltersCount === 0">{{ 'btn-reset' | translate }}</span>
+        <span *ngIf="activeFiltersCount > 0" class="il-icone__pastille il-icone__pastille--rouge">{{ activeFiltersCount }}</span>
       </button>
 
     </div>
@@ -312,35 +312,25 @@
             <!-- Colonnes choisies par la personne (ordre, colonnes affichées — panneau « Colonnes »,
                  voir lib/ColonnesRecherche.ts) ; Actions toujours affichée, en dernier. Largeurs
                  proportionnelles aux colonnes affichées. -->
-            <table class="table mb-0 items-table" [class.items-table--tdm]="groupeTdm || authService.isTdm">
+            <table class="table mb-0 items-table" [class.items-table--tdm]="authService.isTdm">
               <colgroup>
                 <col *ngFor="let c of colonnesVisibles" [style.width.%]="largeur(c)">
                 <col [style.width.%]="largeurActions">
               </colgroup>
               <thead class="table-light">
+                <!-- Une seule ligne d'en-tête : Numéro OCLC et Suivi catalogage portent le préfixe
+                     « TDM : » (teinte TDM), sans ligne de regroupement -->
                 <tr>
-                  <ng-container *ngFor="let c of colonnesVisibles">
-                    <!-- Numéro OCLC et Suivi catalogage côte à côte : regroupés sous « TDM » -->
-                    <th *ngIf="groupeTdm && c.id === premiereColonneTdm" colspan="2" class="il-th-groupe">TDM</th>
-                    <th *ngIf="!(groupeTdm && estColonneTdm(c.id))" [attr.rowspan]="groupeTdm ? 2 : null"
-                        [ngClass]="'col-' + c.id" [class.sortable-col]="!!c.tri" (click)="trierColonne(c)">
-                      <ng-container *ngTemplateOutlet="enteteColonne; context: { $implicit: c, long: true }"></ng-container>
-                    </th>
-                  </ng-container>
-                  <th [attr.rowspan]="groupeTdm ? 2 : null" class="col-actions text-center">{{ 'items.col-actions' | translate }}</th>
-                </tr>
-                <tr *ngIf="groupeTdm" class="il-th-sous">
-                  <th *ngFor="let c of colonnesTdmGroupe" [ngClass]="'col-' + c.id" class="sortable-col" (click)="trierColonne(c)">
-                    <ng-container *ngTemplateOutlet="enteteColonne; context: { $implicit: c, long: false }"></ng-container>
+                  <th *ngFor="let c of colonnesVisibles" [ngClass]="'col-' + c.id" [class.sortable-col]="!!c.tri"
+                      [class.il-th-tdm]="c.id === 'oclc' || c.id === 'catalogue'" (click)="trierColonne(c)">
+                    <span class="il-th">
+                      <span class="il-th__lbl">{{ (c.libelleLong || c.libelle) | translate }}</span>
+                      <i *ngIf="c.tri" class="bi {{ getSortIcon(c.tri) }}"></i>
+                    </span>
                   </th>
+                  <th class="col-actions text-center">{{ 'items.col-actions' | translate }}</th>
                 </tr>
               </thead>
-              <ng-template #enteteColonne let-c let-long="long">
-                <span class="il-th">
-                  <span class="il-th__lbl">{{ (long && c.libelleLong ? c.libelleLong : c.libelle) | translate }}</span>
-                  <i *ngIf="c.tri" class="bi {{ getSortIcon(c.tri) }}"></i>
-                </span>
-              </ng-template>
               <tbody>
                 <tr *ngFor="let item of pagedItems; trackBy: trackByItemId" class="align-top">
                   <ng-container *ngFor="let c of colonnesVisibles" [ngSwitch]="c.id">

@@ -13,7 +13,7 @@ export interface ColonneDef {
   id: ColonneId;
   /** Clé i18n de l'en-tête. */
   libelle: string;
-  /** Libellé quand la colonne n'est pas sous l'en-tête groupé « TDM » (OCLC, Suivi catalogage). */
+  /** Libellé complet de l'en-tête et de l'export (ex. « TDM : Numéro OCLC »). */
   libelleLong?: string;
   /** Colonne de tri (controllers/items.js, SORT_COLS). */
   tri?: string;

@@ -246,7 +246,9 @@
   font-weight:     600;
   text-transform:  none;   /* libellés en casse de phrase (Titre, Dern. mise à jour…) */
   letter-spacing:  0;
-  white-space:     nowrap;
+  /* Libellés longs sur 2 lignes plutôt que de chevaucher la flèche de tri ou la colonne voisine */
+  white-space:     normal;
+  line-height:     1.25;
   vertical-align:  middle;
   padding:         .6rem .65rem;
 }
@@ -458,16 +460,8 @@ a.item-action-btn { display: inline-flex; align-items: center; text-decoration: 
 /* Actions du profil TDM (Consulter, Décision) : marges réduites pour tenir dans 5 % */
 .items-table--tdm td.col-actions, .items-table--tdm th.col-actions { padding-left: .3rem; padding-right: .3rem; }
 
-/* Libellés longs sur 2 lignes, sans chevauchement ; tous les en-têtes centrés verticalement */
-.items-table--tdm thead th { white-space: normal; line-height: 1.25; vertical-align: middle; }
-/* Groupe « TDM » et sa ligne de sous-colonnes */
-.items-table--tdm thead th.il-th-groupe {
-  text-align: center; color: #3a6ea5; background: #f1f6fb;
-  border-bottom: 1px solid #dbe5f0; padding: .35rem .65rem;
-}
-.items-table--tdm thead tr.il-th-sous th {
-  background: #f6f9fc; font-size: .74rem; padding: .4rem .65rem;
-}
+/* Colonnes TDM (Numéro OCLC, Suivi catalogage) : teinte distincte, sur une seule ligne d'en-tête */
+.items-table thead th.il-th-tdm { background: #f1f6fb; color: #3a6ea5; }
 .items-table--tdm td { word-break: normal; overflow-wrap: break-word; }
 .items-table--tdm td.col-oclc { overflow-wrap: anywhere; }
 .items-table--tdm .badge { white-space: normal; text-align: left; line-height: 1.25; }
@@ -495,9 +489,7 @@ a.item-action-btn { display: inline-flex; align-items: center; text-decoration: 
   border-radius: 6px; background: #fff; font-size: .8rem; color: #334155;
 }
 .il-col-panel__ligne:hover { background: #f8fafc; }
-.il-col-panel__ligne--fixe { color: #94a3b8; }
 .il-col-panel__poignee { color: #94a3b8; cursor: grab; font-size: .95rem; }
-.il-col-panel__ligne--fixe .il-col-panel__poignee { cursor: default; }
 .il-col-panel__case { display: flex; align-items: center; gap: .4rem; flex: 1; min-width: 0; margin: 0; cursor: pointer; }
 .il-col-panel__case input { accent-color: var(--primary-blue, #0057AC); }
 .il-col-panel__fleches { display: inline-flex; }
@@ -510,3 +502,13 @@ a.item-action-btn { display: inline-flex; align-items: center; text-decoration: 
 }
 .cdk-drag-placeholder { opacity: .3; }
 .il-col-panel__liste.cdk-drop-list-dragging .il-col-panel__ligne:not(.cdk-drag-placeholder) { transition: transform 200ms ease; }
+
+/* ── Outils de la barre (Favoris, Colonnes, Excel, Réinitialiser) : icône seule, carrée ;
+   libellé au survol, nombre en pastille dans le coin ── */
+.il-icone { position: relative; justify-content: center; width: 32px; padding: 0; gap: 0; font-size: .9rem; }
+.il-icone__pastille {
+  position: absolute; top: -6px; right: -6px; min-width: 16px; height: 16px; padding: 0 4px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px; font-size: .6rem; font-weight: 700; line-height: 1; color: #fff; background: #f59e0b;
+}
+.il-icone__pastille--rouge { background: #dc2626; }

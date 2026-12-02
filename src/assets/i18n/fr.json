@@ -731,7 +731,7 @@
     "filtre-vider": "Tout désélectionner",
     "colonnes": "Colonnes",
     "colonnes-titre": "Colonnes du tableau",
-    "colonnes-aide": "Cochez les colonnes à afficher et glissez-les pour changer leur ordre. Enregistré pour votre compte.",
+    "colonnes-aide": "Cochez les colonnes à afficher et glissez-les pour changer leur ordre (les actions restent toujours à la fin). Enregistré pour votre compte.",
     "colonnes-deplacer": "Déplacer",
     "colonnes-monter": "Monter",
     "colonnes-descendre": "Descendre",
@@ -740,7 +740,8 @@
     "exporter": "Excel",
     "exporter-titre": "Exporter les résultats de la recherche (colonnes affichées) en Excel",
     "exporter-limite": "Seules les {{n}} premières lignes sur {{total}} ont été exportées. Affinez les filtres pour obtenir le reste.",
-    "exporter-erreur": "L'export Excel a échoué. Réessayez."
+    "exporter-erreur": "L'export Excel a échoué. Réessayez.",
+    "favoris-titre": "Favoris : filtres enregistrés"
   },
   "item-detail": {
     "tri-refusee": "Refusée",
