@@ -128,7 +128,19 @@ export class AuthService {
     sessionStorage.getItem('role') !== null &&
     sessionStorage.getItem('role') !== '';
 
-  redirectUrl: string = '/accueil';
+  /** Page demandée avant la connexion (ex. item ouvert dans un nouvel onglet, qui n'hérite pas
+   *  toujours de la session) : conservée dans localStorage pour survivre à l'aller-retour
+   *  Azure AD (rechargement complet de la page), puis effacée une fois utilisée. */
+  private static readonly CLE_REDIRECTION = 'redirectionApresConnexion';
+  get redirectUrl(): string {
+    try { return localStorage.getItem(AuthService.CLE_REDIRECTION) || '/accueil'; } catch { return '/accueil'; }
+  }
+  set redirectUrl(url: string) {
+    try {
+      if (!url || url === '/accueil' || url.startsWith('/login')) localStorage.removeItem(AuthService.CLE_REDIRECTION);
+      else localStorage.setItem(AuthService.CLE_REDIRECTION, url);
+    } catch { /* stockage indisponible : retour au Tableau de bord */ }
+  }
 
   private readonly apiUrl = environment.apiUrl;
 

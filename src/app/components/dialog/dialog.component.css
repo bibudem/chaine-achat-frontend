@@ -155,3 +155,8 @@
   .dlg-title   { font-size: .97rem; }
   .dlg-message { font-size: .87rem; }
 }
+
+/* Succès : barre de progression jusqu'à la fermeture automatique */
+.dlg-progress { height: 3px; background: #e9f7ef; overflow: hidden; }
+.dlg-progress span { display: block; height: 100%; background: #2e7d32; transform-origin: left; animation: dlgProgress linear forwards; }
+@keyframes dlgProgress { from { transform: scaleX(1); } to { transform: scaleX(0); } }

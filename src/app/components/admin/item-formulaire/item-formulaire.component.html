@@ -11,6 +11,11 @@
           <button class="btn btn-outline-secondary me-2 btn-sm" (click)="onReturn()">
             <i class="bi bi-arrow-left"></i> {{ 'item-formulaire.retour' | translate }}
           </button>
+          <!-- Supprimer : modification seulement (route réservée à l'Admin, EditGuard) -->
+          <button *ngIf="isEditMode && itemId" class="btn btn-outline-danger me-2 btn-sm" (click)="supprimerItem()"
+                  [disabled]="submitting || suppression">
+            <i class="bi bi-trash"></i> {{ 'items.supprimer' | translate }}
+          </button>
           <button class="btn btn-success btn-sm" (click)="onSubmit()" [disabled]="submitting">
             <span *ngIf="submitting" class="spinner-border spinner-border-sm me-2"></span>
             {{ isEditMode ? ('item-formulaire.enregistrer' | translate) : ('item-formulaire.creer' | translate) }}

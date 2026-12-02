@@ -72,6 +72,8 @@ export class ItemFormulaireComponent implements OnInit {
     "Modification du nombre d'utilisateurs"
   ];
 
+  suppression = false;
+
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
@@ -958,6 +960,27 @@ export class ItemFormulaireComponent implements OnInit {
     if (confirmed) {
       this.router.navigate(['/items']);
     }
+  }
+
+  /** Suppression de l'item (Admin) — déplacée de la colonne Actions de Rechercher vers les
+   *  actions de la fiche ; retour à Rechercher une fois supprimé. */
+  async supprimerItem(): Promise<void> {
+    if (!this.itemId) return;
+    const ok = await this.dialogService.confirm('Êtes-vous sûr de vouloir supprimer cet item ?', 'Confirmer');
+    if (!ok) return;
+    this.suppression = true;
+    this.itemService.delete(this.itemId).subscribe({
+      next: () => {
+        this.suppression = false;
+        this.reponsesService.triggerPendingRefresh();
+        this.dialogService.showSuccess('Item supprimé avec succès.');
+        this.router.navigate(['/items']);
+      },
+      error: () => {
+        this.suppression = false;
+        this.dialogService.showError('Erreur lors de la suppression de l\'item.');
+      }
+    });
   }
 
   onReturn(): void {

@@ -1,0 +1,21 @@
+<button type="button" class="filterbar__select fm__bouton"
+        [class.fm__bouton--vide]="!selection.length"
+        [class.fm__bouton--actif]="selection.length"
+        [attr.aria-expanded]="ouvert" aria-haspopup="listbox"
+        [title]="infobulle"
+        (click)="ouvert = !ouvert">
+  {{ resume }}
+</button>
+
+<div class="fm__menu" *ngIf="ouvert" role="listbox" aria-multiselectable="true" [attr.aria-label]="libelle">
+  <input *ngIf="avecRecherche" type="text" class="fm__recherche" [(ngModel)]="recherche"
+         [placeholder]="placeholderRecherche || libelle" [attr.aria-label]="placeholderRecherche || libelle">
+  <div class="fm__options">
+    <label class="fm__option" *ngFor="let o of filtrees">
+      <input type="checkbox" [checked]="estCoche(o.value)" (change)="basculer(o.value, $any($event.target).checked)">
+      <span>{{ o.label }}</span>
+    </label>
+    <div *ngIf="!filtrees.length" class="fm__vide">{{ libelleAucun }}</div>
+  </div>
+  <button type="button" class="fm__vider" *ngIf="selection.length" (click)="vider()">{{ libelleVider }}</button>
+</div>

@@ -724,7 +724,11 @@
     "favoris-aucun": "Aucun favori pour l'instant",
     "favoris-appliquer": "Appliquer : ",
     "favoris-sauvegarder": "Sauvegarder les filtres actuels",
-    "favoris-nom-placeholder": "Nom du favori…"
+    "favoris-nom-placeholder": "Nom du favori…",
+    "type-placeholder": "Type",
+    "filtre-recherche": "Chercher…",
+    "filtre-aucun": "Aucun résultat",
+    "filtre-vider": "Tout désélectionner"
   },
   "item-detail": {
     "tri-refusee": "Refusée",

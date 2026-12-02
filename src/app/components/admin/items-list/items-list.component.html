@@ -44,70 +44,50 @@
 
     <span class="filterbar__sep"></span>
 
-    <select class="filterbar__select" [(ngModel)]="selectedFormulaireType" (change)="onTypeChange()">
-      <option value="">Type</option>
-      <option *ngFor="let opt of options.formulaireTypeOptions" [value]="opt.value">{{ opt.label }}</option>
-    </select>
+    <!-- Listes à choix multiples (vide = tous) -->
+    <app-filtre-multi [libelle]="'items.type-placeholder' | translate" [options]="options.formulaireTypeOptions" [selection]="selectedFormulaireType"
+                      [libelleVider]="'items.filtre-vider' | translate" [libelleAucun]="'items.filtre-aucun' | translate"
+                      [placeholderRecherche]="'items.filtre-recherche' | translate"
+                      (selectionChange)="selectedFormulaireType = $event; onTypeChange()"></app-filtre-multi>
 
-    <!-- Précision de la demande : propre à Modification et CCOL, visible seulement quand ce type est choisi -->
-    <select *ngIf="filtrePrecisionVisible" class="filterbar__select il-filter-precision" [(ngModel)]="selectedPrecision" (change)="onFilterChange()"
-            [title]="selectedPrecision || ('items.precision-placeholder' | translate)"
-            [attr.aria-label]="'items.precision-placeholder' | translate">
-      <option value="">{{ 'items.precision-placeholder' | translate }}</option>
-      <option *ngFor="let p of options.precisionDemandeOptions" [value]="p">{{ p }}</option>
-    </select>
+    <!-- Précision de la demande : propre à Modification et CCOL, visible seulement quand ce
+         type est le seul choisi -->
+    <app-filtre-multi [libelle]="'items.precision-placeholder' | translate" [options]="options.precisionDemandeOptions" [selection]="selectedPrecision" *ngIf="filtrePrecisionVisible"
+                      [libelleVider]="'items.filtre-vider' | translate" [libelleAucun]="'items.filtre-aucun' | translate"
+                      [placeholderRecherche]="'items.filtre-recherche' | translate"
+                      (selectionChange)="selectedPrecision = $event; onFilterChange()"></app-filtre-multi>
 
-    <select class="filterbar__select" [(ngModel)]="selectedBibliotheque" (change)="onFilterChange()">
-      <option value="">{{ 'items.bib-placeholder' | translate }}</option>
-      <option *ngFor="let bib of bibliotheques" [value]="bib">{{ bib }}</option>
-    </select>
+    <app-filtre-multi [libelle]="'items.bib-placeholder' | translate" [options]="bibliotheques" [selection]="selectedBibliotheque"
+                      [libelleVider]="'items.filtre-vider' | translate" [libelleAucun]="'items.filtre-aucun' | translate"
+                      [placeholderRecherche]="'items.filtre-recherche' | translate"
+                      (selectionChange)="selectedBibliotheque = $event; onFilterChange()"></app-filtre-multi>
 
-    <select class="filterbar__select" [(ngModel)]="selectedPriorite" (change)="onFilterChange()">
-      <option value="">{{ 'items.priorite-placeholder' | translate }}</option>
-      <option *ngFor="let p of options.prioriteOptions" [value]="p.value">{{ p.label }}</option>
-    </select>
+    <app-filtre-multi [libelle]="'items.priorite-placeholder' | translate" [options]="options.prioriteOptions" [selection]="selectedPriorite"
+                      [libelleVider]="'items.filtre-vider' | translate" [libelleAucun]="'items.filtre-aucun' | translate"
+                      [placeholderRecherche]="'items.filtre-recherche' | translate"
+                      (selectionChange)="selectedPriorite = $event; onFilterChange()"></app-filtre-multi>
 
-    <select class="filterbar__select" [(ngModel)]="selectedCategorieDocument" (change)="onCategorieDocumentChange()"
-            [attr.aria-label]="'items.type-document-placeholder' | translate">
-      <option value="">{{ 'items.type-document-placeholder' | translate }}</option>
-      <option *ngFor="let c of options.categorieDocumentOptions" [value]="c">{{ c }}</option>
-    </select>
+    <app-filtre-multi [libelle]="'items.type-document-placeholder' | translate" [options]="options.categorieDocumentOptions" [selection]="selectedCategorieDocument"
+                      [libelleVider]="'items.filtre-vider' | translate" [libelleAucun]="'items.filtre-aucun' | translate"
+                      [placeholderRecherche]="'items.filtre-recherche' | translate"
+                      (selectionChange)="selectedCategorieDocument = $event; onCategorieDocumentChange()"></app-filtre-multi>
 
-    <!-- Type de monographie : visible seulement quand Type de document = Monographie -->
-    <select *ngIf="filtreTypeMonographieVisible" class="filterbar__select" [(ngModel)]="selectedTypeMonographie" (change)="onFilterChange()"
-            [attr.aria-label]="'items.type-monographie-placeholder' | translate">
-      <option value="">{{ 'items.type-monographie-placeholder' | translate }}</option>
-      <option *ngFor="let t of typesMonographie" [value]="t">{{ t }}</option>
-    </select>
+    <!-- Type de monographie : visible seulement quand Type de document = Monographie (seul) -->
+    <app-filtre-multi [libelle]="'items.type-monographie-placeholder' | translate" [options]="typesMonographie" [selection]="selectedTypeMonographie" *ngIf="filtreTypeMonographieVisible"
+                      [libelleVider]="'items.filtre-vider' | translate" [libelleAucun]="'items.filtre-aucun' | translate"
+                      [placeholderRecherche]="'items.filtre-recherche' | translate"
+                      (selectionChange)="selectedTypeMonographie = $event; onFilterChange()"></app-filtre-multi>
 
-    <!-- Fonds : choix multiples -->
-    <div class="il-ms" (click)="$event.stopPropagation()">
-      <button type="button" class="filterbar__select il-ms__trigger"
-              [class.il-ms__trigger--actif]="selectedFonds.length"
-              (click)="fondsOuvert = !fondsOuvert; showFavorisPanel = false">
-        {{ fondsLibelle }}
-      </button>
-      <div class="il-ms__menu" *ngIf="fondsOuvert">
-        <input type="text" class="il-ms__search" [(ngModel)]="fondsRecherche"
-               [placeholder]="'items.fonds-recherche' | translate">
-        <div class="il-ms__options">
-          <label class="il-ms__option" *ngFor="let code of fondsFiltres">
-            <input type="checkbox" [checked]="selectedFonds.includes(code)"
-                   (change)="basculerFonds(code, $any($event.target).checked)"> {{ code }}
-          </label>
-          <div *ngIf="!fondsFiltres.length" class="il-ms__vide">{{ 'items.fonds-aucun' | translate }}</div>
-        </div>
-        <button type="button" class="il-ms__clear" *ngIf="selectedFonds.length" (click)="viderFonds()">
-          {{ 'items.fonds-vider' | translate }}
-        </button>
-      </div>
-    </div>
+    <app-filtre-multi libelle="Fonds" [options]="fondsOptions" [selection]="selectedFonds" [rechercheDes]="0"
+                      [libelleVider]="'items.fonds-vider' | translate" [libelleAucun]="'items.fonds-aucun' | translate"
+                      [placeholderRecherche]="'items.fonds-recherche' | translate"
+                      (selectionChange)="selectedFonds = $event; onFilterChange()"></app-filtre-multi>
 
     <!-- Champs TDM : vide ou complété (Admin) — le profil TDM a sa propre ligne de filtres plus bas -->
     <div class="il-ms" *ngIf="!authService.isTdm" (click)="$event.stopPropagation()">
       <button type="button" class="filterbar__select il-ms__trigger"
               [class.il-ms__trigger--actif]="tdmFiltresActifs"
-              (click)="tdmOuvert = !tdmOuvert; fondsOuvert = false; showFavorisPanel = false">
+              (click)="tdmOuvert = !tdmOuvert; showFavorisPanel = false">
         {{ 'items.filtre-tdm' | translate }}<ng-container *ngIf="tdmFiltresActifs"> ({{ tdmFiltresActifs }})</ng-container>
       </button>
       <div class="il-ms__menu il-tdm" *ngIf="tdmOuvert">
@@ -146,15 +126,15 @@
       </div>
     </div>
 
-    <select class="filterbar__select" [(ngModel)]="selectedStatutAcq" (change)="onFilterChange()">
-      <option value="">{{ 'items.statut-acq-placeholder' | translate }}</option>
-      <option *ngFor="let s of options.dircolAcqStatutOptions" [value]="s">{{ s }}</option>
-    </select>
+    <app-filtre-multi [libelle]="'items.statut-acq-placeholder' | translate" [options]="options.dircolAcqStatutOptions" [selection]="selectedStatutAcq"
+                      [libelleVider]="'items.filtre-vider' | translate" [libelleAucun]="'items.filtre-aucun' | translate"
+                      [placeholderRecherche]="'items.filtre-recherche' | translate"
+                      (selectionChange)="selectedStatutAcq = $event; onFilterChange()"></app-filtre-multi>
 
-    <select class="filterbar__select" [(ngModel)]="selectedSuiviAcq" (change)="onFilterChange()">
-      <option value="">{{ 'items.suivi-placeholder' | translate }}</option>
-      <option *ngFor="let s of options.dircolAcqSuiviOptions" [value]="s">{{ s }}</option>
-    </select>
+    <app-filtre-multi [libelle]="'items.suivi-placeholder' | translate" [options]="options.dircolAcqSuiviOptions" [selection]="selectedSuiviAcq"
+                      [libelleVider]="'items.filtre-vider' | translate" [libelleAucun]="'items.filtre-aucun' | translate"
+                      [placeholderRecherche]="'items.filtre-recherche' | translate"
+                      (selectionChange)="selectedSuiviAcq = $event; onFilterChange()"></app-filtre-multi>
 
     <div class="filterbar__actions" (click)="$event.stopPropagation()">
 
@@ -444,19 +424,19 @@
                   </td>
                   <td class="col-actions text-center">
                     <div class="item-actions">
-                      <button class="item-action-btn item-action-btn--view" (click)="viewItem(item.item_id)" [title]="'items.consulter' | translate">
+                      <a class="item-action-btn item-action-btn--view" [routerLink]="['/items/details', item.item_id]"
+                         (click)="saveFilterState()" [title]="'items.consulter' | translate" [attr.aria-label]="'items.consulter' | translate">
                         <i class="bi bi-eye"></i>
-                      </button>
-                      <button *ngIf="authService.isGestion" class="item-action-btn item-action-btn--decision"
-                              [routerLink]="['/statut-decision']" [queryParams]="{item_id: item.item_id}" [title]="'items.decision-acq' | translate">
+                      </a>
+                      <a *ngIf="authService.isGestion" class="item-action-btn item-action-btn--decision"
+                         [routerLink]="['/statut-decision']" [queryParams]="{item_id: item.item_id}" (click)="saveFilterState()"
+                         [title]="'items.decision-acq' | translate" [attr.aria-label]="'items.decision-acq' | translate">
                         <i class="bi bi-clipboard-check"></i>
-                      </button>
-                      <button *ngIf="authService.canEdit" class="item-action-btn item-action-btn--edit" (click)="editItem(item.item_id)" [title]="'items.modifier' | translate">
+                      </a>
+                      <a *ngIf="authService.canEdit" class="item-action-btn item-action-btn--edit" [routerLink]="['/items', item.item_id]"
+                         (click)="saveFilterState()" [title]="'items.modifier' | translate" [attr.aria-label]="'items.modifier' | translate">
                         <i class="bi bi-pencil"></i>
-                      </button>
-                      <button *ngIf="authService.canEdit" class="item-action-btn item-action-btn--delete" (click)="deleteItem(item.item_id)" [title]="'items.supprimer' | translate">
-                        <i class="bi bi-trash"></i>
-                      </button>
+                      </a>
                     </div>
                   </td>
                 </tr>
@@ -480,19 +460,19 @@
                   {{ item.priorite_demande }}
                 </span>
                 <div class="ms-auto item-actions">
-                  <button class="item-action-btn item-action-btn--view" (click)="viewItem(item.item_id)" [title]="'items.consulter' | translate">
+                  <a class="item-action-btn item-action-btn--view" [routerLink]="['/items/details', item.item_id]"
+                     (click)="saveFilterState()" [title]="'items.consulter' | translate" [attr.aria-label]="'items.consulter' | translate">
                     <i class="bi bi-eye"></i>
-                  </button>
-                  <button *ngIf="authService.isGestion" class="item-action-btn item-action-btn--decision"
-                          [routerLink]="['/statut-decision']" [queryParams]="{item_id: item.item_id}" [title]="'items.decision-acq' | translate">
+                  </a>
+                  <a *ngIf="authService.isGestion" class="item-action-btn item-action-btn--decision"
+                     [routerLink]="['/statut-decision']" [queryParams]="{item_id: item.item_id}" (click)="saveFilterState()"
+                     [title]="'items.decision-acq' | translate" [attr.aria-label]="'items.decision-acq' | translate">
                     <i class="bi bi-clipboard-check"></i>
-                  </button>
-                  <button *ngIf="authService.canEdit" class="item-action-btn item-action-btn--edit" (click)="editItem(item.item_id)" [title]="'items.modifier' | translate">
+                  </a>
+                  <a *ngIf="authService.canEdit" class="item-action-btn item-action-btn--edit" [routerLink]="['/items', item.item_id]"
+                     (click)="saveFilterState()" [title]="'items.modifier' | translate" [attr.aria-label]="'items.modifier' | translate">
                     <i class="bi bi-pencil"></i>
-                  </button>
-                  <button *ngIf="authService.canEdit" class="item-action-btn item-action-btn--delete" (click)="deleteItem(item.item_id)" [title]="'items.supprimer' | translate">
-                    <i class="bi bi-trash"></i>
-                  </button>
+                  </a>
                 </div>
               </div>
               <div class="item-card__title">{{ item.titre_document || ('items.sans-titre' | translate) }}</div>

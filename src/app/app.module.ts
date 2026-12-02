@@ -79,6 +79,7 @@ import { UsagerProfilComponent } from './components/usager/usager-profil/usager-
 import { PieceJointeGestionComponent } from './components/shared/piece-jointe-gestion/piece-jointe-gestion.component';
 import { PastilleApercuComponent } from './components/shared/pastille-apercu/pastille-apercu.component';
 import { FondsRepartitionComponent } from './components/shared/fonds-repartition/fonds-repartition.component';
+import { FiltreMultiComponent } from './components/shared/filtre-multi/filtre-multi.component';
 import { FondsBudgetaireSelectComponent } from './components/shared/fonds-budgetaire-select/fonds-budgetaire-select.component';
 import { PieceJointeUploaderComponent } from './components/shared/piece-jointe-uploader/piece-jointe-uploader.component';
 import { SuggestionEmbedComponent } from './components/public/suggestion-embed/suggestion-embed.component';
@@ -133,6 +134,7 @@ import { BibliothequesComponent } from './components/configuration/bibliotheques
     PieceJointeGestionComponent,
     PastilleApercuComponent,
     FondsRepartitionComponent,
+    FiltreMultiComponent,
     FondsBudgetaireSelectComponent,
     PieceJointeUploaderComponent,
     SuggestionEmbedComponent,

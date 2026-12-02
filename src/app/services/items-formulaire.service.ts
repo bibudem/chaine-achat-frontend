@@ -206,21 +206,22 @@ export class ItemFormulaireService {
     limit?: number;
     offset?: number;
     search?: string;
-    bibliotheque?: string;
+    // Filtres à une ou plusieurs valeurs (liste = paramètre répété, voir controllers/items.js).
+    bibliotheque?: string | string[];
     /** Statut ACQ (controllers/items.js : statut_acq, ou ancien statut_bibliotheque de même valeur). */
-    statut?: string;
+    statut?: string | string[];
     statut_bibliotheque?: string;
-    suivi_acq?: string;
-    formulaire_type?: string;
+    suivi_acq?: string | string[];
+    formulaire_type?: string | string[];
     /** Un ou plusieurs fonds, séparés par des virgules. */
     fonds_budgetaire?: string;
-    priorite_demande?: string;
+    priorite_demande?: string | string[];
     /** Précision de la demande (Modification et CCOL). */
-    precision_demande?: string;
+    precision_demande?: string | string[];
     /** Type de document (tbl_items.categorie_document). */
-    categorie_document?: string;
+    categorie_document?: string | string[];
     /** Type de monographie (Nouvel abonnement, Nouvel achat unique, Requête ACQ). */
-    type_monographie?: string;
+    type_monographie?: string | string[];
     /** Profil TDM : ne renvoyer que les items routés vers le TDM (Création de notice = Oui). */
     creation_notice_dtdm?: boolean;
     /** Année de date_creation (ex. "2026") — voir tableau de bord admin. */
@@ -242,16 +243,20 @@ export class ItemFormulaireService {
       .set('offset', String(opts.offset ?? 0));
 
     if (opts.search)               p = p.set('search',               opts.search);
-    if (opts.bibliotheque)         p = p.set('bibliotheque',         opts.bibliotheque);
-    if (opts.statut)               p = p.set('statut',               opts.statut);
+    // Une valeur ou une liste (paramètre répété) ; liste vide = pas de filtre.
+    const liste = (cle: string, v?: string | string[]) => {
+      for (const x of (Array.isArray(v) ? v : [v])) if (x) p = p.append(cle, x);
+    };
+    liste('bibliotheque',       opts.bibliotheque);
+    liste('statut',             opts.statut);
     if (opts.statut_bibliotheque)  p = p.set('statut_bibliotheque',  opts.statut_bibliotheque);
-    if (opts.suivi_acq)            p = p.set('suivi_acq',            opts.suivi_acq);
-    if (opts.formulaire_type)      p = p.set('formulaire_type',      opts.formulaire_type);
+    liste('suivi_acq',          opts.suivi_acq);
+    liste('formulaire_type',    opts.formulaire_type);
     if (opts.fonds_budgetaire)     p = p.set('fonds_budgetaire',     opts.fonds_budgetaire);
-    if (opts.priorite_demande)     p = p.set('priorite_demande',     opts.priorite_demande);
-    if (opts.precision_demande)    p = p.set('precision_demande',    opts.precision_demande);
-    if (opts.categorie_document)   p = p.set('categorie_document',   opts.categorie_document);
-    if (opts.type_monographie)     p = p.set('type_monographie',     opts.type_monographie);
+    liste('priorite_demande',   opts.priorite_demande);
+    liste('precision_demande',  opts.precision_demande);
+    liste('categorie_document', opts.categorie_document);
+    liste('type_monographie',   opts.type_monographie);
     if (opts.creation_notice_dtdm != null) p = p.set('creation_notice_dtdm', String(opts.creation_notice_dtdm));
     if (opts.annee)                p = p.set('annee',                opts.annee);
     if (opts.import_log_id)        p = p.set('import_log_id',        opts.import_log_id);

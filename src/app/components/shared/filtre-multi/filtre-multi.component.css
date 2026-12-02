@@ -1,0 +1,34 @@
+/* Même encombrement qu'un .filterbar__select dans la barre de filtres */
+:host { position: relative; display: flex; flex: 1 1 120px; min-width: 0; }
+
+.fm__bouton {
+  width: 100%; text-align: left;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fm__bouton--vide { color: #aab4c0; }
+.fm__bouton--actif { border-color: #93c5fd; background-color: #eff6ff; color: #1e3a5f; }
+
+.fm__menu {
+  position: absolute; top: calc(100% + 4px); left: 0; z-index: 30;
+  min-width: 100%; width: max-content; max-width: 320px; padding: .5rem;
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, .12);
+}
+.fm__recherche {
+  width: 100%; padding: .3rem .5rem; margin-bottom: .4rem;
+  border: 1px solid #e2e8f0; border-radius: 6px; font-size: .82rem;
+}
+.fm__options { max-height: 240px; overflow-y: auto; }
+.fm__option {
+  display: flex; align-items: flex-start; gap: .45rem;
+  padding: .25rem .3rem; border-radius: 4px; font-size: .82rem; line-height: 1.3; cursor: pointer;
+  color: #334155;
+}
+.fm__option input { margin-top: .15rem; flex-shrink: 0; accent-color: var(--primary-blue, #0057AC); }
+.fm__option:hover { background: #f1f5f9; }
+.fm__vide { padding: .3rem; font-size: .8rem; color: #94a3b8; }
+.fm__vider {
+  width: 100%; margin-top: .4rem; padding: .25rem; font-size: .78rem;
+  background: none; border: 1px solid #e2e8f0; border-radius: 6px; color: #475569;
+}
+.fm__vider:hover { background: #f8fafc; }

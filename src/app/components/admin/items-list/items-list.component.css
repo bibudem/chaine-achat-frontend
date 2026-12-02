@@ -196,7 +196,7 @@
 
 /* 13 colonnes — total ≈ 100% */
 .col-id          { width: 4%;  }
-.col-titre       { width: 11%; }
+.col-titre       { width: 13%; }
 .col-type        { width: 7%;  }
 .col-priorite    { width: 6%;  }
 .col-isbn        { width: 7%;  }
@@ -207,7 +207,7 @@
 .col-statut-acq  { width: 7%;  }
 .col-suivi       { width: 9%;  }
 .col-date        { width: 9%;  }
-.col-actions     { width: 11%; }
+.col-actions     { width: 9%;  }
 
 /* Précision de la demande (Modification et CCOL), affichée sous le titre */
 .il-titre-precision { margin-top: 2px; color: #3a6ea5; white-space: normal; }
@@ -307,7 +307,8 @@
 .item-action-btn--view:hover,
 .item-action-btn--edit:hover   { color: #0057AC; background: #E5F0F8; }
 .item-action-btn--decision:hover { color: #16a34a; background: #ecfdf5; }
-.item-action-btn--delete:hover { color: #dc2626; background: #fef2f2; }
+/* Liens (<a>) : ouverture dans un nouvel onglet possible (clic droit, Ctrl+clic) */
+a.item-action-btn { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* ID — style discret */
 .items-table td.col-id .fw-semibold {

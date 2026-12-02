@@ -39,8 +39,11 @@
       <p class="dlg-message">{{ config?.message }}</p>
     </div>
 
+    <!-- Succès : fermeture automatique, barre de progression à la place du bouton OK -->
+    <div *ngIf="fermetureAuto" class="dlg-progress"><span [style.animation-duration.ms]="dureeSucces"></span></div>
+
     <!-- Pied -->
-    <div class="dlg-footer">
+    <div class="dlg-footer" *ngIf="!fermetureAuto">
       <button *ngIf="config?.type === 'confirm'"
               class="btn btn-outline-secondary"
               (click)="onCancel()">

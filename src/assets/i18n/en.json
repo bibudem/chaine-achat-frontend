@@ -814,7 +814,11 @@
     "favoris-aucun": "No favourites yet",
     "favoris-appliquer": "Apply: ",
     "favoris-sauvegarder": "Save current filters",
-    "favoris-nom-placeholder": "Favourite name…"
+    "favoris-nom-placeholder": "Favourite name…",
+    "type-placeholder": "Type",
+    "filtre-recherche": "Search…",
+    "filtre-aucun": "No results",
+    "filtre-vider": "Clear selection"
   },
   "item-detail": {
     "tri-refusee": "Declined",

@@ -26,6 +26,8 @@ export class ItemDetailComponent implements OnInit {
   readonly libelleTypeCourriel = libelleTypeCourriel;
   readonly statutsCourriel = STATUTS_COURRIEL;
 
+  suppression = false;
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -78,6 +80,26 @@ export class ItemDetailComponent implements OnInit {
   get peutVoirTri(): boolean {
     return (this.authService.isAdmin || this.authService.isTdm || this.authService.isTechDoc)
         && this.item?.formulaire_type === "Suggestion d'achat - Usager";
+  }
+
+  /** Suppression de l'item (Admin) — déplacée de la colonne Actions de Rechercher vers les
+   *  actions de la fiche ; retour à Rechercher une fois supprimé. */
+  async supprimerItem(): Promise<void> {
+    if (!this.itemId) return;
+    const ok = await this.dialogService.confirm('Êtes-vous sûr de vouloir supprimer cet item ?', 'Confirmer');
+    if (!ok) return;
+    this.suppression = true;
+    this.itemService.delete(this.itemId).subscribe({
+      next: () => {
+        this.suppression = false;
+        this.dialogService.showSuccess('Item supprimé avec succès.');
+        this.router.navigate(['/items']);
+      },
+      error: () => {
+        this.suppression = false;
+        this.dialogService.showError('Erreur lors de la suppression de l\'item.');
+      }
+    });
   }
 
   onEdit(): void   { this.router.navigate(['/items', this.itemId]); }

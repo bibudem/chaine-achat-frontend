@@ -14,17 +14,19 @@ import { TranslateService } from '@ngx-translate/core';
 interface FavoriFilter {
   nom: string;
   searchTerm: string;
-  selectedFormulaireType: string;
-  selectedBibliotheque: string;
+  // Listes (choix multiples) ; ancien format (une seule valeur, texte) accepté à la relecture
+  // — voir versListe.
+  selectedFormulaireType: string[] | string;
+  selectedBibliotheque: string[] | string;
   /** Ancien format (un seul fonds, texte libre) accepté à la relecture — voir versListeFonds. */
   selectedFonds: string[] | string;
-  selectedPrecision?: string;
-  selectedCategorieDocument?: string;
-  selectedTypeMonographie?: string;
-  selectedStatutAcq: string;
-  selectedSuiviAcq: string;
+  selectedPrecision?: string[] | string;
+  selectedCategorieDocument?: string[] | string;
+  selectedTypeMonographie?: string[] | string;
+  selectedStatutAcq: string[] | string;
+  selectedSuiviAcq: string[] | string;
   selectedAnnee: string;
-  selectedPriorite: string;
+  selectedPriorite: string[] | string;
   selectedStatutBib?: string;
   selectedDemandeur?: string;
   selectedNoteDtdm?: FiltreTdm;
@@ -47,20 +49,21 @@ export class ItemsListComponent implements OnInit, OnDestroy {
   loading   = false;
 
   searchTerm             = '';
-  selectedBibliotheque   = '';
+  // Filtres à choix multiples (liste vide = tous) — voir FiltreMultiComponent.
+  selectedBibliotheque: string[]   = [];
   selectedStatutBib      = '';
-  selectedStatutAcq      = '';
-  selectedSuiviAcq       = '';
-  selectedFormulaireType = '';
+  selectedStatutAcq: string[]      = [];
+  selectedSuiviAcq: string[]       = [];
+  selectedFormulaireType: string[] = [];
   /** Fonds choisis dans le filtre à choix multiples (vide = tous). */
   selectedFonds: string[] = [];
-  selectedPriorite       = '';
+  selectedPriorite: string[] = [];
   /** Précision de la demande (Modification et CCOL). */
-  selectedPrecision      = '';
+  selectedPrecision: string[] = [];
   /** Type de document (tbl_items.categorie_document). */
-  selectedCategorieDocument = '';
+  selectedCategorieDocument: string[] = [];
   /** Type de monographie (Nouvel abonnement, Nouvel achat unique, Requête ACQ). */
-  selectedTypeMonographie   = '';
+  selectedTypeMonographie: string[] = [];
   /** Année de date_creation ('' = toutes années). Pas de contrôle de filtre dédié dans la
    *  barre (jugé pas nécessaire ici) — comme selectedStatutBib, activé uniquement via le
    *  query param annee=YYYY (voir « Répartition par type », accueil.component.ts). */
@@ -92,7 +95,9 @@ export class ItemsListComponent implements OnInit, OnDestroy {
 
   private readonly FILTER_STATE_KEY = 'items-list-filter-state';
 
-  private saveFilterState(): void {
+  /** Appelé au clic sur les liens d'actions (Consulter, Décision ACQ, Modifier) : filtres
+   *  retrouvés au retour sur Rechercher. */
+  saveFilterState(): void {
     sessionStorage.setItem(this.FILTER_STATE_KEY, JSON.stringify({
       searchTerm:             this.searchTerm,
       selectedBibliotheque:   this.selectedBibliotheque,
@@ -124,17 +129,17 @@ export class ItemsListComponent implements OnInit, OnDestroy {
       if (!stored) return false;
       const s = JSON.parse(stored);
       this.searchTerm             = s.searchTerm             ?? '';
-      this.selectedBibliotheque   = s.selectedBibliotheque   ?? '';
+      this.selectedBibliotheque   = this.versListe(s.selectedBibliotheque);
       this.selectedStatutBib      = s.selectedStatutBib      ?? '';
-      this.selectedStatutAcq      = s.selectedStatutAcq      ?? '';
-      this.selectedSuiviAcq       = s.selectedSuiviAcq       ?? '';
-      this.selectedFormulaireType = s.selectedFormulaireType ?? '';
+      this.selectedStatutAcq      = this.versListe(s.selectedStatutAcq);
+      this.selectedSuiviAcq       = this.versListe(s.selectedSuiviAcq);
+      this.selectedFormulaireType = this.versListe(s.selectedFormulaireType);
       this.selectedFonds          = this.versListeFonds(s.selectedFonds);
-      this.selectedPrecision      = s.selectedPrecision      ?? '';
-      this.selectedCategorieDocument = s.selectedCategorieDocument ?? '';
-      this.selectedTypeMonographie   = s.selectedTypeMonographie   ?? '';
+      this.selectedPrecision      = this.versListe(s.selectedPrecision);
+      this.selectedCategorieDocument = this.versListe(s.selectedCategorieDocument);
+      this.selectedTypeMonographie   = this.versListe(s.selectedTypeMonographie);
       this.selectedAnnee          = s.selectedAnnee          ?? '';
-      this.selectedPriorite       = s.selectedPriorite       ?? '';
+      this.selectedPriorite       = this.versListe(s.selectedPriorite);
       this.selectedDemandeur      = s.selectedDemandeur      ?? '';
       this.selectedNoteDtdm        = s.selectedNoteDtdm        ?? '';
       this.selectedNoteInterneDtdm = s.selectedNoteInterneDtdm ?? '';
@@ -148,21 +153,21 @@ export class ItemsListComponent implements OnInit, OnDestroy {
   }
 
   @HostListener('document:click')
-  onDocumentClick(): void { this.showFavorisPanel = false; this.fondsOuvert = false; this.tdmOuvert = false; }
+  onDocumentClick(): void { this.showFavorisPanel = false; this.tdmOuvert = false; }
 
   get activeFiltersCount(): number {
     return [
       this.searchTerm,
-      this.selectedFormulaireType,
-      this.selectedBibliotheque,
-      this.selectedStatutAcq,
-      this.selectedSuiviAcq,
-      this.selectedFonds.length ? 'fonds' : '',
-      this.filtrePrecisionVisible ? this.selectedPrecision : '',
-      this.selectedCategorieDocument,
-      this.filtreTypeMonographieVisible ? this.selectedTypeMonographie : '',
+      this.selectedFormulaireType.length,
+      this.selectedBibliotheque.length,
+      this.selectedStatutAcq.length,
+      this.selectedSuiviAcq.length,
+      this.selectedFonds.length,
+      this.filtrePrecisionVisible && this.selectedPrecision.length,
+      this.selectedCategorieDocument.length,
+      this.filtreTypeMonographieVisible && this.selectedTypeMonographie.length,
       this.selectedAnnee,
-      this.selectedPriorite,
+      this.selectedPriorite.length,
       this.selectedStatutBib,
       this.selectedDemandeur,
       this.selectedNoteDtdm,
@@ -224,8 +229,6 @@ export class ItemsListComponent implements OnInit, OnDestroy {
 
   /** Codes des fonds — voir Configuration > Fonds budgétaires. */
   fondsOptions: string[] = [];
-  fondsOuvert    = false;
-  fondsRecherche = '';
 
   // Items présents dans la cloche de notifications (statut biblio "Soumettre aux ACQ" +
   // décision ACQ encore en attente) — sert à mettre en évidence leur ID dans la liste.
@@ -280,7 +283,7 @@ export class ItemsListComponent implements OnInit, OnDestroy {
     if (depuisTableauDeBord || typeParam || anneeParam || statutAcqParam || suiviAcqParam || bibliothequeParam
         || prioriteParam || searchParam || importLogIdParam || statutBibParam || demandeurParam) {
       this.searchTerm             = searchParam       ?? '';
-      this.selectedBibliotheque   = bibliothequeParam ?? '';
+      this.selectedBibliotheque   = this.versListe(bibliothequeParam);
       this.selectedStatutBib      = statutBibParam    ?? '';
       this.selectedDemandeur      = demandeurParam    ?? '';
       this.selectedNoteDtdm        = '';
@@ -289,15 +292,15 @@ export class ItemsListComponent implements OnInit, OnDestroy {
       this.selectedCreationNotice  = '';
       this.sortColumn             = 'defaut';
       this.sortDirection          = 'desc';
-      this.selectedFormulaireType = typeParam         ?? '';
+      this.selectedFormulaireType = this.versListe(typeParam);
       this.selectedFonds          = [];
-      this.selectedPrecision      = '';
-      this.selectedCategorieDocument = '';
-      this.selectedTypeMonographie   = '';
+      this.selectedPrecision      = [];
+      this.selectedCategorieDocument = [];
+      this.selectedTypeMonographie   = [];
       this.selectedAnnee          = anneeParam        ?? '';
-      this.selectedStatutAcq      = statutAcqParam    ?? '';
-      this.selectedSuiviAcq       = suiviAcqParam     ?? '';
-      this.selectedPriorite       = prioriteParam     ?? '';
+      this.selectedStatutAcq      = this.versListe(statutAcqParam);
+      this.selectedSuiviAcq       = this.versListe(suiviAcqParam);
+      this.selectedPriorite       = this.versListe(prioriteParam);
       this.selectedImportLogId    = importLogIdParam  ?? '';
       this.currentPage            = 1;
       // Tri par défaut = « non traitées d'abord » : pour les demandes complétées (tuile
@@ -351,10 +354,10 @@ export class ItemsListComponent implements OnInit, OnDestroy {
       limit:                 this.itemsPerPage,
       offset,
       search:                this.searchTerm             || undefined,
-      bibliotheque:          this.selectedBibliotheque   || undefined,
+      bibliotheque:          this.selectedBibliotheque,
       // statut = Statut ACQ (controllers/items.js : statut_acq ou ancien statut_bibliotheque
       // de même valeur) ; statut_bibliotheque = filtre exact distinct.
-      statut:                this.selectedStatutAcq      || undefined,
+      statut:                this.selectedStatutAcq,
       statut_bibliotheque:   this.selectedStatutBib      || undefined,
       demandeur:             this.selectedDemandeur      || undefined,
       note_dtdm:             this.selectedNoteDtdm        || undefined,
@@ -362,14 +365,14 @@ export class ItemsListComponent implements OnInit, OnDestroy {
       note_interne_dtdm:     (!this.authService.isTdm && this.selectedNoteInterneDtdm) || undefined,
       catalogue:             this.selectedCatalogue       || undefined,
       creation_notice_dtdm:  this.selectedCreationNotice ? this.selectedCreationNotice === 'oui' : undefined,
-      suivi_acq:             this.selectedSuiviAcq       || undefined,
-      formulaire_type:       this.selectedFormulaireType || undefined,
+      suivi_acq:             this.selectedSuiviAcq,
+      formulaire_type:       this.selectedFormulaireType,
       fonds_budgetaire:      this.selectedFonds.join(',') || undefined,
-      precision_demande:     (this.filtrePrecisionVisible && this.selectedPrecision) || undefined,
-      categorie_document:    this.selectedCategorieDocument || undefined,
-      type_monographie:      (this.filtreTypeMonographieVisible && this.selectedTypeMonographie) || undefined,
+      precision_demande:     this.filtrePrecisionVisible ? this.selectedPrecision : undefined,
+      categorie_document:    this.selectedCategorieDocument,
+      type_monographie:      this.filtreTypeMonographieVisible ? this.selectedTypeMonographie : undefined,
       annee:                 this.selectedAnnee          || undefined,
-      priorite_demande:      this.selectedPriorite       || undefined,
+      priorite_demande:      this.selectedPriorite,
       import_log_id:         this.selectedImportLogId    || undefined,
       sort:                  this.sortColumn,
       order:                 this.sortDirection
@@ -429,41 +432,42 @@ export class ItemsListComponent implements OnInit, OnDestroy {
   }
 
   /** Précision de la demande : champ propre à Modification et CCOL — son filtre n'apparaît
-   *  que lorsque ce type est sélectionné. */
+   *  que lorsque ce type est le seul sélectionné (avec d'autres types, il écarterait tous
+   *  les items de ces autres types). */
   get filtrePrecisionVisible(): boolean {
-    return this.selectedFormulaireType === 'Modification et CCOL';
+    return this.selectedFormulaireType.length === 1 && this.selectedFormulaireType[0] === 'Modification et CCOL';
   }
 
-  /** Changement de type : la précision ne s'applique plus si on quitte Modification et CCOL. */
+  /** Changement de type : la précision ne s'applique plus si Modification et CCOL n'est plus le seul type. */
   onTypeChange(): void {
-    if (!this.filtrePrecisionVisible) this.selectedPrecision = '';
+    if (!this.filtrePrecisionVisible) this.selectedPrecision = [];
     this.onFilterChange();
   }
 
-  /** Type de monographie : son filtre n'apparaît que lorsque Type de document = Monographie. */
+  /** Type de monographie : son filtre n'apparaît que lorsque Type de document = Monographie (seul). */
   get filtreTypeMonographieVisible(): boolean {
-    return this.selectedCategorieDocument === 'Monographie';
+    return this.selectedCategorieDocument.length === 1 && this.selectedCategorieDocument[0] === 'Monographie';
   }
 
   /** Changement de Type de document : le type de monographie ne s'applique plus hors Monographie. */
   onCategorieDocumentChange(): void {
-    if (!this.filtreTypeMonographieVisible) this.selectedTypeMonographie = '';
+    if (!this.filtreTypeMonographieVisible) this.selectedTypeMonographie = [];
     this.onFilterChange();
   }
 
   resetFilters(): void {
     this.searchTerm             = '';
-    this.selectedBibliotheque   = '';
+    this.selectedBibliotheque   = [];
     this.selectedStatutBib      = '';
-    this.selectedStatutAcq      = '';
-    this.selectedSuiviAcq       = '';
-    this.selectedFormulaireType = '';
+    this.selectedStatutAcq      = [];
+    this.selectedSuiviAcq       = [];
+    this.selectedFormulaireType = [];
     this.selectedFonds          = [];
-    this.selectedPrecision      = '';
-    this.selectedCategorieDocument = '';
-    this.selectedTypeMonographie   = '';
+    this.selectedPrecision      = [];
+    this.selectedCategorieDocument = [];
+    this.selectedTypeMonographie   = [];
     this.selectedAnnee          = '';
-    this.selectedPriorite       = '';
+    this.selectedPriorite       = [];
     this.selectedDemandeur      = '';
     this.selectedNoteDtdm        = '';
     this.selectedNoteInterneDtdm = '';
@@ -484,34 +488,16 @@ export class ItemsListComponent implements OnInit, OnDestroy {
     this.currentPage         = 1;
     this.loadItems();
   }
-  // ── Filtre Fonds à choix multiples ──────────────────────────────
+  // ── Filtres à choix multiples ──────────────────────────────────
 
-  /** Fonds proposés dans le menu : la liste configurée, plus ceux déjà cochés qui n'y
-   *  seraient plus (ex. favori ancien), filtrés par la recherche du menu. */
-  get fondsFiltres(): string[] {
-    const tous = [...new Set([...this.selectedFonds, ...this.fondsOptions])];
-    const q = this.fondsRecherche.trim().toLowerCase();
-    return q ? tous.filter(f => f.toLowerCase().includes(q)) : tous;
+  /** Liste à partir d'une valeur enregistrée : ancien format (une seule valeur, texte) des
+   *  favoris et de l'état de session, ou paramètre d'URL du tableau de bord. */
+  private versListe(v: string[] | string | null | undefined): string[] {
+    if (Array.isArray(v)) return v.filter(Boolean);
+    return v ? [v] : [];
   }
 
-  get fondsLibelle(): string {
-    const n = this.selectedFonds.length;
-    return n === 0 ? 'Fonds' : n === 1 ? this.selectedFonds[0] : `${n} fonds`;
-  }
-
-  basculerFonds(code: string, coche: boolean): void {
-    this.selectedFonds = coche
-      ? [...this.selectedFonds, code]
-      : this.selectedFonds.filter(f => f !== code);
-    this.onFilterChange();
-  }
-
-  viderFonds(): void {
-    this.selectedFonds = [];
-    this.onFilterChange();
-  }
-
-  /** Accepte l'ancien format (texte libre, éventuellement séparé par des virgules). */
+  /** Fonds : accepte l'ancien format (texte libre, éventuellement séparé par des virgules). */
   private versListeFonds(v: string[] | string | null | undefined): string[] {
     if (Array.isArray(v)) return v;
     return (v || '').split(',').map(f => f.trim()).filter(Boolean);
@@ -534,16 +520,16 @@ export class ItemsListComponent implements OnInit, OnDestroy {
     this.favoris.push({
       nom,
       searchTerm:             this.searchTerm,
-      selectedFormulaireType: this.selectedFormulaireType,
-      selectedBibliotheque:   this.selectedBibliotheque,
+      selectedFormulaireType: [...this.selectedFormulaireType],
+      selectedBibliotheque:   [...this.selectedBibliotheque],
       selectedFonds:          [...this.selectedFonds],
-      selectedPrecision:      this.selectedPrecision,
-      selectedCategorieDocument: this.selectedCategorieDocument,
-      selectedTypeMonographie:   this.selectedTypeMonographie,
-      selectedStatutAcq:      this.selectedStatutAcq,
-      selectedSuiviAcq:       this.selectedSuiviAcq,
+      selectedPrecision:      [...this.selectedPrecision],
+      selectedCategorieDocument: [...this.selectedCategorieDocument],
+      selectedTypeMonographie:   [...this.selectedTypeMonographie],
+      selectedStatutAcq:      [...this.selectedStatutAcq],
+      selectedSuiviAcq:       [...this.selectedSuiviAcq],
       selectedAnnee:          this.selectedAnnee,
-      selectedPriorite:       this.selectedPriorite,
+      selectedPriorite:       [...this.selectedPriorite],
       selectedStatutBib:      this.selectedStatutBib,
       selectedDemandeur:      this.selectedDemandeur,
       selectedNoteDtdm:        this.selectedNoteDtdm,
@@ -558,16 +544,16 @@ export class ItemsListComponent implements OnInit, OnDestroy {
 
   appliquerFavori(f: FavoriFilter): void {
     this.searchTerm             = f.searchTerm;
-    this.selectedFormulaireType = f.selectedFormulaireType;
-    this.selectedBibliotheque   = f.selectedBibliotheque;
+    this.selectedFormulaireType = this.versListe(f.selectedFormulaireType);
+    this.selectedBibliotheque   = this.versListe(f.selectedBibliotheque);
     this.selectedFonds          = this.versListeFonds(f.selectedFonds);
-    this.selectedPrecision      = f.selectedPrecision ?? '';
-    this.selectedCategorieDocument = f.selectedCategorieDocument ?? '';
-    this.selectedTypeMonographie   = f.selectedTypeMonographie   ?? '';
-    this.selectedStatutAcq      = f.selectedStatutAcq;
-    this.selectedSuiviAcq       = f.selectedSuiviAcq;
+    this.selectedPrecision      = this.versListe(f.selectedPrecision);
+    this.selectedCategorieDocument = this.versListe(f.selectedCategorieDocument);
+    this.selectedTypeMonographie   = this.versListe(f.selectedTypeMonographie);
+    this.selectedStatutAcq      = this.versListe(f.selectedStatutAcq);
+    this.selectedSuiviAcq       = this.versListe(f.selectedSuiviAcq);
     this.selectedAnnee          = f.selectedAnnee ?? '';
-    this.selectedPriorite       = f.selectedPriorite ?? '';
+    this.selectedPriorite       = this.versListe(f.selectedPriorite);
     this.selectedStatutBib      = f.selectedStatutBib ?? '';
     this.selectedDemandeur      = f.selectedDemandeur ?? '';
     this.selectedNoteDtdm        = f.selectedNoteDtdm        ?? '';
@@ -597,39 +583,6 @@ export class ItemsListComponent implements OnInit, OnDestroy {
     if (page < 1 || page > this.totalPages) return;
     this.currentPage = page;
     this.loadItems();
-  }
-
-  async deleteItem(id?: number): Promise<void> {
-    if (!id) return;
-    const confirmed = await this.dialogService.confirm('Êtes-vous sûr de vouloir supprimer cet item ?', 'Confirmer');
-    if (!confirmed) return;
-
-    this.itemService.delete(id).subscribe({
-      next: () => {
-        this.dialogService.showInfo('Item supprimé avec succès');
-        this.reponsesService.triggerPendingRefresh();
-        if (this.pagedItems.length === 1 && this.currentPage > 1) {
-          this.currentPage--;
-        }
-        this.loadItems();
-      },
-      error: err => {
-        console.error('Erreur lors de la suppression :', err);
-        this.dialogService.showError('Erreur lors de la suppression de l\'item');
-      }
-    });
-  }
-
-  viewItem(id?: number): void {
-    if (!id) return;
-    this.saveFilterState();
-    this.router.navigate(['/items/details', id]);
-  }
-
-  editItem(id?: number): void {
-    if (!id) return;
-    this.saveFilterState();
-    this.router.navigate(['/items', id]);
   }
 
   trackByItemId(index: number, item: Item): number {
