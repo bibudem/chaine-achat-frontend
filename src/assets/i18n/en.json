@@ -828,7 +828,7 @@
     "colonnes-reinitialiser": "Default columns",
     "col-tdm-catalogage-long": "TDM: Cataloguing",
     "exporter": "Excel",
-    "exporter-titre": "Export the search results (displayed columns) to Excel",
+    "exporter-titre": "Export results to Excel",
     "exporter-limite": "Only the first {{n}} of {{total}} rows were exported. Narrow the filters to get the rest.",
     "exporter-erreur": "The Excel export failed. Please try again.",
     "favoris-titre": "Favorites: saved filters"

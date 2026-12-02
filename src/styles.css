@@ -290,3 +290,25 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
   color: var(--couleur-aide, #66788a);
   line-height: 1.35;
 }
+
+/* ── Infobulle du projet (InfobulleDirective : tout élément avec title) ──
+   Bulle bleu marine ajoutée au <body> en position fixe, sous l'élément (ou au-dessus s'il
+   manque de place, classe --dessus) ; flèche centrée sur l'élément (--fleche-x). */
+.infobulle-flottante {
+  position: fixed; z-index: 2000; max-width: 260px; padding: .38rem .62rem;
+  background: #0B113A; color: #fff; border-radius: 6px;
+  font-size: .75rem; font-weight: 500; line-height: 1.35; text-align: left;
+  white-space: pre-line; overflow-wrap: break-word;
+  box-shadow: 0 4px 14px rgba(11, 17, 58, .22);
+  pointer-events: none; opacity: 0; transform: translateY(-3px);
+  transition: opacity .15s ease, transform .15s ease;
+}
+.infobulle-flottante--dessus { transform: translateY(3px); }
+.infobulle-flottante--visible { opacity: 1; transform: translateY(0); }
+.infobulle-flottante::before {
+  content: ''; position: absolute; left: var(--fleche-x, 50%); top: -5px; margin-left: -5px;
+  border: 5px solid transparent; border-top: 0; border-bottom-color: #0B113A;
+}
+.infobulle-flottante--dessus::before {
+  top: auto; bottom: -5px; border-bottom: 0; border-top: 5px solid #0B113A;
+}
