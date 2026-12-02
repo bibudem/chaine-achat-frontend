@@ -10,6 +10,10 @@ import { ReponsesService } from '../../../services/reponses.service';
 import { BibliothequesService } from '../../../services/bibliotheques.service';
 import { FondsBudgetairesService } from '../../../services/fonds-budgetaires.service';
 import { TranslateService } from '@ngx-translate/core';
+import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
+import { PreferencesService } from '../../../services/preferences.service';
+import { COLONNES, ColonneDef, ColonneId, ChoixColonnes, choixParDefaut, normaliserChoix,
+         POIDS_ACTIONS_ADMIN, POIDS_ACTIONS_REDUIT } from '../../../lib/ColonnesRecherche';
 
 interface FavoriFilter {
   nom: string;
@@ -33,6 +37,8 @@ interface FavoriFilter {
   selectedNoteInterneDtdm?: FiltreTdm;
   selectedCatalogue?: FiltreTdm;
   selectedCreationNotice?: '' | 'oui' | 'non';
+  /** Colonnes du tableau au moment de l'enregistrement du favori. */
+  colonnes?: ChoixColonnes;
 }
 
 /** Champs TDM (Numéro OCLC, Note interne, Suivi Catalogage) : vide ou rempli. */
@@ -82,6 +88,15 @@ export class ItemsListComponent implements OnInit, OnDestroy {
   /** Création de notice TDM (tbl_items.creation_notice_dtdm). */
   selectedCreationNotice: '' | 'oui' | 'non' = '';
   tdmOuvert = false;
+
+  // ── Colonnes du tableau (ordre, colonnes affichées) — préférence liée au compte ──
+  choixColonnes: ChoixColonnes = choixParDefaut(false);
+  /** Colonnes affichées, dans l'ordre (recalculées à chaque changement, voir majColonnes). */
+  colonnesVisibles: ColonneDef[] = [];
+  /** Toutes les colonnes dans l'ordre choisi (panneau « Colonnes »). */
+  colonnesPanneau: ColonneDef[] = [];
+  colonnesOuvert = false;
+  exportEnCours  = false;
 
   favoris:          FavoriFilter[] = [];
   showFavorisPanel  = false;
@@ -153,7 +168,7 @@ export class ItemsListComponent implements OnInit, OnDestroy {
   }
 
   @HostListener('document:click')
-  onDocumentClick(): void { this.showFavorisPanel = false; this.tdmOuvert = false; }
+  onDocumentClick(): void { this.showFavorisPanel = false; this.tdmOuvert = false; this.colonnesOuvert = false; }
 
   get activeFiltersCount(): number {
     return [
@@ -246,10 +261,18 @@ export class ItemsListComponent implements OnInit, OnDestroy {
     private reponsesService: ReponsesService,
     private bibliothequesService: BibliothequesService,
     private fondsService: FondsBudgetairesService,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private preferencesService: PreferencesService
   ) {}
 
   ngOnInit(): void {
+    // Colonnes : défaut du profil tout de suite, puis le choix enregistré du compte.
+    this.choixColonnes = choixParDefaut(this.authService.isTdm);
+    this.majColonnes();
+    this.preferencesService.lire<ChoixColonnes>(this.clePrefColonnes).subscribe(v => {
+      if (v) { this.choixColonnes = normaliserChoix(v, this.authService.isTdm); this.majColonnes(); }
+    });
+
     this.bibliothequesService.getAll().subscribe(res => {
       this.bibliotheques = (res.data || []).map(b => b.nom);
     });
@@ -346,13 +369,9 @@ export class ItemsListComponent implements OnInit, OnDestroy {
     this.subs.unsubscribe();
   }
 
-  loadItems(): void {
-    this.loading = true;
-    const offset = (this.currentPage - 1) * this.itemsPerPage;
-
-    this.itemService.getAll({
-      limit:                 this.itemsPerPage,
-      offset,
+  /** Filtres et tri appliqués — partagés par la liste paginée et l'export Excel. */
+  private parametresRecherche() {
+    return {
       search:                this.searchTerm             || undefined,
       bibliotheque:          this.selectedBibliotheque,
       // statut = Statut ACQ (controllers/items.js : statut_acq ou ancien statut_bibliotheque
@@ -376,12 +395,29 @@ export class ItemsListComponent implements OnInit, OnDestroy {
       import_log_id:         this.selectedImportLogId    || undefined,
       sort:                  this.sortColumn,
       order:                 this.sortDirection
+    };
+  }
+
+  loadItems(): void {
+    this.loading = true;
+    const offset = (this.currentPage - 1) * this.itemsPerPage;
+
+    this.itemService.getAll({
+      limit:  this.itemsPerPage,
+      offset,
+      ...this.parametresRecherche()
     }).subscribe({
       next: (res: ApiResponse<Item[]>) => {
         this.pagedItems = Array.isArray(res.data) ? res.data : [];
         this.total      = res.total ?? 0;
         this.totalPages = res.pagination?.totalPages ?? Math.ceil(this.total / this.itemsPerPage);
         this.loading    = false;
+        // Page devenue vide (ex. dernier item de la page supprimé depuis sa fiche, puis retour
+        // avec les filtres de la session) : dernière page qui contient des résultats.
+        if (!this.pagedItems.length && this.total > 0 && this.currentPage > 1) {
+          this.currentPage = Math.max(1, this.totalPages);
+          this.loadItems();
+        }
       },
       error: (err) => {
         console.error('Erreur chargement items', err);
@@ -536,6 +572,7 @@ export class ItemsListComponent implements OnInit, OnDestroy {
       selectedNoteInterneDtdm: this.selectedNoteInterneDtdm,
       selectedCatalogue:       this.selectedCatalogue,
       selectedCreationNotice:  this.selectedCreationNotice,
+      colonnes: { ordre: [...this.choixColonnes.ordre], masquees: [...this.choixColonnes.masquees] },
     });
     this.saveFavorisToStorage();
     this.nouveauFavoriNom = '';
@@ -560,6 +597,8 @@ export class ItemsListComponent implements OnInit, OnDestroy {
     this.selectedNoteInterneDtdm = this.authService.isTdm ? '' : (f.selectedNoteInterneDtdm ?? '');
     this.selectedCatalogue       = f.selectedCatalogue       ?? '';
     this.selectedCreationNotice  = f.selectedCreationNotice  ?? '';
+    // Favori enregistré avec ses colonnes : elles deviennent les colonnes du compte.
+    if (f.colonnes) { this.choixColonnes = normaliserChoix(f.colonnes, this.authService.isTdm); this.colonnesChangees(); }
     this.currentPage            = 1;
     this.loadItems();
     this.showFavorisPanel = false;
@@ -583,6 +622,161 @@ export class ItemsListComponent implements OnInit, OnDestroy {
     if (page < 1 || page > this.totalPages) return;
     this.currentPage = page;
     this.loadItems();
+  }
+
+  // ── Colonnes du tableau ─────────────────────────────────────────
+
+  /** Préférence propre au profil (la TDM n'a pas les mêmes colonnes par défaut). */
+  private get clePrefColonnes(): string {
+    return this.authService.isTdm ? 'rechercher-colonnes-tdm' : 'rechercher-colonnes';
+  }
+
+  private majColonnes(): void {
+    const parId = new Map(COLONNES.map(c => [c.id, c]));
+    this.colonnesPanneau  = this.choixColonnes.ordre.map(id => parId.get(id)!).filter(Boolean);
+    this.colonnesVisibles = this.colonnesPanneau.filter(c => !this.choixColonnes.masquees.includes(c.id));
+  }
+
+  /** Après chaque modification : affichage recalculé et choix enregistré pour le compte. */
+  private colonnesChangees(): void {
+    this.majColonnes();
+    this.preferencesService.ecrire(this.clePrefColonnes, this.choixColonnes);
+  }
+
+  estMasquee(id: ColonneId): boolean { return this.choixColonnes.masquees.includes(id); }
+  colonneVisible(id: ColonneId): boolean { return !this.estMasquee(id); }
+
+  /** Au moins une colonne reste affichée (en plus d'Actions). */
+  basculerColonne(id: ColonneId, visible: boolean): void {
+    if (!visible && this.colonnesVisibles.length <= 1) return;
+    const masquees = this.choixColonnes.masquees.filter(m => m !== id);
+    this.choixColonnes = { ...this.choixColonnes, masquees: visible ? masquees : [...masquees, id] };
+    this.colonnesChangees();
+  }
+
+  deplacerColonne(e: CdkDragDrop<ColonneDef[]>): void {
+    if (e.previousIndex === e.currentIndex) return;
+    const ordre = [...this.choixColonnes.ordre];
+    moveItemInArray(ordre, e.previousIndex, e.currentIndex);
+    this.choixColonnes = { ...this.choixColonnes, ordre };
+    this.colonnesChangees();
+  }
+
+  /** Flèches du panneau (alternative au glisser-déposer, au clavier). */
+  monterColonne(id: ColonneId, sens: -1 | 1): void {
+    const ordre = [...this.choixColonnes.ordre];
+    const i = ordre.indexOf(id), j = i + sens;
+    if (i < 0 || j < 0 || j >= ordre.length) return;
+    moveItemInArray(ordre, i, j);
+    this.choixColonnes = { ...this.choixColonnes, ordre };
+    this.colonnesChangees();
+  }
+
+  get colonnesModifiees(): boolean {
+    const d = choixParDefaut(this.authService.isTdm);
+    return d.ordre.join() !== this.choixColonnes.ordre.join()
+        || [...d.masquees].sort().join() !== [...this.choixColonnes.masquees].sort().join();
+  }
+
+  reinitialiserColonnes(): void {
+    this.choixColonnes = choixParDefaut(this.authService.isTdm);
+    this.colonnesChangees();
+  }
+
+  /** En-tête groupé « TDM » : Numéro OCLC et Suivi catalogage affichés côte à côte. */
+  get groupeTdm(): boolean {
+    const i = this.colonnesVisibles.findIndex(c => c.id === 'oclc');
+    const j = this.colonnesVisibles.findIndex(c => c.id === 'catalogue');
+    return i >= 0 && j >= 0 && Math.abs(i - j) === 1;
+  }
+
+  estColonneTdm(id: ColonneId): boolean { return id === 'oclc' || id === 'catalogue'; }
+
+  get premiereColonneTdm(): ColonneId | null {
+    return this.colonnesVisibles.find(c => this.estColonneTdm(c.id))?.id ?? null;
+  }
+
+  get colonnesTdmGroupe(): ColonneDef[] {
+    return this.colonnesVisibles.filter(c => this.estColonneTdm(c.id));
+  }
+
+  trierColonne(c: ColonneDef): void {
+    if (c.tri) this.sortBy(c.tri);
+  }
+
+  /** Largeur de la colonne Actions selon le nombre d'icônes affichées. */
+  private get poidsActions(): number {
+    return this.authService.canEdit ? POIDS_ACTIONS_ADMIN : POIDS_ACTIONS_REDUIT;
+  }
+
+  private get poidsTotal(): number {
+    return this.colonnesVisibles.reduce((s, c) => s + c.poids, 0) + this.poidsActions;
+  }
+
+  largeur(c: ColonneDef): number { return (c.poids / this.poidsTotal) * 100; }
+  get largeurActions(): number { return (this.poidsActions / this.poidsTotal) * 100; }
+
+  // ── Export Excel (filtres appliqués, colonnes affichées) ───────
+
+  /** Plafond côté serveur (controllers/items.js, export=1). */
+  private readonly EXPORT_MAX = 5000;
+
+  private valeurExport(id: ColonneId, item: Item): string | number {
+    const date = (v?: string) => {
+      if (!v) return '';
+      const d = new Date(v);
+      return isNaN(d.getTime()) ? v : d.toLocaleString('fr-CA', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    };
+    switch (id) {
+      case 'id':         return item.item_id ?? '';
+      case 'titre':      return item.titre_document || '';
+      case 'type':       return this.formulaireTypeLabel(item.formulaire_type) || '';
+      case 'priorite':   return item.priorite_demande || '';
+      case 'isbn':       return item.isbn_issn || '';
+      case 'bib':        return item.bibliotheque || '';
+      case 'fonds':      return item.fonds_budgetaire || '';
+      case 'demandeur':  return item.demandeur || '';
+      case 'statut-bib': return item.statut_bibliotheque ? this.getStatutBiblioLabel(item.statut_bibliotheque) : '';
+      case 'statut-acq': return item.statut_acq || '';
+      case 'suivi':      return item.suivi_acq || '';
+      case 'oclc':       return item.note_dtdm || '';
+      case 'catalogue':  return item.catalogue || '';
+      case 'date':       return date(item.date_modification || item.date_creation);
+    }
+  }
+
+  /** Fichier Excel des résultats de la recherche (tous, pas seulement la page affichée),
+   *  avec les colonnes affichées dans leur ordre — même librairie que Rapports. */
+  exporterExcel(): void {
+    if (this.exportEnCours) return;
+    this.exportEnCours = true;
+    this.itemService.getAll({ ...this.parametresRecherche(), limit: this.EXPORT_MAX, offset: 0, export: true }).subscribe({
+      next: (res: ApiResponse<Item[]>) => {
+        const items = Array.isArray(res?.data) ? res.data : [];
+        const total = res?.total ?? items.length;
+        const colonnes = this.colonnesVisibles;
+        const entetes = colonnes.map(c => this.translate.instant(c.libelleLong || c.libelle) as string);
+        const lignes = items.map(item => colonnes.map(c => this.valeurExport(c.id, item)));
+        import('xlsx').then(XLSX => {
+          const ws = XLSX.utils.aoa_to_sheet([entetes, ...lignes]);
+          ws['!cols'] = colonnes.map(c => ({ wch: Math.max(10, Math.round(c.poids * 3)) }));
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, ws, 'Recherche');
+          XLSX.writeFile(wb, `recherche_${new Date().toISOString().split('T')[0]}.xlsx`);
+          this.exportEnCours = false;
+          if (total > items.length) {
+            this.dialogService.showWarning(this.translate.instant('items.exporter-limite', { n: items.length, total }));
+          }
+        }).catch(() => {
+          this.exportEnCours = false;
+          this.dialogService.showError(this.translate.instant('items.exporter-erreur'));
+        });
+      },
+      error: () => {
+        this.exportEnCours = false;
+        this.dialogService.showError(this.translate.instant('items.exporter-erreur'));
+      }
+    });
   }
 
   trackByItemId(index: number, item: Item): number {

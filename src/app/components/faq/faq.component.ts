@@ -60,7 +60,8 @@ export class FaqComponent {
     },
     {
       question: 'Comment filtrer et retrouver efficacement une demande ?',
-      answerHtml: `La page <strong>Rechercher</strong> propose plusieurs filtres combinables : type de formulaire, bibliothèque, priorité, fonds, <strong>Statut ACQ</strong> et <strong>Suivi ACQ</strong>. La recherche texte couvre le titre, l'ISBN, l'éditeur et le demandeur ; tapez par exemple <strong>#12</strong> pour retrouver directement l'item numéro 12.
+      answerHtml: `La page <strong>Rechercher</strong> propose plusieurs filtres combinables : type de formulaire, bibliothèque, priorité, fonds, <strong>Statut ACQ</strong> et <strong>Suivi ACQ</strong>. Chaque filtre accepte plusieurs valeurs (cochez-les dans sa liste). La recherche texte couvre le titre, l'ISBN, l'éditeur et le demandeur ; tapez par exemple <strong>#12</strong> pour retrouver directement l'item numéro 12.
+        <br><br>Le bouton <strong>Colonnes</strong> permet de choisir les colonnes affichées et leur ordre (glisser-déposer) ; ce choix est enregistré pour votre compte. Le bouton <strong>Excel</strong> exporte tous les résultats des filtres appliqués, avec les colonnes affichées. Les icônes d'une ligne (consulter, décision, modifier) s'ouvrent aussi dans un nouvel onglet par un clic droit ; la suppression d'un item se fait depuis sa fiche.
         <br><br>Vous pouvez enregistrer vos combinaisons de filtres dans <strong>Favoris</strong> pour les réappliquer en un clic. Le bouton à droite affiche le nombre de filtres actifs et permet de tout réinitialiser d'un coup. Vos filtres restent en mémoire même si vous ouvrez une fiche puis revenez à la liste.`,
       answer: '', open: false, roles: ADMINS
     },

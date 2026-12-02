@@ -2,8 +2,10 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { DialogService, DialogConfig } from '../../services/dialog.service';
 import { Subscription } from 'rxjs';
 
-/** Durée d'affichage d'un message de succès avant fermeture automatique (ms). */
-const DUREE_SUCCES = 2500;
+/** Durée d'affichage d'un message de succès avant fermeture automatique (ms) : 2,5 s, plus
+ *  pour un message long (≈ 60 ms par caractère au-delà), au plus 6 s. */
+const DUREE_SUCCES_MIN = 2500;
+const DUREE_SUCCES_MAX = 6000;
 
 @Component({
   selector: 'app-dialog',
@@ -14,7 +16,7 @@ export class DialogComponent implements OnInit, OnDestroy {
   isVisible = false;
   config: DialogConfig | null = null;
   /** Durée de la barre de progression (fermeture automatique d'un succès). */
-  readonly dureeSucces = DUREE_SUCCES;
+  dureeSucces = DUREE_SUCCES_MIN;
   private subscription?: Subscription;
   private minuterie?: ReturnType<typeof setTimeout>;
 
@@ -28,7 +30,11 @@ export class DialogComponent implements OnInit, OnDestroy {
     this.subscription = this.dialogService.dialog$.subscribe((config) => {
       this.config = config;
       this.show();
-      if (this.fermetureAuto) this.minuterie = setTimeout(() => this.onConfirm(), DUREE_SUCCES);
+      if (this.fermetureAuto) {
+        const n = (config.message || '').length;
+        this.dureeSucces = Math.min(DUREE_SUCCES_MAX, Math.max(DUREE_SUCCES_MIN, n * 60));
+        this.minuterie = setTimeout(() => this.onConfirm(), this.dureeSucces);
+      }
     });
   }
 

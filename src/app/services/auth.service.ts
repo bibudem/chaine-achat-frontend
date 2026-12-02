@@ -132,13 +132,17 @@ export class AuthService {
    *  toujours de la session) : conservée dans localStorage pour survivre à l'aller-retour
    *  Azure AD (rechargement complet de la page), puis effacée une fois utilisée. */
   private static readonly CLE_REDIRECTION = 'redirectionApresConnexion';
+  private static readonly DUREE_REDIRECTION = 10 * 60 * 1000;
   get redirectUrl(): string {
-    try { return localStorage.getItem(AuthService.CLE_REDIRECTION) || '/accueil'; } catch { return '/accueil'; }
+    try {
+      const v = JSON.parse(localStorage.getItem(AuthService.CLE_REDIRECTION) || 'null');
+      return v?.url && Date.now() - v.t < AuthService.DUREE_REDIRECTION ? v.url : '/accueil';
+    } catch { return '/accueil'; }
   }
   set redirectUrl(url: string) {
     try {
       if (!url || url === '/accueil' || url.startsWith('/login')) localStorage.removeItem(AuthService.CLE_REDIRECTION);
-      else localStorage.setItem(AuthService.CLE_REDIRECTION, url);
+      else localStorage.setItem(AuthService.CLE_REDIRECTION, JSON.stringify({ url, t: Date.now() }));
     } catch { /* stockage indisponible : retour au Tableau de bord */ }
   }
 

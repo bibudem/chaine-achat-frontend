@@ -237,6 +237,8 @@ export class ItemFormulaireService {
     catalogue?: 'vide' | 'rempli';
     sort?: string;
     order?: 'asc' | 'desc';
+    /** Export Excel de Rechercher : limite relevée (5000) côté serveur. */
+    export?: boolean;
   } = {}): Observable<ApiResponse<Item[]>> {
     let p = new HttpParams()
       .set('limit',  String(opts.limit  ?? 50))
@@ -266,6 +268,7 @@ export class ItemFormulaireService {
     if (opts.catalogue)            p = p.set('catalogue',            opts.catalogue);
     if (opts.sort)                p = p.set('sort',                 opts.sort);
     if (opts.order)                p = p.set('order',                opts.order);
+    if (opts.export)               p = p.set('export',               '1');
 
     return this.http
       .get<ApiResponse<Item[]>>(`${this.url}/all`, { headers: this.httpOptions.headers, params: p })

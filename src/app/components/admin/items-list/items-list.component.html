@@ -142,7 +142,7 @@
       <div class="il-fav">
         <button class="il-filterbar__fav"
                 [class.il-filterbar__fav--active]="favoris.length > 0"
-                (click)="showFavorisPanel = !showFavorisPanel">
+                (click)="showFavorisPanel = !showFavorisPanel; colonnesOuvert = false">
           <i class="bi" [class.bi-star-fill]="favoris.length > 0" [class.bi-star]="favoris.length === 0"></i>
           {{ 'items.favoris' | translate }}
           <span *ngIf="favoris.length > 0" class="il-fav__count">{{ favoris.length }}</span>
@@ -195,6 +195,50 @@
           </div>
         </div>
       </div>
+
+      <!-- Colonnes du tableau : affichées et ordre (glisser-déposer), liées au compte -->
+      <div class="il-fav">
+        <button class="il-filterbar__fav il-outil" [class.il-outil--actif]="colonnesModifiees"
+                (click)="colonnesOuvert = !colonnesOuvert; showFavorisPanel = false"
+                [attr.aria-expanded]="colonnesOuvert" [title]="'items.colonnes-titre' | translate">
+          <i class="bi bi-layout-three-columns"></i> {{ 'items.colonnes' | translate }}
+        </button>
+        <div class="il-fav__panel il-col-panel" *ngIf="colonnesOuvert">
+          <div class="il-fav__panel-header">{{ 'items.colonnes-titre' | translate }}</div>
+          <p class="il-col-panel__aide">{{ 'items.colonnes-aide' | translate }}</p>
+          <ul class="il-col-panel__liste" cdkDropList (cdkDropListDropped)="deplacerColonne($event)">
+            <li class="il-col-panel__ligne" *ngFor="let c of colonnesPanneau" cdkDrag cdkDragLockAxis="y">
+              <i class="bi bi-grip-vertical il-col-panel__poignee" cdkDragHandle [attr.aria-label]="'items.colonnes-deplacer' | translate"></i>
+              <label class="il-col-panel__case">
+                <input type="checkbox" [checked]="!estMasquee(c.id)"
+                       [disabled]="!estMasquee(c.id) && colonnesVisibles.length === 1"
+                       (change)="basculerColonne(c.id, $any($event.target).checked)">
+                <span>{{ (c.libelleLong || c.libelle) | translate }}</span>
+              </label>
+              <span class="il-col-panel__fleches">
+                <button type="button" (click)="monterColonne(c.id, -1)" [attr.aria-label]="'items.colonnes-monter' | translate"><i class="bi bi-chevron-up"></i></button>
+                <button type="button" (click)="monterColonne(c.id, 1)" [attr.aria-label]="'items.colonnes-descendre' | translate"><i class="bi bi-chevron-down"></i></button>
+              </span>
+            </li>
+            <li class="il-col-panel__ligne il-col-panel__ligne--fixe">
+              <i class="bi bi-lock il-col-panel__poignee"></i>
+              <span>{{ 'items.col-actions' | translate }}</span>
+            </li>
+          </ul>
+          <div class="il-fav__footer">
+            <button class="il-fav__save-btn" (click)="reinitialiserColonnes()" [disabled]="!colonnesModifiees">
+              <i class="bi bi-arrow-counterclockwise"></i> {{ 'items.colonnes-reinitialiser' | translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Export Excel : résultats des filtres appliqués, colonnes affichées dans leur ordre -->
+      <button class="il-filterbar__fav il-outil" (click)="exporterExcel()" [disabled]="exportEnCours || total === 0"
+              [title]="'items.exporter-titre' | translate">
+        <span *ngIf="exportEnCours" class="spinner-border spinner-border-sm"></span>
+        <i *ngIf="!exportEnCours" class="bi bi-file-earmark-excel"></i> {{ 'items.exporter' | translate }}
+      </button>
 
       <!-- Réinitialiser -->
       <button class="filterbar__reset"
@@ -265,88 +309,53 @@
 
           <!-- Desktop / tablette : tableau classique -->
           <div class="table-responsive d-none d-md-block">
-            <table class="table mb-0 items-table" [class.items-table--tdm]="authService.isTdm">
-              <colgroup *ngIf="authService.isTdm">
-                <col class="il-col-id">
-                <col class="il-col-titre">
-                <col class="il-col-type">
-                <col class="il-col-priorite">
-                <col class="il-col-isbn">
-                <col class="il-col-bib">
-                <col class="il-col-fonds">
-                <col class="il-col-demandeur">
-                <col class="il-col-statut-acq">
-                <col class="il-col-suivi">
-                <col class="il-col-oclc">
-                <col class="il-col-catalogue">
-                <col class="il-col-date">
-                <col class="il-col-actions">
+            <!-- Colonnes choisies par la personne (ordre, colonnes affichées — panneau « Colonnes »,
+                 voir lib/ColonnesRecherche.ts) ; Actions toujours affichée, en dernier. Largeurs
+                 proportionnelles aux colonnes affichées. -->
+            <table class="table mb-0 items-table" [class.items-table--tdm]="groupeTdm || authService.isTdm">
+              <colgroup>
+                <col *ngFor="let c of colonnesVisibles" [style.width.%]="largeur(c)">
+                <col [style.width.%]="largeurActions">
               </colgroup>
               <thead class="table-light">
                 <tr>
-                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-id sortable-col" (click)="sortBy('item_id')">
-                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-id' | translate }}</span><i class="bi {{ getSortIcon('item_id') }}"></i></span>
-                  </th>
-                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-titre sortable-col" (click)="sortBy('titre_document')">
-                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-titre' | translate }}</span><i class="bi {{ getSortIcon('titre_document') }}"></i></span>
-                  </th>
-                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-type sortable-col" (click)="sortBy('formulaire_type')">
-                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-type' | translate }}</span><i class="bi {{ getSortIcon('formulaire_type') }}"></i></span>
-                  </th>
-                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-priorite sortable-col" (click)="sortBy('priorite_demande')">
-                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-priorite' | translate }}</span><i class="bi {{ getSortIcon('priorite_demande') }}"></i></span>
-                  </th>
-                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-isbn sortable-col" (click)="sortBy('isbn_issn')">
-                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-isbn' | translate }}</span><i class="bi {{ getSortIcon('isbn_issn') }}"></i></span>
-                  </th>
-                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-bib sortable-col" (click)="sortBy('bibliotheque')">
-                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-bib' | translate }}</span><i class="bi {{ getSortIcon('bibliotheque') }}"></i></span>
-                  </th>
-                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-fonds sortable-col" (click)="sortBy('fonds_budgetaire')">
-                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-fonds' | translate }}</span><i class="bi {{ getSortIcon('fonds_budgetaire') }}"></i></span>
-                  </th>
-                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-demandeur sortable-col" (click)="sortBy('demandeur')">
-                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-demandeur' | translate }}</span><i class="bi {{ getSortIcon('demandeur') }}"></i></span>
-                  </th>
-                  <th *ngIf="!authService.isTdm" class="col-statut-bib sortable-col" (click)="sortBy('statut_bibliotheque')">
-                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-statut-bib' | translate }}</span><i class="bi {{ getSortIcon('statut_bibliotheque') }}"></i></span>
-                  </th>
-                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-statut-acq sortable-col" (click)="sortBy('statut_acq')">
-                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-statut-acq' | translate }}</span><i class="bi {{ getSortIcon('statut_acq') }}"></i></span>
-                  </th>
-                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-suivi sortable-col" (click)="sortBy('suivi_acq')">
-                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-suivi' | translate }}</span><i class="bi {{ getSortIcon('suivi_acq') }}"></i></span>
-                  </th>
-                  <!-- Profil TDM : mêmes colonnes que l'Admin (sauf Statut biblio.), plus le groupe
-                       « TDM » au-dessus de ses 2 colonnes -->
-                  <th *ngIf="authService.isTdm" colspan="2" class="il-th-groupe">TDM</th>
-                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-date sortable-col" (click)="sortBy('date_modification')">
-                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-date' | translate }}</span><i class="bi {{ getSortIcon('date_modification') }}"></i></span>
-                  </th>
-                  <th [attr.rowspan]="authService.isTdm ? 2 : null" class="col-actions text-center">{{ 'items.col-actions' | translate }}</th>
+                  <ng-container *ngFor="let c of colonnesVisibles">
+                    <!-- Numéro OCLC et Suivi catalogage côte à côte : regroupés sous « TDM » -->
+                    <th *ngIf="groupeTdm && c.id === premiereColonneTdm" colspan="2" class="il-th-groupe">TDM</th>
+                    <th *ngIf="!(groupeTdm && estColonneTdm(c.id))" [attr.rowspan]="groupeTdm ? 2 : null"
+                        [ngClass]="'col-' + c.id" [class.sortable-col]="!!c.tri" (click)="trierColonne(c)">
+                      <ng-container *ngTemplateOutlet="enteteColonne; context: { $implicit: c, long: true }"></ng-container>
+                    </th>
+                  </ng-container>
+                  <th [attr.rowspan]="groupeTdm ? 2 : null" class="col-actions text-center">{{ 'items.col-actions' | translate }}</th>
                 </tr>
-                <tr *ngIf="authService.isTdm" class="il-th-sous">
-                  <th class="sortable-col" (click)="sortBy('note_dtdm')">
-                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-tdm-oclc' | translate }}</span><i class="bi {{ getSortIcon('note_dtdm') }}"></i></span>
-                  </th>
-                  <th class="sortable-col" (click)="sortBy('catalogue')">
-                    <span class="il-th"><span class="il-th__lbl">{{ 'items.col-tdm-catalogage' | translate }}</span><i class="bi {{ getSortIcon('catalogue') }}"></i></span>
+                <tr *ngIf="groupeTdm" class="il-th-sous">
+                  <th *ngFor="let c of colonnesTdmGroupe" [ngClass]="'col-' + c.id" class="sortable-col" (click)="trierColonne(c)">
+                    <ng-container *ngTemplateOutlet="enteteColonne; context: { $implicit: c, long: false }"></ng-container>
                   </th>
                 </tr>
               </thead>
+              <ng-template #enteteColonne let-c let-long="long">
+                <span class="il-th">
+                  <span class="il-th__lbl">{{ (long && c.libelleLong ? c.libelleLong : c.libelle) | translate }}</span>
+                  <i *ngIf="c.tri" class="bi {{ getSortIcon(c.tri) }}"></i>
+                </span>
+              </ng-template>
               <tbody>
                 <tr *ngFor="let item of pagedItems; trackBy: trackByItemId" class="align-top">
-                  <td class="col-id">
+                  <ng-container *ngFor="let c of colonnesVisibles" [ngSwitch]="c.id">
+                  <td *ngSwitchCase="'id'" class="col-id">
                     <span class="fw-semibold text-muted id-badge" [class.id-badge--pending]="isPending(item)"
                           [title]="isPending(item) ? 'En attente de décision ACQ' : ''">
                       <i class="bi bi-bell-fill id-badge__pulse" *ngIf="isPending(item)"></i>
                       #{{ item.item_id }}
                     </span>
                   </td>
-                  <td class="col-titre">
+                  <td *ngSwitchCase="'titre'" class="col-titre">
                     <div class="fw-semibold">{{ item.titre_document || ('items.sans-titre' | translate) }}</div>
                     <div class="small text-muted" *ngIf="getInfoDocument(item) as info">{{ info }}</div>
-                    <div class="small text-muted" *ngIf="item.catalogue && !authService.isTdm">
+                    <!-- Suivi catalogage sous le titre quand sa colonne n'est pas affichée -->
+                    <div class="small text-muted" *ngIf="item.catalogue && !colonneVisible('catalogue')">
                       <i class="bi bi-journal-check me-1"></i>{{ 'item-formulaire.suivi-catalogage' | translate }} : {{ item.catalogue }}
                     </div>
                     <div class="small il-titre-precision" *ngIf="item.precision_demande"
@@ -354,74 +363,73 @@
                       <i class="bi bi-tag me-1"></i>{{ item.precision_demande }}
                     </div>
                   </td>
-                  <td class="col-type">
+                  <td *ngSwitchCase="'type'" class="col-type">
                     <span class="badge" [ngClass]="getTypeBadgeClass(item.formulaire_type)">
                       {{ formulaireTypeLabel(item.formulaire_type) }}
                     </span>
                   </td>
-                  <td class="col-priorite">
+                  <td *ngSwitchCase="'priorite'" class="col-priorite">
                     <span *ngIf="item.priorite_demande; else noPriorite" [ngClass]="getPrioriteBadgeClass(item.priorite_demande)">
                       {{ item.priorite_demande }}
                     </span>
                     <ng-template #noPriorite><span class="text-muted">—</span></ng-template>
                   </td>
-                  <td class="col-isbn">
+                  <td *ngSwitchCase="'isbn'" class="col-isbn">
                     <div>{{ item.isbn_issn || '—' }}</div>
                     <div class="small text-muted" *ngIf="item.editeur">{{ item.editeur }}</div>
                   </td>
-                  <td class="col-bib">
+                  <td *ngSwitchCase="'bib'" class="col-bib">
                     <div>{{ item.bibliotheque || '—' }}</div>
                     <div class="small text-muted" *ngIf="item.localisation_emplacement">
                       {{ item.localisation_emplacement }}
                     </div>
                   </td>
-                  <td class="col-fonds">
+                  <td *ngSwitchCase="'fonds'" class="col-fonds">
                     {{ item.fonds_budgetaire || '—' }}
                   </td>
-                  <td class="col-demandeur">
+                  <td *ngSwitchCase="'demandeur'" class="col-demandeur">
                     {{ item.demandeur || '—' }}
                     <div class="il-qui" *ngIf="item.saisie_par_nom && item.saisie_par_nom !== item.demandeur" title="Saisie par">
                       <i class="bi bi-person"></i> {{ item.saisie_par_nom }}
                     </div>
                   </td>
-                  <td *ngIf="!authService.isTdm" class="col-statut-bib">
+                  <td *ngSwitchCase="'statut-bib'" class="col-statut-bib">
                     <span *ngIf="item.statut_bibliotheque" class="badge" [ngClass]="getStatutBiblioBadgeClass(item.statut_bibliotheque)">
                       {{ getStatutBiblioLabel(item.statut_bibliotheque) }}
                     </span>
                   </td>
-                  <td class="col-statut-acq">
+                  <td *ngSwitchCase="'statut-acq'" class="col-statut-acq">
                     <span *ngIf="item.statut_acq" class="badge badge-statut-acq align-self-start">
                       {{ item.statut_acq }}
                     </span>
                   </td>
-                  <td class="col-suivi">
+                  <td *ngSwitchCase="'suivi'" class="col-suivi">
                     <span *ngIf="item.suivi_acq; else noSuivi" class="badge badge-statut-acq align-self-start">
                       {{ item.suivi_acq }}
                     </span>
                     <ng-template #noSuivi><span class="text-muted">—</span></ng-template>
                   </td>
-                  <ng-container *ngIf="authService.isTdm">
-                    <td class="col-oclc">
-                      <span *ngIf="item.note_dtdm; else sansOclc">{{ item.note_dtdm }}</span>
-                      <ng-template #sansOclc><span class="text-muted">—</span></ng-template>
-                    </td>
-                    <td class="col-catalogue">
-                      <span *ngIf="item.catalogue; else sansCatalogue" class="badge badge-statut-acq">{{ item.catalogue }}</span>
-                      <ng-template #sansCatalogue><span class="text-muted">—</span></ng-template>
-                      <!-- Note interne : icône sous le suivi, texte complet dans une boîte d'information -->
-                      <button *ngIf="item.note_interne_dtdm" type="button" class="il-note-btn"
-                              (click)="voirNoteInterne(item)" [title]="'items.col-tdm-note' | translate">
-                        <i class="bi bi-sticky"></i> {{ 'items.col-tdm-note' | translate }}
-                      </button>
-                    </td>
-                  </ng-container>
-                  <td class="col-date">
+                  <td *ngSwitchCase="'oclc'" class="col-oclc">
+                    <span *ngIf="item.note_dtdm; else sansOclc">{{ item.note_dtdm }}</span>
+                    <ng-template #sansOclc><span class="text-muted">—</span></ng-template>
+                  </td>
+                  <td *ngSwitchCase="'catalogue'" class="col-catalogue">
+                    <span *ngIf="item.catalogue; else sansCatalogue" class="badge badge-statut-acq">{{ item.catalogue }}</span>
+                    <ng-template #sansCatalogue><span class="text-muted">—</span></ng-template>
+                    <!-- Note interne : icône sous le suivi, texte complet dans une boîte d'information -->
+                    <button *ngIf="item.note_interne_dtdm" type="button" class="il-note-btn"
+                            (click)="voirNoteInterne(item)" [title]="'items.col-tdm-note' | translate">
+                      <i class="bi bi-sticky"></i> {{ 'items.col-tdm-note' | translate }}
+                    </button>
+                  </td>
+                  <td *ngSwitchCase="'date'" class="col-date">
                     <div>{{ formatJour(item.date_modification || item.date_creation) }}</div>
                     <div class="il-heure">{{ formatHeure(item.date_modification || item.date_creation) }}</div>
                     <div class="il-qui" *ngIf="item.utilisateur_modification" title="Modifiée par">
                       <i class="bi bi-pencil"></i> {{ item.utilisateur_modification }}
                     </div>
                   </td>
+                  </ng-container>
                   <td class="col-actions text-center">
                     <div class="item-actions">
                       <a class="item-action-btn item-action-btn--view" [routerLink]="['/items/details', item.item_id]"
