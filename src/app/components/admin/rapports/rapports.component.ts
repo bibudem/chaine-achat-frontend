@@ -37,7 +37,7 @@ const CHAMPS_PAR_TYPE: Record<string, string[]> = {
     'usager_aviser_reservation', 'usager_aviser_activation', 'type_monographie', 'contenu_autochtone'
   ],
   'PEB Tipasa numérique': [
-    'reference_tipasa', 'gobi_vu_format_numerique', 'gobi_version_moins_365_usd',
+    'reference_tipasa', 'gobi_vu_format_numerique', 'gobi_version_moins_365_usd', 'libraires_version_moins_500_cad',
     'acq_responsable_courriel', 'type_monographie'
   ],
   'Requête ACQ Accessibilité': [

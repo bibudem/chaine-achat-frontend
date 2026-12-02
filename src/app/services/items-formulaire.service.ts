@@ -103,6 +103,7 @@ export interface Item {
   reference_tipasa?: string;
   gobi_vu_format_numerique?: string;
   gobi_version_moins_365_usd?: string;
+  libraires_version_moins_500_cad?: string;
   acq_responsable_courriel?: string;
   
   // tbl_requete_acq (Requête Accessibilité)

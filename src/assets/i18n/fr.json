@@ -394,7 +394,7 @@
     "reserve_cours_session": "Session",
     "reserve_cours_enseignant": "Enseignant",
     "reference_tipasa": "Référence Tipasa",
-    "gobi_vu_format_numerique": "GOBI vu format numérique",
+    "gobi_vu_format_numerique": "Disponible sur GOBI / Leslibraires.ca",
     "gobi_version_moins_365_usd": "GOBI version -365 USD",
     "reference_usager": "Référence usager",
     "besoin_specifique_format": "Besoin spécifique de format",
@@ -435,7 +435,8 @@
     "date_modification": "Date de modification",
     "type_document": "Type de document (usager)",
     "edition": "Édition",
-    "courriel_tierce_personne": "Soumise pour (courriel)"
+    "courriel_tierce_personne": "Soumise pour (courriel)",
+    "libraires_version_moins_500_cad": "Leslibraires.ca version -500 CAD"
   },
   "home": {
     "cards-list": "Éditeurs ou fournisseurs",
@@ -807,7 +808,7 @@
     "sigle": "Sigle",
     "session": "Session",
     "enseignant": "Enseignant",
-    "gobi-format-numerique": "Livre vu sur GOBI / Leslibraires.ca ?",
+    "gobi-format-numerique": "Disponible sur GOBI ou Leslibraires.ca ?",
     "reference-tipasa": "Référence Tipasa",
     "gobi-365": "GOBI version < 365 USD ?",
     "acq-responsable": "ACQ : Responsable (courriel)",
@@ -852,7 +853,8 @@
     "tri-acceptee": "Acceptée",
     "tri-par": "Triée par",
     "tri-date": "Triée le",
-    "tri-commentaire": "Commentaire de l'équipe de tri"
+    "tri-commentaire": "Commentaire de l'équipe de tri",
+    "libraires-500": "Leslibraires.ca version < 500 CAD ?"
   },
   "item-formulaire": {
     "titre-modifier": "Modifier l'item",
@@ -987,7 +989,7 @@
     "electronique-label": "(Électronique)",
     "imprime-label": "(Imprimé)",
     "section-peb": "PEB numérique",
-    "gobi-numerique": "Avez-vous vu le livre en format numérique sur GOBI (Ebsco) ou Leslibraires.ca ?",
+    "gobi-numerique": "Disponible sur GOBI ou Leslibraires.ca ?",
     "gobi-required": "Ce champ est obligatoire.",
     "reference-tipasa": "Référence Tipasa",
     "reference-tipasa-placeholder": "Numéro de référence",
@@ -1040,7 +1042,9 @@
     "raison-prix-500": "Prix > 500 CAD",
     "raison-deja-collection": "Titre déjà en collection",
     "raison-a-paraitre": "À paraître",
-    "raison-voir-note": "Voir Acquisitions : Note / Commentaire"
+    "raison-voir-note": "Voir Acquisitions : Note / Commentaire",
+    "libraires-500": "Sur Leslibraires.ca, version < 500 CAD offerte ?",
+    "ancienne-reponse": "ancienne réponse"
   },
   "acq-decision": {
     "titre-defaut": "Décision ACQ",
@@ -1115,7 +1119,7 @@
     "col-precision-demande": "Précision de la demande",
     "col-numero-oclc": "Numéro OCLC",
     "col-date-debut-abo": "Date début abonnement",
-    "col-gobi-numerique": "Vu sur GOBI numérique",
+    "col-gobi-numerique": "Disponible sur",
     "col-gobi-365": "Version < 365 USD",
     "col-reference-tipasa": "Référence Tipasa",
     "col-reference-usager": "Référence usager",
@@ -1143,7 +1147,8 @@
     "col-responsable-acq": "Responsable ACQ (courriel)",
     "col-numerisation-recommandee": "Numérisation recommandée (ACQ)",
     "col-date-demande-editeur": "Date demande éditeur (ACQ)",
-    "col-date-livraison-estimee": "Date livraison estimée (ACQ)"
+    "col-date-livraison-estimee": "Date livraison estimée (ACQ)",
+    "col-libraires-500": "Leslibraires.ca version < 500 CAD"
   },
   "tdm-decision": {
     "onglet-choix-notice": "TDM – Choix de notice",
@@ -1474,7 +1479,8 @@
     "fonds-sn": "Fonds SN – No de projet",
     "fonds-sn-required": "Max 50 caractères.",
     "source-info-url": "Source d'information (URL)",
-    "section-biblio-dispo": "Informations bibliographiques et disponibilité"
+    "section-biblio-dispo": "Informations bibliographiques et disponibilité",
+    "libraires-500": "Sur Leslibraires.ca, une version à moins de 500 CAD est-elle offerte ?"
   },
   "form-accessibilite": {
     "titre": "Accessibilité",

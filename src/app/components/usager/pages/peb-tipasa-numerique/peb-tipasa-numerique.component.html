@@ -165,7 +165,8 @@
             </div>
           </div>
 
-          <!-- Ligne 3 : référence Tipasa, disponibilité GOBI / Leslibraires.ca, version < 365 USD, source -->
+          <!-- Ligne 3 : référence Tipasa, plateforme (GOBI ou Leslibraires.ca), question de prix selon
+               la plateforme, source -->
           <div class="col-md-3">
             <label class="form-label">{{ 'form-peb-tipasa.reference-tipasa' | translate }}</label>
             <input type="text" formControlName="reference_tipasa" class="form-control"
@@ -177,7 +178,7 @@
             <select formControlName="gobi_vu_format_numerique" class="form-select"
                     [class.is-invalid]="isInvalid('gobi_vu_format_numerique')">
               <option value="">{{ 'forms-usager.selectionner' | translate }}</option>
-              <option *ngFor="let r of gobiBooleans" [value]="r">{{ r }}</option>
+              <option *ngFor="let p of plateformes" [value]="p">{{ p }}</option>
             </select>
             <div *ngIf="isInvalid('gobi_vu_format_numerique')" class="invalid-feedback">
               <i class="fas fa-exclamation-triangle me-1"></i>{{ 'form-peb-tipasa.gobi-required' | translate }}
@@ -185,7 +186,7 @@
             <small class="form-text">{{ 'form-peb-tipasa.gobi-hint' | translate }}</small>
           </div>
 
-          <div class="col-md-3">
+          <div class="col-md-3" *ngIf="form.get('gobi_vu_format_numerique')?.value === PLATEFORMES.gobi">
             <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'form-peb-tipasa.gobi-365' | translate }}</label>
             <select formControlName="gobi_version_moins_365_usd" class="form-select"
                     [class.is-invalid]="isInvalid('gobi_version_moins_365_usd')">
@@ -194,6 +195,19 @@
               <option value="Non">{{ 'forms-usager.non' | translate }}</option>
             </select>
             <div *ngIf="isInvalid('gobi_version_moins_365_usd')" class="invalid-feedback">
+              <i class="fas fa-exclamation-triangle me-1"></i>{{ 'forms-usager.choix-requis' | translate }}
+            </div>
+          </div>
+
+          <div class="col-md-3" *ngIf="form.get('gobi_vu_format_numerique')?.value === PLATEFORMES.libraires">
+            <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'form-peb-tipasa.libraires-500' | translate }}</label>
+            <select formControlName="libraires_version_moins_500_cad" class="form-select"
+                    [class.is-invalid]="isInvalid('libraires_version_moins_500_cad')">
+              <option value="">{{ 'forms-usager.selectionner' | translate }}</option>
+              <option value="Oui">{{ 'forms-usager.oui' | translate }}</option>
+              <option value="Non">{{ 'forms-usager.non' | translate }}</option>
+            </select>
+            <div *ngIf="isInvalid('libraires_version_moins_500_cad')" class="invalid-feedback">
               <i class="fas fa-exclamation-triangle me-1"></i>{{ 'forms-usager.choix-requis' | translate }}
             </div>
           </div>

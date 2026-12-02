@@ -403,6 +403,7 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
       date_debut_abonnement:          sd.date_debut_abonnement,
       gobi_vu_format_numerique:       sd.gobi_vu_format_numerique,
       gobi_version_moins_365_usd:     sd.gobi_version_moins_365_usd,
+      libraires_version_moins_500_cad: sd.libraires_version_moins_500_cad,
       reference_tipasa:               sd.reference_tipasa,
       reference_usager:               sd.reference_usager,
       besoin_specifique_format:       sd.besoin_specifique_format,
@@ -490,7 +491,7 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
     } else if (this.isNouvelAbonnement) {
       keys = ['date_debut_abonnement', 'type_monographie', 'usager_aviser_reservation', 'usager_aviser_activation'];
     } else if (this.isPebTipasa) {
-      keys = ['gobi_vu_format_numerique', 'gobi_version_moins_365_usd', 'reference_tipasa', 'type_monographie'];
+      keys = ['gobi_vu_format_numerique', 'gobi_version_moins_365_usd', 'libraires_version_moins_500_cad', 'reference_tipasa', 'type_monographie'];
     } else if (this.isAccessibilite) {
       keys = [
         'reference_usager', 'besoin_specifique_format', 'permalien_sofia', 'type_monographie',

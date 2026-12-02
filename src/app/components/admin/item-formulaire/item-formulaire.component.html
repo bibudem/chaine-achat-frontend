@@ -760,8 +760,9 @@
                 <select class="form-select form-control" formControlName="gobi_vu_format_numerique"
                         [class.is-invalid]="isInvalid('gobi_vu_format_numerique')">
                   <option value="">{{ 'item-formulaire.selectionner' | translate }}</option>
-                  <option value="Oui">{{ 'item-formulaire.oui' | translate }}</option>
-                  <option value="Non">{{ 'item-formulaire.non' | translate }}</option>
+                  <option *ngFor="let p of plateformesPeb" [value]="p">{{ p }}</option>
+                  <!-- Ancienne réponse (Oui / Non) conservée tant qu'elle n'est pas remplacée -->
+                  <option *ngIf="plateformePebAncienne" [value]="plateformePeb">{{ plateformePeb }} ({{ 'item-formulaire.ancienne-reponse' | translate }})</option>
                 </select>
                 <div class="invalid-feedback" *ngIf="hasError('gobi_vu_format_numerique', 'required')">{{ 'item-formulaire.gobi-required' | translate }}</div>
               </div>
@@ -772,14 +773,30 @@
                 <input type="text" class="form-control" formControlName="reference_tipasa" [placeholder]="'item-formulaire.reference-tipasa-placeholder' | translate">
               </div>
             </div>
-            <div class="col-md-2">
+            <!-- Question de prix selon la plateforme : < 365 USD (GOBI) ou < 500 CAD (Leslibraires.ca) -->
+            <div class="col-md-2" *ngIf="plateformePeb === PLATEFORMES_PEB.gobi || plateformePebAncienne">
               <div class="mb-3">
-                <label class="form-label">{{ 'item-formulaire.gobi-365' | translate }}</label>
-                <select class="form-select form-control" formControlName="gobi_version_moins_365_usd">
-                  <option value="Ne s'applique pas">Ne s'applique pas</option>
+                <label class="form-label">{{ 'item-formulaire.gobi-365' | translate }} <span class="text-danger" *ngIf="!plateformePebAncienne">*</span></label>
+                <select class="form-select form-control" formControlName="gobi_version_moins_365_usd"
+                        [class.is-invalid]="isInvalid('gobi_version_moins_365_usd')">
+                  <option value="">{{ 'item-formulaire.selectionner' | translate }}</option>
+                  <option *ngIf="itemForm.get('gobi_version_moins_365_usd')?.value === 'Ne s\'applique pas'" value="Ne s'applique pas">Ne s'applique pas</option>
                   <option value="Oui">{{ 'item-formulaire.oui' | translate }}</option>
                   <option value="Non">{{ 'item-formulaire.non' | translate }}</option>
                 </select>
+                <div class="invalid-feedback" *ngIf="hasError('gobi_version_moins_365_usd', 'required')">{{ 'item-formulaire.gobi-required' | translate }}</div>
+              </div>
+            </div>
+            <div class="col-md-2" *ngIf="plateformePeb === PLATEFORMES_PEB.libraires">
+              <div class="mb-3">
+                <label class="form-label">{{ 'item-formulaire.libraires-500' | translate }} <span class="text-danger">*</span></label>
+                <select class="form-select form-control" formControlName="libraires_version_moins_500_cad"
+                        [class.is-invalid]="isInvalid('libraires_version_moins_500_cad')">
+                  <option value="">{{ 'item-formulaire.selectionner' | translate }}</option>
+                  <option value="Oui">{{ 'item-formulaire.oui' | translate }}</option>
+                  <option value="Non">{{ 'item-formulaire.non' | translate }}</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="hasError('libraires_version_moins_500_cad', 'required')">{{ 'item-formulaire.gobi-required' | translate }}</div>
               </div>
             </div>
             <div class="col-md-3">

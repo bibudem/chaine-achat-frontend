@@ -144,6 +144,13 @@ export function financesRequisesPourPrecision(precision: string | null | undefin
   return !p || /^achat\b/i.test(p);
 }
 
+/** PEB numérique : plateforme où le titre est offert, et seuil de prix propre à chacune. */
+export const PLATEFORMES_PEB = { gobi: 'GOBI', libraires: 'Leslibraires.ca' } as const;
+export const LISTE_PLATEFORMES_PEB: readonly string[] = [PLATEFORMES_PEB.gobi, PLATEFORMES_PEB.libraires];
+
+/** Bibliothèque des demandes PEB numérique (Configuration > Bibliothèques). */
+export const BIBLIOTHEQUE_PEB = 'Prêt entre bibliothèques';
+
 export function creationNoticeParDefaut(format: string | null | undefined): boolean {
   return format !== FORMATS.electronique;
 }

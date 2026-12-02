@@ -155,7 +155,7 @@
     "reserve_cours_session": "Session",
     "reserve_cours_enseignant": "Instructor",
     "reference_tipasa": "Tipasa Reference",
-    "gobi_vu_format_numerique": "GOBI — Digital Format Seen",
+    "gobi_vu_format_numerique": "Available on GOBI / Leslibraires.ca",
     "gobi_version_moins_365_usd": "GOBI — Version Under 365 USD",
     "reference_usager": "User Reference",
     "besoin_specifique_format": "Specific Format Need",
@@ -196,7 +196,8 @@
     "date_modification": "Modification Date",
     "type_document": "Document type (user)",
     "edition": "Edition",
-    "courriel_tierce_personne": "Submitted for (email)"
+    "courriel_tierce_personne": "Submitted for (email)",
+    "libraires_version_moins_500_cad": "Leslibraires.ca version under 500 CAD"
   },
   "message": {
     "confirmer-titre": "Confirm modification",
@@ -894,7 +895,7 @@
     "sigle": "Course code",
     "session": "Session",
     "enseignant": "Instructor",
-    "gobi-format-numerique": "Book seen on GOBI / Leslibraires.ca?",
+    "gobi-format-numerique": "Available on GOBI or Leslibraires.ca?",
     "reference-tipasa": "Tipasa reference",
     "gobi-365": "GOBI version < 365 USD?",
     "acq-responsable": "ACQ: Person in charge (email)",
@@ -940,7 +941,8 @@
     "tri-par": "Triaged by",
     "tri-date": "Triaged on",
     "tri-commentaire": "Triage team comment",
-    "en-attente": "Pending"
+    "en-attente": "Pending",
+    "libraires-500": "Leslibraires.ca version under 500 CAD?"
   },
   "item-formulaire": {
     "titre-modifier": "Edit item",
@@ -1075,7 +1077,7 @@
     "electronique-label": "(Electronic)",
     "imprime-label": "(Print)",
     "section-peb": "PEB digital",
-    "gobi-numerique": "Did you find the book in digital format on GOBI (Ebsco) or Leslibraires.ca?",
+    "gobi-numerique": "Available on GOBI or Leslibraires.ca?",
     "gobi-required": "This field is required.",
     "reference-tipasa": "Tipasa reference",
     "reference-tipasa-placeholder": "Reference number",
@@ -1128,7 +1130,9 @@
     "raison-prix-500": "Price > 500 CAD",
     "raison-deja-collection": "Title already in collection",
     "raison-a-paraitre": "Forthcoming",
-    "raison-voir-note": "See Acquisitions: Note / Comment"
+    "raison-voir-note": "See Acquisitions: Note / Comment",
+    "libraires-500": "Leslibraires.ca version under 500 CAD?",
+    "ancienne-reponse": "former answer"
   },
   "acq-decision": {
     "titre-defaut": "ACQ Decision",
@@ -1203,7 +1207,7 @@
     "col-precision-demande": "Request details",
     "col-numero-oclc": "OCLC number",
     "col-date-debut-abo": "Subscription start date",
-    "col-gobi-numerique": "Seen on GOBI digital",
+    "col-gobi-numerique": "Available on",
     "col-gobi-365": "Version < USD 365",
     "col-reference-tipasa": "Tipasa reference",
     "col-reference-usager": "User reference",
@@ -1231,7 +1235,8 @@
     "col-responsable-acq": "ACQ contact (email)",
     "col-numerisation-recommandee": "Digitization recommended (ACQ)",
     "col-date-demande-editeur": "Publisher request date (ACQ)",
-    "col-date-livraison-estimee": "Estimated delivery date (ACQ)"
+    "col-date-livraison-estimee": "Estimated delivery date (ACQ)",
+    "col-libraires-500": "Leslibraires.ca version < 500 CAD"
   },
   "tdm-decision": {
     "onglet-choix-notice": "TDM – Notice choice",
@@ -1562,7 +1567,8 @@
     "fonds-sn": "SN Fund – Project No.",
     "fonds-sn-required": "Max 50 characters.",
     "source-info-url": "Information source (URL)",
-    "section-biblio-dispo": "Bibliographic information and availability"
+    "section-biblio-dispo": "Bibliographic information and availability",
+    "libraires-500": "On Leslibraires.ca, is a version under 500 CAD available?"
   },
   "form-accessibilite": {
     "titre": "Accessibility",

@@ -6,7 +6,7 @@ import { take } from 'rxjs/operators';
 import { ReponsesService } from '../../../../services/reponses.service';
 import { ConfigService, TauxRates } from '../../../../services/config.service';
 import { BibliothequesService } from '../../../../services/bibliotheques.service';
-import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE, creationNoticeParDefaut, FORMATS } from '../../../../lib/ListeChoixOptions';
+import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE, creationNoticeParDefaut, FORMATS, PLATEFORMES_PEB, LISTE_PLATEFORMES_PEB, BIBLIOTHEQUE_PEB } from '../../../../lib/ListeChoixOptions';
 import { convertirPrixCad, estDeviseConvertible } from '../../../../lib/ConversionDevise';
 import { IDENTIFIANT_MAX, nettoyerIdentifiant } from '../../../../lib/IdentifiantDocument';
 import { AuteurDemande, auteurSiAutre, messageServeur } from '../../../../lib/EditionCollaborative';
@@ -45,7 +45,8 @@ export class PebTipasaNumeriqueComponent implements OnInit {
 
   priorites: string[] = ['Régulier', 'Prioritaire', 'Urgent'];
   devises = new ListeChoixOptions().devisesOptions;
-  gobiBooleans: string[] = ['Oui', 'Non'];
+  readonly PLATEFORMES = PLATEFORMES_PEB;
+  readonly plateformes = LISTE_PLATEFORMES_PEB;
 
   statusOptions = STATUTS_BIBLIOTHEQUE;
 
@@ -84,15 +85,11 @@ export class PebTipasaNumeriqueComponent implements OnInit {
     const courriel = sessionStorage.getItem('courrielAdmin') ?? '';
     const statut   = sessionStorage.getItem('groupeAdmin')   ?? '';
 
-    this.bibliothequesService.getAll().subscribe(res => {
-      this.bibliotheques = (res.data || []).map(b => b.nom);
-    });
-
     this.form = this.fb.group({
       nom:              [{ value: nom, disabled: true },      Validators.required],
       statut:           [statut],
       courriel:         [{ value: courriel, disabled: true }, [Validators.required, Validators.email]],
-      bibliotheque:     ['PEB',        Validators.required],
+      bibliotheque:     [BIBLIOTHEQUE_PEB, Validators.required],
       fonds_budgetaire: ['MO-093',     [Validators.maxLength(200), Validators.pattern('^[A-Za-z]{2,4}-\\d{2,}$')]],
       priorite_demande: ['Urgent',     Validators.required],
       titre_document:     ['', Validators.maxLength(500)],
@@ -105,6 +102,7 @@ export class PebTipasaNumeriqueComponent implements OnInit {
       type_monographie:   ['Livre'],
       gobi_vu_format_numerique:   [''],
       gobi_version_moins_365_usd: [''],
+      libraires_version_moins_500_cad: [''],
       reference_tipasa:         [''],
       format_support:            [FORMATS.electronique],
       // Masquée dans le formulaire : déduite du format (Imprimé = Oui, Électronique = Non).
@@ -117,6 +115,13 @@ export class PebTipasaNumeriqueComponent implements OnInit {
       note_commentaire:   ['', Validators.maxLength(1000)],
       statut_bibliotheque: ['Saisie en cours - En attente'],
       bibliotheque_note_interne:    ['', Validators.maxLength(1000)],
+    });
+
+    this.bibliothequesService.getAll().subscribe(res => {
+      this.bibliotheques = (res.data || []).map(b => b.nom);
+      // Nouvelle demande : libellé exact de la bibliothèque PEB dans la configuration.
+      const ctrl = this.form.get('bibliotheque')!;
+      if (!this.editId && ctrl.value === BIBLIOTHEQUE_PEB) ctrl.setValue(this.bibliothequePeb);
     });
 
     this.form.get('format_support')!.valueChanges.subscribe(val => {
@@ -137,6 +142,7 @@ export class PebTipasaNumeriqueComponent implements OnInit {
     this.updateDeviseAutreValidator();
 
     this.form.get('statut_bibliotheque')!.valueChanges.subscribe(() => this.appliquerValidationConditionnelle());
+    this.form.get('gobi_vu_format_numerique')!.valueChanges.subscribe(() => this.majValidationPlateforme());
     this.appliquerValidationConditionnelle();
 
     this.route.queryParams.pipe(take(1)).subscribe(params => {
@@ -169,9 +175,11 @@ export class PebTipasaNumeriqueComponent implements OnInit {
           isbn_issn:                  bd.isbn_issn,
           date_publication:           bd.date_publication,
           categorie_document:         bd.categorie_document,
-          gobi_vu_format_numerique:   sd.gobi_vu_format_numerique,
+          // Ancienne réponse Oui / Non : la plateforme est à choisir de nouveau.
+          gobi_vu_format_numerique:   LISTE_PLATEFORMES_PEB.includes(sd.gobi_vu_format_numerique) ? sd.gobi_vu_format_numerique : '',
           // Ancienne valeur « Ne s'applique pas » (option retirée) : à choisir de nouveau.
           gobi_version_moins_365_usd: sd.gobi_version_moins_365_usd === "Ne s'applique pas" ? '' : (sd.gobi_version_moins_365_usd ?? ''),
+          libraires_version_moins_500_cad: sd.libraires_version_moins_500_cad ?? '',
           type_monographie:           sd.type_monographie || 'Livre',
           reference_tipasa:           sd.reference_tipasa,
           creation_notice_dtdm:       bd.creation_notice_dtdm,
@@ -215,7 +223,6 @@ export class PebTipasaNumeriqueComponent implements OnInit {
       { nom: 'date_publication',         validators: [] },
       { nom: 'type_monographie',         validators: [] },
       { nom: 'gobi_vu_format_numerique', validators: [] },
-      { nom: 'gobi_version_moins_365_usd', validators: [] },
       { nom: 'source_information',       validators: [Validators.pattern('https?://.+')] },
       { nom: 'format_support',           validators: [] },
       { nom: 'devise_originale',         validators: [] },
@@ -229,6 +236,41 @@ export class PebTipasaNumeriqueComponent implements OnInit {
       ctrl.updateValueAndValidity({ emitEvent: false });
     });
     this.updateDeviseAutreValidator();
+    this.majValidationPlateforme();
+  }
+
+  /** Seule la question de la plateforme choisie est envoyée, l'autre est vidée. */
+  private reponsesPrix(v: any): { gobi_version_moins_365_usd: string | null; libraires_version_moins_500_cad: string | null } {
+    return {
+      gobi_version_moins_365_usd:      v.gobi_vu_format_numerique === PLATEFORMES_PEB.gobi ? (v.gobi_version_moins_365_usd || null) : null,
+      libraires_version_moins_500_cad: v.gobi_vu_format_numerique === PLATEFORMES_PEB.libraires ? (v.libraires_version_moins_500_cad || null) : null,
+    };
+  }
+
+  /** Bibliothèque PEB telle qu'elle figure dans la liste configurée (casse ou accents près). */
+  private get bibliothequePeb(): string {
+    const cle = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    return this.bibliotheques.find(b => cle(b) === cle(BIBLIOTHEQUE_PEB)) ?? BIBLIOTHEQUE_PEB;
+  }
+
+  /** Question de prix de la plateforme choisie : moins de 365 USD (GOBI) ou de 500 CAD
+   *  (Leslibraires.ca), obligatoire à la soumission. */
+  private majValidationPlateforme(): void {
+    const plateforme = this.form.get('gobi_vu_format_numerique')!.value;
+    const questions: [string, string][] = [
+      ['gobi_version_moins_365_usd', PLATEFORMES_PEB.gobi],
+      ['libraires_version_moins_500_cad', PLATEFORMES_PEB.libraires],
+    ];
+    for (const [nom, pour] of questions) {
+      const ctrl = this.form.get(nom)!;
+      if (plateforme === pour) {
+        ctrl.setValidators(this.exigeTousLesChamps ? [Validators.required] : []);
+      } else {
+        ctrl.clearValidators();
+        if (ctrl.value) ctrl.setValue('', { emitEvent: false });
+      }
+      ctrl.updateValueAndValidity({ emitEvent: false });
+    }
   }
 
   private updateDeviseAutreValidator(): void {
@@ -272,13 +314,14 @@ export class PebTipasaNumeriqueComponent implements OnInit {
       // explicitement fournis ici — on les réinjecte depuis l'authentification.
       nom:                   `${sessionStorage.getItem('prenomAdmin') ?? ''} ${sessionStorage.getItem('nomAdmin') ?? ''}`.trim(),
       courriel:              sessionStorage.getItem('courrielAdmin') ?? '',
-      bibliotheque:         'PEB',
+      bibliotheque:         this.bibliothequePeb,
       priorite_demande:     'Urgent',
       categorie_document:   'Monographie',
       fonds_budgetaire:     'MO-093',
       format_support:       FORMATS.electronique,
       creation_notice_dtdm: false,
       gobi_version_moins_365_usd: '',
+      libraires_version_moins_500_cad: '',
       type_monographie:     'Livre',
       statut_bibliotheque:  'Saisie en cours - En attente',
     });
@@ -322,7 +365,7 @@ export class PebTipasaNumeriqueComponent implements OnInit {
       specificData: {
         reference_tipasa:           v.reference_tipasa,
         gobi_vu_format_numerique:   v.gobi_vu_format_numerique,
-        gobi_version_moins_365_usd: v.gobi_version_moins_365_usd || null,
+        ...this.reponsesPrix(v),
         type_monographie:           v.type_monographie || null,
         acq_responsable_courriel:   null,
       },
@@ -386,7 +429,7 @@ export class PebTipasaNumeriqueComponent implements OnInit {
       specificData: {
         reference_tipasa:           v.reference_tipasa,
         gobi_vu_format_numerique:   v.gobi_vu_format_numerique,
-        gobi_version_moins_365_usd: v.gobi_version_moins_365_usd || null,
+        ...this.reponsesPrix(v),
         type_monographie:           v.type_monographie || null,
         acq_responsable_courriel:   null,
       },

@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { Item, ItemFormulaireService, ApiResponse } from '../../../services/items-formulaire.service';
-import { ListeChoixOptions, TYPES_DOCUMENT_SUGGESTION, creationNoticeParDefaut, FORMATS, financesRequisesPourPrecision } from '../../../lib/ListeChoixOptions';
+import { ListeChoixOptions, TYPES_DOCUMENT_SUGGESTION, creationNoticeParDefaut, FORMATS, financesRequisesPourPrecision, PLATEFORMES_PEB, LISTE_PLATEFORMES_PEB } from '../../../lib/ListeChoixOptions';
 import { DialogService } from '../../../services/dialog.service';
 import { Location } from '@angular/common';
 import { ReponsesService } from '../../../services/reponses.service';
@@ -20,6 +20,8 @@ import { FondsRepartitionComponent } from '../../shared/fonds-repartition/fonds-
 export class ItemFormulaireComponent implements OnInit {
   /** Valeurs de format_support, pour le template. */
   readonly FORMATS = FORMATS;
+  readonly PLATEFORMES_PEB = PLATEFORMES_PEB;
+  readonly plateformesPeb = LISTE_PLATEFORMES_PEB;
 
   itemForm: FormGroup;
   itemId: number | null = null;
@@ -174,6 +176,29 @@ export class ItemFormulaireComponent implements OnInit {
     // Modification et CCOL : Informations financières obligatoires seulement pour un achat.
     this.itemForm.get('precision_demande')!.valueChanges.subscribe(() => this.majValidationRepartition());
     this.itemForm.get('formulaire_type')!.valueChanges.subscribe(() => this.majValidationRepartition());
+    this.itemForm.get('gobi_vu_format_numerique')!.valueChanges.subscribe(() => this.majValidationPlateformePeb());
+  }
+
+  /** PEB numérique : plateforme choisie (GOBI ou Leslibraires.ca), ou ancienne réponse Oui / Non. */
+  get plateformePeb(): string { return this.itemForm.get('gobi_vu_format_numerique')?.value || ''; }
+  get plateformePebAncienne(): boolean { return !!this.plateformePeb && !LISTE_PLATEFORMES_PEB.includes(this.plateformePeb); }
+
+  /** Question de prix de la plateforme choisie, obligatoire ; ancienne réponse Oui / Non :
+   *  question GOBI affichée, facultative. */
+  private majValidationPlateformePeb(): void {
+    const peb = this.selectedFormulaireType === 'PEB Tipasa numérique';
+    const p = this.plateformePeb;
+    const questions: [string, boolean][] = [
+      ['gobi_version_moins_365_usd', p === PLATEFORMES_PEB.gobi || this.plateformePebAncienne],
+      ['libraires_version_moins_500_cad', p === PLATEFORMES_PEB.libraires],
+    ];
+    for (const [nom, affichee] of questions) {
+      const ctrl = this.itemForm.get(nom);
+      if (!ctrl) continue;
+      ctrl.setValidators(peb && affichee && !this.plateformePebAncienne ? [Validators.required] : []);
+      if (!affichee && p && ctrl.value) ctrl.setValue('', { emitEvent: false });
+      ctrl.updateValueAndValidity({ emitEvent: false });
+    }
   }
 
   /** Modification et CCOL d'un autre type qu'un achat : aucun montant à prévoir, section facultative. */
@@ -432,7 +457,8 @@ export class ItemFormulaireComponent implements OnInit {
       auteur: ['', Validators.maxLength(500)],
       reference_tipasa: [''],
       gobi_vu_format_numerique: [''],
-      gobi_version_moins_365_usd: ["Ne s'applique pas"],
+      gobi_version_moins_365_usd: [''],
+      libraires_version_moins_500_cad: [''],
       acq_responsable_courriel: ['', [Validators.maxLength(255), Validators.email]],
       // Requête Accessibilité — champs spécifiques
       reference_usager:               [''],
@@ -502,6 +528,7 @@ export class ItemFormulaireComponent implements OnInit {
         break;
       case 'PEB Tipasa numérique':
         this.itemForm.get('gobi_vu_format_numerique')?.setValidators([Validators.required]);
+        this.majValidationPlateformePeb();
         break;
       case 'Requête ACQ Accessibilité':
         this.itemForm.get('besoin_specifique_format')?.setValidators([Validators.required]);
@@ -576,7 +603,7 @@ export class ItemFormulaireComponent implements OnInit {
       'date_debut_abonnement', 'type_monographie', 'projets_speciaux',
       'format_electronique', 'reserve_cours', 'reserve_cours_sigle',
       'reserve_cours_session', 'reserve_cours_enseignant', 'bordereau_imprime',
-      'reference_tipasa', 'gobi_version_moins_365_usd', 'acq_responsable_courriel',
+      'reference_tipasa', 'gobi_version_moins_365_usd', 'libraires_version_moins_500_cad', 'acq_responsable_courriel',
       // Requête Accessibilité
       'reference_usager', 'besoin_specifique_format', 'permalien_sofia',
       'fournisseur_contacte_sans_succes', 'exemplaire_detenu', 'exemplaire_electronique_detenu',
@@ -665,6 +692,7 @@ export class ItemFormulaireComponent implements OnInit {
           const specificData = (response.data as any).specificData;
           if (specificData && typeof specificData === 'object') {
             this.itemForm.patchValue(specificData, { emitEvent: false });
+            this.majValidationPlateformePeb();
           }
 
           // Applique les validateurs pour le type chargé sans déclencher de reset
@@ -710,6 +738,7 @@ export class ItemFormulaireComponent implements OnInit {
         break;
       case 'PEB Tipasa numérique':
         this.itemForm.get('gobi_vu_format_numerique')?.setValidators([Validators.required]);
+        this.majValidationPlateformePeb();
         break;
       case 'Requête ACQ Accessibilité':
         this.itemForm.get('besoin_specifique_format')?.setValidators([Validators.required]);
@@ -743,7 +772,7 @@ export class ItemFormulaireComponent implements OnInit {
       const acqInvalidFields = ['suivi_acq'];
       const specificInvalidFields = [
         'precision_demande', 'date_debut_abonnement', 'gobi_vu_format_numerique',
-        'besoin_specifique_format', 'quantite', 'auteur', 'usager_statut',
+        'gobi_version_moins_365_usd', 'libraires_version_moins_500_cad', 'besoin_specifique_format', 'quantite', 'auteur', 'usager_statut',
         'usager_faculte', 'usager_courriel', 'bibliothecaire_disciplinaire', 'usager_aviser_activation'
       ];
       const hasAcqError = acqInvalidFields.some(f => this.itemForm.get(f)?.invalid);
@@ -900,7 +929,10 @@ export class ItemFormulaireComponent implements OnInit {
         return {
           reference_tipasa:            formData.reference_tipasa,
           gobi_vu_format_numerique:    formData.gobi_vu_format_numerique,
-          gobi_version_moins_365_usd:  formData.gobi_version_moins_365_usd,
+          gobi_version_moins_365_usd:  formData.gobi_vu_format_numerique === PLATEFORMES_PEB.libraires
+                                         ? null : (formData.gobi_version_moins_365_usd || null),
+          libraires_version_moins_500_cad: formData.gobi_vu_format_numerique === PLATEFORMES_PEB.libraires
+                                         ? (formData.libraires_version_moins_500_cad || null) : null,
           acq_responsable_courriel:    formData.acq_responsable_courriel,
           type_monographie:            formData.type_monographie,
         };
