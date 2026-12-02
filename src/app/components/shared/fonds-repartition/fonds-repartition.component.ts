@@ -196,6 +196,11 @@ export class FondsRepartitionComponent implements OnInit {
         && this.lignes.some((l, i) => Number(l.get('pourcentage')?.value) !== pcts[i]);
   }
 
+  /** Répartition attendue selon les prix CAD, pour l'avertissement (ex. « 38 % / 62 % »). */
+  get repartitionSelonPrix(): string {
+    return this.pourcentagesCalcules.map(p => `${p} %`).join(' / ');
+  }
+
   /** Saisie d'un pourcentage : une ligne « tampon » prend le complément pour que le total
    *  fasse 100 — la dernière ligne, ou l'avant-dernière si c'est la dernière qu'on saisit
    *  (2 fonds : 30 → 70). Si les autres lignes dépassent déjà 100, le tampon tombe à 0 et le

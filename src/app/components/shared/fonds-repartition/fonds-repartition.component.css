@@ -108,3 +108,8 @@
 
 /* Total des pourcentages > 100 % : erreur bloquante */
 .fr-hint--erreur { color: #b91c1c; }
+
+/* Répartition modifiée à la main : simple information, sur sa propre ligne */
+.fr-ecart { flex-basis: 100%; font-size: .72rem; color: #64748b; }
+.fr-ecart__btn { border: 0; background: none; padding: 0; margin-left: .35rem; color: #3a6ea5; font-size: inherit; text-decoration: underline; cursor: pointer; }
+.fr-ecart__btn:hover { color: #1d4f86; }

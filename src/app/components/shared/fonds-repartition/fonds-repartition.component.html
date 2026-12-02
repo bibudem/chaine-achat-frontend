@@ -175,9 +175,9 @@
       · {{ 'forms-usager.fonds-total-paye' | translate }} : <strong>{{ sommePrixCad | number:'1.2-2' }} $</strong>
     </small>
     <!-- Pourcentages corrigés à la main qui ne correspondent plus aux prix : avertissement non bloquant -->
-    <small class="fr-hint fr-hint--avertissement" *ngIf="pourcentagesEcartPrix && !sommeDepasse">
-      <i class="bi bi-info-circle me-1"></i>{{ 'forms-usager.fonds-pct-ecart' | translate }}
-      <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="recalculerPourcentages()">
+    <small class="fr-ecart" *ngIf="pourcentagesEcartPrix && !sommeDepasse">
+      <i class="bi bi-info-circle me-1"></i>{{ 'forms-usager.fonds-pct-ecart' | translate:{ repartition: repartitionSelonPrix } }}
+      <button type="button" class="fr-ecart__btn" (click)="recalculerPourcentages()">
         {{ 'forms-usager.fonds-pct-recalculer' | translate }}
       </button>
     </small>
