@@ -6,7 +6,7 @@ import { take } from 'rxjs/operators';
 import { ReponsesService } from '../../../../services/reponses.service';
 import { BibliothequesService } from '../../../../services/bibliotheques.service';
 import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE, FORMATS } from '../../../../lib/ListeChoixOptions';
-import { courrielsMultiples } from '../../../../lib/ValidateurCourriels';
+import { courrielsUdem, courrielUdem } from '../../../../lib/ValidateurCourriels';
 import { FondsRepartitionComponent } from '../../../shared/fonds-repartition/fonds-repartition.component';
 import { IDENTIFIANT_MAX, nettoyerIdentifiant } from '../../../../lib/IdentifiantDocument';
 import { AuteurDemande, auteurSiAutre, messageServeur } from '../../../../lib/EditionCollaborative';
@@ -110,13 +110,13 @@ export class NouvelAbonnementComponent implements OnInit {
       type_monographie: [{ value: '', disabled: true }],
       date_debut_abonnement:    ['', Validators.required],
       periode_couverte:         [''],
-      usager_aviser_reservation:[{ value: '', disabled: true }, Validators.email],
+      usager_aviser_reservation:[{ value: '', disabled: true }, courrielUdem],
       format_support:       [FORMATS.electronique, Validators.required],
       nombre_titres_inclus: [null, Validators.min(1)],
       nombre_utilisateurs:  ['Accès illimité'],
       lien_plateforme:      ['', [Validators.required, Validators.pattern('https?://.+')]],
-      personne_a_aviser_courriel: [{ value: '', disabled: false }, [courrielsMultiples, Validators.maxLength(200)]],
-      usager_aviser_activation:   [{ value: '', disabled: false }, [courrielsMultiples, Validators.maxLength(255)]],
+      personne_a_aviser_courriel: [{ value: '', disabled: false }, [courrielsUdem, Validators.maxLength(200)]],
+      usager_aviser_activation:   [{ value: '', disabled: false }, [courrielsUdem, Validators.maxLength(255)]],
       fonds_repartition:    this.fb.array([FondsRepartitionComponent.creerLigne()]),
       fonds_sn_projet:      ['',   Validators.maxLength(50)],
       source_information:   ['', Validators.required],

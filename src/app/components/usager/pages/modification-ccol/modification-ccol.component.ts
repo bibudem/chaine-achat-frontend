@@ -6,7 +6,7 @@ import { take } from 'rxjs/operators';
 import { ReponsesService } from '../../../../services/reponses.service';
 import { BibliothequesService } from '../../../../services/bibliotheques.service';
 import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE, creationNoticeParDefaut, FORMATS, financesRequisesPourPrecision } from '../../../../lib/ListeChoixOptions';
-import { courrielsMultiples } from '../../../../lib/ValidateurCourriels';
+import { courrielsUdem } from '../../../../lib/ValidateurCourriels';
 import { FondsRepartitionComponent } from '../../../shared/fonds-repartition/fonds-repartition.component';
 import { IDENTIFIANT_MAX, nettoyerIdentifiant } from '../../../../lib/IdentifiantDocument';
 import { AuteurDemande, auteurSiAutre, messageServeur } from '../../../../lib/EditionCollaborative';
@@ -124,8 +124,8 @@ export class ModificationCcolComponent implements OnInit {
       lien_plateforme:          [''],
       nombre_utilisateurs:      ['Accès illimité'],
       nombre_titres_inclus:     [null, Validators.min(1)],
-      usager_aviser_activation: [{ value: '', disabled: true }, [courrielsMultiples, Validators.maxLength(255)]],
-      personne_a_aviser_courriel: [{ value: '', disabled: true }, [courrielsMultiples, Validators.maxLength(200)]],
+      usager_aviser_activation: [{ value: '', disabled: true }, [courrielsUdem, Validators.maxLength(255)]],
+      personne_a_aviser_courriel: [{ value: '', disabled: true }, [courrielsUdem, Validators.maxLength(200)]],
       fonds_sn_projet:    ['', Validators.maxLength(50)],
       source_information: ['', Validators.required],
       note_commentaire: ['', Validators.maxLength(1000)],

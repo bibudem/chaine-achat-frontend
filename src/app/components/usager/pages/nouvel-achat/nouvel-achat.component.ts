@@ -6,7 +6,7 @@ import { take } from 'rxjs/operators';
 import { ReponsesService } from '../../../../services/reponses.service';
 import { BibliothequesService } from '../../../../services/bibliotheques.service';
 import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE, FORMATS } from '../../../../lib/ListeChoixOptions';
-import { courrielsMultiples } from '../../../../lib/ValidateurCourriels';
+import { courrielsUdem, courrielUdem } from '../../../../lib/ValidateurCourriels';
 import { FondsRepartitionComponent } from '../../../shared/fonds-repartition/fonds-repartition.component';
 import { IDENTIFIANT_MAX, nettoyerIdentifiant } from '../../../../lib/IdentifiantDocument';
 import { AuteurDemande, auteurSiAutre, messageServeur } from '../../../../lib/EditionCollaborative';
@@ -116,10 +116,10 @@ export class NouvelAchatComponent implements OnInit {
       nombre_utilisateurs:         ['Accès illimité'],
       lien_plateforme:             [''],
       nombre_titres_inclus:        [null, Validators.min(1)],
-      aviser_reservation:          ['', Validators.email],
+      aviser_reservation:          ['', courrielUdem],
       localisation_emplacement:    ['', Validators.maxLength(255)],
-      aviser_activation:           [{ value: '', disabled: true }, [courrielsMultiples, Validators.maxLength(255)]],
-      personne_a_aviser_courriel:  [{ value: '', disabled: true }, [courrielsMultiples, Validators.maxLength(200)]],
+      aviser_activation:           [{ value: '', disabled: true }, [courrielsUdem, Validators.maxLength(255)]],
+      personne_a_aviser_courriel:  [{ value: '', disabled: true }, [courrielsUdem, Validators.maxLength(200)]],
       fonds_repartition:           this.fb.array([FondsRepartitionComponent.creerLigne()]),
       fonds_sn_projet:             ['',   Validators.maxLength(50)],
       quantite:                    [1, [Validators.required, Validators.min(1)]],

@@ -9,7 +9,7 @@ import { ReponsesService } from '../../../services/reponses.service';
 import { ConfigService, TauxRates } from '../../../services/config.service';
 import { BibliothequesService } from '../../../services/bibliotheques.service';
 import { convertirPrixCad, estDeviseConvertible } from '../../../lib/ConversionDevise';
-import { courrielsMultiples } from '../../../lib/ValidateurCourriels';
+import { courrielsUdem, courrielUdem } from '../../../lib/ValidateurCourriels';
 import { FondsRepartitionComponent } from '../../shared/fonds-repartition/fonds-repartition.component';
 
 @Component({
@@ -401,7 +401,7 @@ export class ItemFormulaireComponent implements OnInit {
       localisation_emplacement: ['', Validators.maxLength(200)],
       demandeur: ['', [Validators.required, Validators.maxLength(200)]],
       personne_a_aviser_nom: ['', Validators.maxLength(200)],
-      personne_a_aviser_courriel: ['', [Validators.maxLength(200), courrielsMultiples]],
+      personne_a_aviser_courriel: ['', [Validators.maxLength(200), courrielsUdem]],
       source_information: ['', [Validators.required, Validators.maxLength(500)]],
       note_commentaire: [''],
       id_ressource: ['', Validators.maxLength(50)],
@@ -427,8 +427,8 @@ export class ItemFormulaireComponent implements OnInit {
       reserve_cours_enseignant: [''],
       bordereau_imprime: ['Non'],
       quantite: [null],
-      usager_aviser_reservation:  ['', [Validators.maxLength(255), Validators.email]],
-      usager_aviser_activation:   ['', [Validators.maxLength(255), courrielsMultiples]],
+      usager_aviser_reservation:  ['', [Validators.maxLength(255), courrielUdem]],
+      usager_aviser_activation:   ['', [Validators.maxLength(255), courrielsUdem]],
       auteur: ['', Validators.maxLength(500)],
       reference_tipasa: [''],
       gobi_vu_format_numerique: [''],
@@ -562,8 +562,8 @@ export class ItemFormulaireComponent implements OnInit {
     // Validateurs de base à restaurer après reset (sans 'required', qui est type-spécifique)
     const baseValidators: { [key: string]: ValidatorFn[] } = {
       'acq_responsable_courriel':     [Validators.maxLength(255), Validators.email],
-      'usager_aviser_reservation':    [Validators.maxLength(255), Validators.email],
-      'usager_aviser_activation':     [Validators.maxLength(255), courrielsMultiples],
+      'usager_aviser_reservation':    [Validators.maxLength(255), courrielUdem],
+      'usager_aviser_activation':     [Validators.maxLength(255), courrielsUdem],
       'usager_courriel':              [Validators.maxLength(255), Validators.email],
       'bibliothecaire_disciplinaire': [Validators.maxLength(255)],
       'auteur':                       [Validators.maxLength(500)],

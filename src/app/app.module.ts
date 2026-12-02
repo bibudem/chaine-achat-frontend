@@ -48,6 +48,8 @@ import {NotAutoriseComponent} from "./components/not-autorise/not-autorise.compo
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FondsBudgetaireMaskDirective, IsbnMaskDirective, EmailMaskDirective } from './directives/input-mask.directive';
 import { ValidationSaisieDirective } from './directives/validation-saisie.directive';
+import { InfobulleDirective } from './directives/infobulle.directive';
+import { CourrielUdemDirective } from './directives/courriel-udem.directive';
 import {NotUserComponent} from "./components/not-user/not-user.component";
 import {ListFondsComponent} from "./components/configuration/fonds/list-fonds/list-fonds.component";
 import {ListBoxModule} from "@syncfusion/ej2-angular-dropdowns";
@@ -80,7 +82,6 @@ import { PieceJointeGestionComponent } from './components/shared/piece-jointe-ge
 import { PastilleApercuComponent } from './components/shared/pastille-apercu/pastille-apercu.component';
 import { FondsRepartitionComponent } from './components/shared/fonds-repartition/fonds-repartition.component';
 import { FiltreMultiComponent } from './components/shared/filtre-multi/filtre-multi.component';
-import { InfobulleDirective } from './components/shared/infobulle/infobulle.directive';
 import { FondsBudgetaireSelectComponent } from './components/shared/fonds-budgetaire-select/fonds-budgetaire-select.component';
 import { PieceJointeUploaderComponent } from './components/shared/piece-jointe-uploader/piece-jointe-uploader.component';
 import { SuggestionEmbedComponent } from './components/public/suggestion-embed/suggestion-embed.component';
@@ -137,6 +138,7 @@ import { BibliothequesComponent } from './components/configuration/bibliotheques
     FondsRepartitionComponent,
     FiltreMultiComponent,
     InfobulleDirective,
+    CourrielUdemDirective,
     FondsBudgetaireSelectComponent,
     PieceJointeUploaderComponent,
     SuggestionEmbedComponent,
