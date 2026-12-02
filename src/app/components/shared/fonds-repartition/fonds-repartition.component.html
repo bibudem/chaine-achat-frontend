@@ -140,11 +140,10 @@
     <div class="fr-champ fr-champ--pourcentage">
       <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps" *ngIf="i === 0">{{ 'forms-usager.pourcentage' | translate }}</label>
       <div class="input-group">
-        <!-- Saisi à la main, nombre entier ; la dernière ligne (ou l'avant-dernière) prend le complément -->
-        <input type="number" min="1" max="100" step="1"
-               formControlName="pourcentage" class="form-control text-end"
+        <!-- Calculé à partir du prix CAD de la ligne (voir calculerPourcentages), non modifiable -->
+        <input type="number" formControlName="pourcentage" class="form-control text-end fr-pct-calcule"
+               readonly tabindex="-1"
                [class.is-invalid]="isInvalid(ligne, 'pourcentage') || sommeDepasse"
-               (input)="onPourcentageSaisi(i)"
                [title]="'forms-usager.pourcentage-auto' | translate"
                placeholder="—">
         <span class="input-group-text">%</span>

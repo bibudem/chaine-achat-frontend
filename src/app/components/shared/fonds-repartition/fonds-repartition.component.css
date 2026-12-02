@@ -58,6 +58,10 @@
 
 .fr-champ { flex: 1 1 160px; min-width: 0; }
 .fr-champ--pourcentage { flex: 0 0 130px; }
+/* Pourcentage calculé : apparence d'un champ en lecture seule, sans flèches */
+.fr-pct-calcule { background: #f8fafc; cursor: default; -moz-appearance: textfield; }
+.fr-pct-calcule::-webkit-inner-spin-button,
+.fr-pct-calcule::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
 .fr-ligne__retirer {
   position: absolute;

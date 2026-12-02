@@ -53,14 +53,10 @@ export interface FormTypeInfo {
    numérotées par fonds : fonds_budgetaire / prix_cad / devise_originale /
    prix_devise_originale (déjà des colonnes communes) acceptent plusieurs valeurs séparées
    par ";" dans la MÊME cellule, dans le même ordre pour chaque colonne (ex.
-   fonds_budgetaire = "PE-034;PE-028", prix_cad = "20;15"). "pourcentage" est la seule
-   colonne réellement nouvelle, et reste informatif (non bloquant, comme dans les
-   formulaires web) — un fonds sans pourcentage renseigné se voit attribuer une
-   répartition égale par défaut.
+   fonds_budgetaire = "PE-034;PE-028", prix_cad = "20;15"). Pas de colonne pourcentage :
+   il est calculé à partir de prix_cad, comme dans les formulaires web.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-const FONDS_PARTAGES_COLUMNS: ColumnInfo[] = [
-  { name: 'pourcentage', required: false, example: '60;40' },
-];
+const FONDS_PARTAGES_COLUMNS: ColumnInfo[] = [];
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    MÉTADONNÉES UI
