@@ -1,3 +1,4 @@
+import { annoncerDeconnexion } from '../lib/SessionPartagee';
 import { Injectable, Inject } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -345,6 +346,8 @@ export class AuthService {
     const retourFormulairePublic = this.isUsager || window.location.pathname.startsWith('/suggestion-public');
     this.isLoggedIn = false;
     sessionStorage.clear();
+    // Les autres onglets ouverts se déconnectent aussi (session partagée, voir SessionPartagee.ts).
+    annoncerDeconnexion();
     this.clearCookies();
     caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k))));
     window.location.href = retourFormulairePublic
