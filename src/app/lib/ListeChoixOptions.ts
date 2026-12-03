@@ -178,6 +178,16 @@ export function routeFormulaireUsager(type: string | null | undefined): string {
   return ROUTES_FORMULAIRE_USAGER[type ?? ''] ?? '/usager/demande';
 }
 
+/** Lien « nouvelle demande » d'un type (tableau de bord, menu Formulaires de l'en-tête) :
+ *  Admin (canCreer) → nouvel item, type présélectionné (/items/nouveau?type=) ; autres
+ *  profils → formulaire de ce type dans l'espace de dépôt. */
+export interface LienNouveauFormulaire { route: string; params: Record<string, string> | null; titre: string; }
+export function lienNouveauFormulaire(type: string, canCreer: boolean): LienNouveauFormulaire {
+  return canCreer
+    ? { route: '/items/nouveau', params: { type }, titre: 'Nouveau · ' + formulaireTypeLabel(type) }
+    : { route: routeFormulaireUsager(type), params: null, titre: 'Nouvelle demande · ' + formulaireTypeLabel(type) };
+}
+
 export function creationNoticeParDefaut(format: string | null | undefined): boolean {
   return format !== FORMATS.electronique;
 }

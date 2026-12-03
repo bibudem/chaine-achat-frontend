@@ -7,7 +7,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { Router } from '@angular/router';
 import { Subscription, forkJoin } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
-import { formulaireTypeLabel, formulaireTypeIcon, ListeChoixOptions, formulaireTypeCouleur, FORMULAIRE_TYPE_DESCRIPTIONS, FORMULAIRE_TYPES_ORDRE, routeFormulaireUsager } from '../../../lib/ListeChoixOptions';
+import { formulaireTypeLabel, formulaireTypeIcon, ListeChoixOptions, formulaireTypeCouleur, FORMULAIRE_TYPE_DESCRIPTIONS, FORMULAIRE_TYPES_ORDRE, lienNouveauFormulaire, LienNouveauFormulaire } from '../../../lib/ListeChoixOptions';
 import { ReponsesService } from '../../../services/reponses.service';
 import { ItemFormulaireService } from '../../../services/items-formulaire.service';
 import { FILTRE_EN_ATTENTE_ACQ } from '../../../lib/DemandeStatut';
@@ -137,7 +137,7 @@ export class AccueilComponent implements OnInit, OnDestroy {
 
   /** Lien de chaque type du catalogue, calculé une fois (voir initLiensNouveau) : des objets
    *  stables, pour que [routerLink]/[queryParams] ne changent pas à chaque détection. */
-  liensNouveau: Record<string, { route: string; params: Record<string, string> | null; titre: string }> = {};
+  liensNouveau: Record<string, LienNouveauFormulaire> = {};
 
   typeAllTimeCounts: Record<string, number> = {};
   isLoadingTypeCounts = true;
@@ -284,15 +284,10 @@ export class AccueilComponent implements OnInit, OnDestroy {
     this.ouvrirListe({ demandeur, annee: this.anneeQueryParam });
   }
 
-  /** Catalogue « Types de formulaire » : Admin (canCreer) → nouvel item, type
-   *  pré-sélectionné (item-formulaire, ?type=) ; autres profils → formulaire de ce type dans
-   *  l'espace de dépôt. Liens réels : ouverture possible dans un nouvel onglet. */
+  /** Catalogue « Types de formulaire » (voir lienNouveauFormulaire). Liens réels : ouverture
+   *  possible dans un nouvel onglet. */
   private initLiensNouveau(): void {
-    for (const type of this.allTypes) {
-      this.liensNouveau[type] = this.authService.canCreer
-        ? { route: '/items/nouveau', params: { type }, titre: 'Nouveau · ' + formulaireTypeLabel(type) }
-        : { route: routeFormulaireUsager(type), params: null, titre: 'Nouvelle demande · ' + formulaireTypeLabel(type) };
-    }
+    for (const type of this.allTypes) this.liensNouveau[type] = lienNouveauFormulaire(type, this.authService.canCreer);
   }
 
   /** undefined (pas de query param) quand "Toutes années" est sélectionné. */

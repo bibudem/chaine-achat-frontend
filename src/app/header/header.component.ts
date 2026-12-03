@@ -5,7 +5,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { Router } from '@angular/router';
 import { environment } from '../../environments/environment';
 import { ReponsesService } from '../services/reponses.service';
-import { formulaireTypeIcon, formulaireTypeLabel } from '../lib/ListeChoixOptions';
+import { formulaireTypeIcon, formulaireTypeLabel, lienNouveauFormulaire, LienNouveauFormulaire } from '../lib/ListeChoixOptions';
 import { FILTRE_EN_ATTENTE_ACQ } from '../lib/DemandeStatut';
 
 @Component({
@@ -26,6 +26,22 @@ export class HeaderComponent implements OnInit, OnDestroy {
   notifOpen       = false;
   formsOpen       = false;
   userOpen        = false;
+
+  /** Menu Formulaires : liens calculés à l'ouverture (profil courant), objets stables pour
+   *  [routerLink]/[queryParams]. */
+  formsGroupes: { label: string; formulaires: { lien: LienNouveauFormulaire; libelle: string; icone: string; classe: string }[] }[] = [];
+  private static readonly MENU_FORMULAIRES = [
+    { label: 'Développement des collections', formulaires: [
+      { type: 'Nouvel achat unique',  libelle: 'header.nouvel-achat',      icone: 'bi-cart-plus',      classe: 'preview-icon--achat' },
+      { type: 'Nouvel abonnement',    libelle: 'header.nouvel-abonnement', icone: 'bi-newspaper',      classe: 'preview-icon--abonnement' },
+      { type: 'Modification et CCOL', libelle: 'header.modification-ccol', icone: 'bi-pencil-square',  classe: 'preview-icon--ccol' },
+    ] },
+    { label: 'Acquisitions pour les usagers', formulaires: [
+      { type: 'Requête ACQ Accessibilité',   libelle: 'header.accessibilite', icone: 'bi-universal-access', classe: 'preview-icon--accessibilite' },
+      { type: "Suggestion d'achat - Usager", libelle: 'header.suggestion',    icone: 'bi-lightbulb',        classe: 'preview-icon--suggest' },
+      { type: 'PEB Tipasa numérique',        libelle: 'header.peb-tipasa',    icone: 'bi-share',            classe: 'preview-icon--peb' },
+    ] },
+  ];
 
   private pollInterval: any;
   private refreshSub?: Subscription;
@@ -79,6 +95,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
   toggleForms(event: Event): void {
     event.stopPropagation();
     this.formsOpen = !this.formsOpen;
+    if (this.formsOpen) {
+      const canCreer = this.authService.canCreer;
+      this.formsGroupes = HeaderComponent.MENU_FORMULAIRES.map(g => ({
+        label: g.label,
+        formulaires: g.formulaires.map(({ type, ...f }) => ({ ...f, lien: lienNouveauFormulaire(type, canCreer) })),
+      }));
+    }
     this.notifOpen = false;
     this.userOpen  = false;
   }
