@@ -25,7 +25,7 @@ export const PRINT_FIELD_LABELS: Record<string, string> = {
   lien_plateforme: 'Lien plateforme', personne_a_aviser_nom: 'Personne à aviser',
   personne_a_aviser_courriel: 'Courriel (à aviser)', personne_aviser_disponible: 'Aviser — Document disponible', usager_aviser_reservation: 'Aviser — Réservation',
   usager_aviser_activation: 'Aviser — Activation',
-  quantite: 'Quantité', projets_speciaux: 'Projet spécial', type_monographie: 'Type monographie',
+  quantite: 'Quantité', prix_unitaire_devise: 'Prix unitaire (devise)', projets_speciaux: 'Projet spécial', type_monographie: 'Type monographie',
   reserve_cours_sigle: 'Sigle du cours', reserve_cours_session: 'Session', reserve_cours_enseignant: 'Enseignant',
   precision_demande: 'Précision de la demande', numero_oclc: 'Numéro OCLC',
   date_debut_abonnement: 'Date début abonnement',

@@ -11,6 +11,7 @@ import { BibliothequesService } from '../../../services/bibliotheques.service';
 import { convertirPrixCad, estDeviseConvertible } from '../../../lib/ConversionDevise';
 import { courrielsUdem, courrielUdem } from '../../../lib/ValidateurCourriels';
 import { FondsRepartitionComponent } from '../../shared/fonds-repartition/fonds-repartition.component';
+import { PrixQuantiteComponent } from '../../shared/prix-quantite/prix-quantite.component';
 
 @Component({
   selector: 'app-item-formulaire',
@@ -20,6 +21,8 @@ import { FondsRepartitionComponent } from '../../shared/fonds-repartition/fonds-
 export class ItemFormulaireComponent implements OnInit {
   /** Valeurs de format_support, pour le template. */
   readonly FORMATS = FORMATS;
+  /** Achat unique : fonds de l'item enregistrés en plusieurs devises (avant la rangée Prix). */
+  devisesMultiples = false;
   readonly PLATEFORMES_PEB = PLATEFORMES_PEB;
   readonly plateformesPeb = LISTE_PLATEFORMES_PEB;
 
@@ -266,12 +269,19 @@ export class ItemFormulaireComponent implements OnInit {
     // Suggestion d'achat, Prix/Devise/Prix-devise sont saisis dans l'onglet Décision ACQ (pas
     // Informations de base, voir le template) mais suivent la même règle de validation que
     // les autres types — aucun traitement spécial requis ici.
+    // Nouvel achat unique : la rangée Prix (devise, prix unitaire, totaux) reste obligatoire ;
+    // seul le fonds passe par les lignes de répartition.
+    const rangeePrix = this.isNouvelAchatUnique();
     ['prix_cad', 'devise_originale', 'prix_devise_originale', 'fonds_budgetaire'].forEach(field => {
       const ctrl = this.itemForm.get(field);
       if (!ctrl) return;
-      (isSaisie || this.gereFondsPartages) ? ctrl.clearValidators() : ctrl.setValidators(Validators.required);
+      const requis = !isSaisie && (!this.gereFondsPartages || (rangeePrix && field !== 'fonds_budgetaire'));
+      requis ? ctrl.setValidators(Validators.required) : ctrl.clearValidators();
       ctrl.updateValueAndValidity({ emitEvent: false });
     });
+    const pu = this.itemForm.get('prix_unitaire_devise');
+    pu?.setValidators(!isSaisie && rangeePrix ? [Validators.required, Validators.min(0.01)] : [Validators.min(0.01)]);
+    pu?.updateValueAndValidity({ emitEvent: false });
     this.updateDeviseAutreValidator();
     this.updateFondsSNValidator();
   }
@@ -294,7 +304,7 @@ export class ItemFormulaireComponent implements OnInit {
   private updateDeviseAutreValidator(): void {
     const ctrl = this.itemForm.get('devise_autre_precision');
     if (!ctrl) return;
-    if (!this.gereFondsPartages && this.financeFieldsRequired && this.itemForm.get('devise_originale')?.value === 'Autre') {
+    if ((!this.gereFondsPartages || this.isNouvelAchatUnique()) && this.financeFieldsRequired && this.itemForm.get('devise_originale')?.value === 'Autre') {
       ctrl.setValidators([Validators.required, Validators.maxLength(100)]);
     } else {
       ctrl.clearValidators();
@@ -363,7 +373,26 @@ export class ItemFormulaireComponent implements OnInit {
         pourcentage:            l.pourcentage != null ? Number(l.pourcentage) : 100,
       }));
     });
+    if (this.isNouvelAchatUnique()) this.chargerRangeePrix(source, lignesSource);
     this.majValidationRepartition();
+  }
+
+  /** Achat unique chargé : prix total = somme des parts des fonds (le champ plat ne gardait que
+   *  la part du premier fonds), devise du premier fonds. Le prix unitaire manquant est proposé
+   *  une fois la quantité chargée (voir completerPrixUnitaire). */
+  private chargerRangeePrix(source: any, lignes: any[]): void {
+    this.devisesMultiples = FondsRepartitionComponent.devisesDifferentes(lignes);
+    if (lignes.length > 1) {
+      const total = Math.round(lignes.reduce((s, l) => s + (Number(l.prix_devise_originale) || 0), 0) * 100) / 100;
+      const devise = lignes[0]?.devise_originale || '';
+      const deviseConnue = this.devises.some(d => d.code === devise);
+      this.itemForm.patchValue({
+        prix_devise_originale:  total || null,
+        devise_originale:       deviseConnue || !devise ? devise : 'Autre',
+        devise_autre_precision: deviseConnue || !devise ? '' : devise,
+        prix_cad:               source?.prix_cad ?? null,
+      }, { emitEvent: false });
+    }
   }
 
   get showDecisionAcqTab(): boolean {
@@ -415,6 +444,7 @@ export class ItemFormulaireComponent implements OnInit {
     if (this.gereFondsPartages) {
       this.chargerFondsRepartition({ ...flat, ...baseData });
     }
+    if (this.isNouvelAchatUnique()) PrixQuantiteComponent.completerPrixUnitaire(this.itemForm);
     this.appliquerValidateursStatut();
   }
 
@@ -443,6 +473,8 @@ export class ItemFormulaireComponent implements OnInit {
       devise_originale: ['', Validators.required],
       devise_autre_precision: [''],
       prix_devise_originale: [null, Validators.required],
+      // Nouvel achat unique : prix unitaire × quantité = prix total (PrixQuantiteComponent).
+      prix_unitaire_devise: [null, Validators.min(0.01)],
       fonds_repartition: this.fb.array([]),
       periode_couverte: [''],
       nombre_titres_inclus: [null],
@@ -717,6 +749,7 @@ export class ItemFormulaireComponent implements OnInit {
             this.itemForm.patchValue(specificData, { emitEvent: false });
             this.majValidationPlateformePeb();
           }
+          if (this.isNouvelAchatUnique()) PrixQuantiteComponent.completerPrixUnitaire(this.itemForm);
           this.fondsSuggestionParDefaut();
 
           // Applique les validateurs pour le type chargé sans déclencher de reset
@@ -903,9 +936,13 @@ export class ItemFormulaireComponent implements OnInit {
       source_information: formData.source_information,
       note_commentaire: formData.note_commentaire,
       catalogue: formData.catalogue,
-      prix_cad: repartition ? repartition.reduce((s, l) => s + (Number(l.prix_cad) || 0), 0) : formData.prix_cad,
-      devise_originale: repartition ? (repartition[0]?.devise_originale || '') : this.deviseAEnvoyer(formData),
-      prix_devise_originale: repartition ? (repartition[0]?.prix_devise_originale ?? null) : formData.prix_devise_originale,
+      // Achat unique : totaux de la rangée Prix (quantité × prix unitaire), partagés entre les fonds.
+      prix_cad: repartition && !this.isNouvelAchatUnique()
+        ? repartition.reduce((s, l) => s + (Number(l.prix_cad) || 0), 0) : formData.prix_cad,
+      devise_originale: repartition && !this.isNouvelAchatUnique()
+        ? (repartition[0]?.devise_originale || '') : this.deviseAEnvoyer(formData),
+      prix_devise_originale: repartition && !this.isNouvelAchatUnique()
+        ? (repartition[0]?.prix_devise_originale ?? null) : formData.prix_devise_originale,
       periode_couverte: formData.periode_couverte,
       nombre_titres_inclus: formData.nombre_titres_inclus,
       nombre_utilisateurs: formData.nombre_utilisateurs,
@@ -947,6 +984,7 @@ export class ItemFormulaireComponent implements OnInit {
           reserve_cours_enseignant:   formData.reserve_cours_enseignant,
           bordereau_imprime:          formData.bordereau_imprime,
           quantite:                   formData.quantite,
+          prix_unitaire_devise:       formData.prix_unitaire_devise || null,
           usager_aviser_reservation:  formData.usager_aviser_reservation,
           usager_aviser_activation:   formData.usager_aviser_activation
         };

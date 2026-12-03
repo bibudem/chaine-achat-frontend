@@ -1,4 +1,5 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, OnInit } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { AbstractControl, FormArray, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { ConfigService, TauxRates } from '../../../services/config.service';
 import { ListeChoixOptions } from '../../../lib/ListeChoixOptions';
@@ -17,13 +18,19 @@ import { convertirPrixCad, estDeviseConvertible } from '../../../lib/ConversionD
  * Bootstrap que le reste d'"Informations financières" (voir :host display:contents
  * dans le CSS) ; dès qu'un 2e fonds est ajouté, chaque ligne devient une rangée
  * complète (Devise/Prix/Prix CAD/Fonds budgétaire/Pourcentage).
+ *
+ * Mode total (modeTotal, Nouvel achat unique) : la devise et le prix total se saisissent une
+ * fois au-dessus (PrixQuantiteComponent) et les fonds se partagent ce total. Un seul fonds :
+ * seul le fonds se choisit, il reçoit tout le total. Plusieurs fonds : la part de chacun se
+ * saisit en montant (devise originale), la dernière ligne prend le reste ; la part en CAD
+ * (au prorata du total CAD) et le pourcentage sont calculés.
  */
 @Component({
   selector: 'app-fonds-repartition',
   templateUrl: './fonds-repartition.component.html',
   styleUrls: ['./fonds-repartition.component.css']
 })
-export class FondsRepartitionComponent implements OnInit {
+export class FondsRepartitionComponent implements OnInit, OnChanges, OnDestroy {
   @Input() fondsArray!: FormArray;
   @Input() submitted = false;
   /** Quand false (brouillon), aucune ligne de répartition n'est obligatoire — voir
@@ -35,6 +42,15 @@ export class FondsRepartitionComponent implements OnInit {
   /** Section sans objet pour la demande (ex. Modification et CCOL hors achat) : champs
    *  facultatifs, sans marque « requis à la soumission ». */
   @Input() facultatif = false;
+
+  /** Mode total (Nouvel achat unique) et valeurs de la rangée Prix qui le pilotent. */
+  @Input() modeTotal = false;
+  @Input() deviseTotale = '';
+  @Input() deviseAutreTotale = '';
+  @Input() totalDevise: number | null = null;
+  @Input() totalCad: number | null = null;
+
+  private abonnementTotal?: Subscription;
 
   devises = new ListeChoixOptions().devisesOptions;
   tauxRates: TauxRates = { CAD: 1, USD: 1.368 };
@@ -52,8 +68,76 @@ export class FondsRepartitionComponent implements OnInit {
     // la main) sont conservés ; un écart avec les prix est signalé (pourcentagesEcartPrix).
     this.configService.getTauxRates().subscribe(rates => {
       this.tauxRates = rates;
-      this.lignes.forEach(l => this.convertirPrix(l));
+      if (!this.modeTotal) this.lignes.forEach(l => this.convertirPrix(l));
     });
+    if (this.modeTotal) {
+      // Toute modification des lignes (part saisie, ligne ajoutée/retirée, demande chargée)
+      // recalcule la répartition ; les valeurs calculées sont écrites sans événement.
+      this.abonnementTotal = this.fondsArray.valueChanges.subscribe(() => this.synchroniserTotal());
+      this.synchroniserTotal();
+    }
+  }
+
+  ngOnChanges(): void {
+    if (this.modeTotal && this.fondsArray) this.synchroniserTotal();
+  }
+
+  ngOnDestroy(): void {
+    this.abonnementTotal?.unsubscribe();
+  }
+
+  private static arrondi(v: number): number {
+    return Math.round(v * 100) / 100;
+  }
+
+  /** Mode total : devise de la rangée Prix sur chaque ligne, un seul fonds = tout le total ;
+   *  plusieurs fonds = la dernière ligne prend le reste, part CAD au prorata du total CAD. */
+  private synchroniserTotal(): void {
+    const lignes = this.lignes;
+    if (!lignes.length) return;
+    const ecrire = (l: FormGroup, champ: string, valeur: unknown) => {
+      const c = l.get(champ);
+      if (c && c.value !== valeur) c.setValue(valeur, { emitEvent: false });
+    };
+    lignes.forEach(l => {
+      ecrire(l, 'devise_originale', this.deviseTotale || '');
+      ecrire(l, 'devise_autre_precision', this.deviseTotale === 'Autre' ? (this.deviseAutreTotale || '') : '');
+    });
+
+    const total = this.totalDevise != null && this.totalDevise > 0 ? Number(this.totalDevise) : null;
+    const totalCad = this.totalCad != null && this.totalCad > 0 ? Number(this.totalCad) : null;
+    if (lignes.length === 1) {
+      ecrire(lignes[0], 'prix_devise_originale', total);
+      ecrire(lignes[0], 'prix_cad', totalCad);
+    } else {
+      const a = FondsRepartitionComponent.arrondi;
+      const derniere = lignes[lignes.length - 1];
+      const autres = lignes.slice(0, -1);
+      const sommeAutres = autres.reduce((s, l) => s + (Number(l.get('prix_devise_originale')?.value) || 0), 0);
+      ecrire(derniere, 'prix_devise_originale', total != null ? a(total - sommeAutres) : null);
+      let cadAutres = 0;
+      autres.forEach(l => {
+        const part = Number(l.get('prix_devise_originale')?.value) || 0;
+        const cad = total && totalCad != null && part > 0 ? a(totalCad * part / total) : null;
+        cadAutres += cad ?? 0;
+        ecrire(l, 'prix_cad', cad);
+      });
+      ecrire(derniere, 'prix_cad', total && totalCad != null ? a(totalCad - cadAutres) : null);
+    }
+    lignes.forEach(l => l.updateValueAndValidity({ emitEvent: false }));
+    this.recalculerPourcentages();
+  }
+
+  /** Mode total : prix total en devise originale de la rangée Prix (affiché sous les fonds). */
+  get libelleDevise(): string {
+    return this.deviseTotale === 'Autre' ? (this.deviseAutreTotale || 'Autre') : (this.deviseTotale || '');
+  }
+
+  /** Mode total : part de la dernière ligne négative ou nulle = les autres parts dépassent le total. */
+  get partsDepassentTotal(): boolean {
+    if (!this.modeTotal || !this.partage) return false;
+    const derniere = Number(this.lignes[this.lignes.length - 1].get('prix_devise_originale')?.value);
+    return this.totalDevise != null && this.totalDevise > 0 && !(derniere > 0);
   }
 
   /** Somme d'un champ numérique sur toutes les lignes, arrondie au centième. */
@@ -186,14 +270,17 @@ export class FondsRepartitionComponent implements OnInit {
     if (pcts.some(p => p == null)) return;
     this.lignes.forEach((l, i) => {
       const ctrl = l.get('pourcentage');
-      if (ctrl && ctrl.value !== pcts[i]) { ctrl.setValue(pcts[i]); ctrl.markAsTouched(); }
+      if (ctrl && ctrl.value !== pcts[i]) {
+        ctrl.setValue(pcts[i], { emitEvent: !this.modeTotal });
+        ctrl.markAsTouched();
+      }
     });
   }
 
   /** Pourcentages saisis à la main qui ne correspondent plus aux prix CAD : avertissement
    *  non bloquant, avec un bouton pour recalculer. */
   get pourcentagesEcartPrix(): boolean {
-    if (!this.partage) return false;
+    if (!this.partage || this.modeTotal) return false;
     const pcts = this.pourcentagesCalcules;
     return pcts.every(p => p != null)
         && this.lignes.some((l, i) => Number(l.get('pourcentage')?.value) !== pcts[i]);
@@ -250,6 +337,11 @@ export class FondsRepartitionComponent implements OnInit {
   }
 
   ajouter(): void {
+    // Mode total : la ligne qui prenait le reste devient saisissable (vide) et la nouvelle
+    // ligne prend le reste du total.
+    if (this.modeTotal) {
+      this.lignes[this.lignes.length - 1]?.get('prix_devise_originale')?.setValue(null, { emitEvent: false });
+    }
     const ligne = FondsRepartitionComponent.creerLigne({ pourcentage: null });
     this.fondsArray.push(ligne);
     this.appliquerValidationLigne(ligne);
@@ -266,6 +358,11 @@ export class FondsRepartitionComponent implements OnInit {
   isInvalid(ligne: FormGroup, champ: string): boolean {
     const c = ligne.get(champ);
     return !!c && c.invalid && (c.touched || this.submitted);
+  }
+
+  /** Lignes enregistrées dans plusieurs devises (avant le mode total d'Achat unique). */
+  static devisesDifferentes(lignes: { devise_originale?: string | null }[]): boolean {
+    return new Set(lignes.map(l => l.devise_originale || '').filter(Boolean)).size > 1;
   }
 
   static creerLigne(data: {

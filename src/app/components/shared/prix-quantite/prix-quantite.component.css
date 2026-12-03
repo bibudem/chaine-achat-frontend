@@ -1,0 +1,10 @@
+/* S'insère dans la rangée Bootstrap d'Informations financières du formulaire parent */
+:host { display: contents; }
+
+/* Valeurs calculées : apparence lecture seule */
+.pq-calcule { background: #f8fafc; cursor: default; }
+
+.pq-avertissement {
+  padding: .5rem .75rem; border-radius: 6px; font-size: .82rem;
+  background: #fff7ed; border-left: 3px solid #f59e0b; color: #9a3412;
+}

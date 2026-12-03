@@ -443,7 +443,8 @@
     "edition": "Édition",
     "courriel_tierce_personne": "Soumise pour (courriel)",
     "libraires_version_moins_500_cad": "Leslibraires.ca version -500 CAD",
-    "personne_aviser_disponible": "Personne à aviser — Document disponible"
+    "personne_aviser_disponible": "Personne à aviser — Document disponible",
+    "prix_unitaire_devise": "Prix unitaire (devise originale)"
   },
   "home": {
     "cards-list": "Éditeurs ou fournisseurs",
@@ -1410,7 +1411,15 @@
     "finances-facultatives": "Facultatif pour ce type de demande : aucun montant à prévoir (obligatoire seulement pour un achat).",
     "courriel-udem-invalide": "Adresse @umontreal.ca valide requise. Pour plusieurs adresses, séparez-les par « ; ».",
     "aviser-disponible": "Bibliothèque : Personne à aviser lorsque le document est disponible",
-    "aviser-disponible-hint": "Pour le personnel lors de la réception en bibliothèque (optionnel). Tapez prenom.nom : @umontreal.ca est ajouté automatiquement ; plusieurs adresses séparées par « ; »."
+    "aviser-disponible-hint": "Pour le personnel lors de la réception en bibliothèque (optionnel). Tapez prenom.nom : @umontreal.ca est ajouté automatiquement ; plusieurs adresses séparées par « ; ».",
+    "prix-unitaire-devise": "Prix unitaire en devise originale",
+    "prix-total-devise": "Prix total en devise originale",
+    "prix-total-hint": "Calcul automatique : quantité × prix unitaire",
+    "prix-total-cad": "Prix total en CAD",
+    "fonds-part-devise": "Part en devise originale",
+    "fonds-part-cad": "Part en CAD (calculée)",
+    "fonds-parts-depassent": "Les parts des fonds dépassent le prix total : réduisez une part.",
+    "devises-multiples": "Les fonds de cette demande étaient en plusieurs devises : une seule devise est maintenant utilisée. Vérifiez la devise et les montants."
   },
   "form-nouvel-achat": {
     "enseignant-placeholder": "Nom de l'enseignant",

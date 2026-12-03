@@ -198,18 +198,6 @@
             <small class="form-text">{{ 'forms-usager.source-info-hint-autre' | translate }}</small>
           </div>
 
-          <div class="col-md">
-            <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'form-nouvel-achat.quantite' | translate }}</label>
-            <input type="number" formControlName="quantite" class="form-control"
-                   [class.is-invalid]="isInvalid('quantite')"
-                   min="1" step="1" placeholder="1">
-            <div *ngIf="isInvalid('quantite')" class="invalid-feedback">
-              <i class="fas fa-exclamation-triangle me-1"></i>
-              <ng-container *ngIf="f['quantite'].errors?.['required']">{{ 'form-nouvel-achat.quantite-required' | translate }}</ng-container>
-              <ng-container *ngIf="f['quantite'].errors?.['min']">{{ 'form-nouvel-achat.quantite-min' | translate }}</ng-container>
-            </div>
-            <small class="form-text">{{ 'form-nouvel-achat.quantite-hint' | translate }}</small>
-          </div>
           <!-- Contenu autochtone (facultatif) -->
           <div class="col-12">
             <label class="champ-case" for="contenuAutochtoneCheck">
@@ -352,8 +340,17 @@
         <h2 class="form-section__title">
           <i class="fas fa-dollar-sign"></i>{{ 'forms-usager.section-finances' | translate }}
         </h2>
+        <!-- Rangée Prix (quantité × prix unitaire), puis répartition du total entre les fonds -->
         <div class="row g-3">
-          <app-fonds-repartition [fondsArray]="fondsRepartitionArray" [submitted]="submitted" [exigeTousLesChamps]="exigeTousLesChamps"></app-fonds-repartition>
+          <app-prix-quantite [form]="form" [submitted]="submitted" [exigeTousLesChamps]="exigeTousLesChamps"
+                             [devisesMultiples]="devisesMultiples"></app-prix-quantite>
+        </div>
+        <div class="row g-3 mt-1">
+          <app-fonds-repartition [fondsArray]="fondsRepartitionArray" [submitted]="submitted" [exigeTousLesChamps]="exigeTousLesChamps"
+                                 [modeTotal]="true" [deviseTotale]="form.get('devise_originale')?.value"
+                                 [deviseAutreTotale]="form.get('devise_autre_precision')?.value"
+                                 [totalDevise]="form.get('prix_devise_originale')?.value"
+                                 [totalCad]="form.get('prix_cad')?.value"></app-fonds-repartition>
 
           <div class="col-md-6" *ngIf="afficherFondsSN">
             <label class="form-label" [class.required]="fondsSNRequis && exigeTousLesChamps" [class.requis-soumission]="fondsSNRequis && !exigeTousLesChamps">{{ 'forms-usager.fonds-sn' | translate }}</label>

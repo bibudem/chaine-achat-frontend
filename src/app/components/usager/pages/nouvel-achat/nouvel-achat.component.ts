@@ -8,6 +8,7 @@ import { BibliothequesService } from '../../../../services/bibliotheques.service
 import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE, FORMATS } from '../../../../lib/ListeChoixOptions';
 import { courrielsUdem, courrielUdem } from '../../../../lib/ValidateurCourriels';
 import { FondsRepartitionComponent } from '../../../shared/fonds-repartition/fonds-repartition.component';
+import { PrixQuantiteComponent } from '../../../shared/prix-quantite/prix-quantite.component';
 import { IDENTIFIANT_MAX, nettoyerIdentifiant } from '../../../../lib/IdentifiantDocument';
 import { AuteurDemande, auteurSiAutre, messageServeur } from '../../../../lib/EditionCollaborative';
 
@@ -51,6 +52,8 @@ export class NouvelAchatComponent implements OnInit {
   typesMonographie: string[] = new ListeChoixOptions().sousTypesMonographie;
 
   devises = new ListeChoixOptions().devisesOptions;
+  /** Demande enregistrée avec des fonds en plusieurs devises (avant la rangée Prix). */
+  devisesMultiples = false;
 
   priorites: string[] = ['Régulier', 'Prioritaire', 'Urgent'];
 
@@ -121,9 +124,15 @@ export class NouvelAchatComponent implements OnInit {
       aviser_activation:           [{ value: '', disabled: true }, [courrielsUdem, Validators.maxLength(255)]],
       personne_a_aviser_courriel:  [{ value: '', disabled: true }, [courrielsUdem, Validators.maxLength(200)]],
       personne_aviser_disponible:  ['', [courrielsUdem, Validators.maxLength(200)]],
+      // Rangée Prix (PrixQuantiteComponent) : total = quantité × prix unitaire, partagé entre les fonds.
+      quantite:                    [1, [Validators.required, Validators.min(1)]],
+      devise_originale:            [''],
+      devise_autre_precision:      ['', Validators.maxLength(100)],
+      prix_unitaire_devise:        [null, Validators.min(0.01)],
+      prix_devise_originale:       [null],
+      prix_cad:                    [null, Validators.min(0.01)],
       fonds_repartition:           this.fb.array([FondsRepartitionComponent.creerLigne()]),
       fonds_sn_projet:             ['',   Validators.maxLength(50)],
-      quantite:                    [1, [Validators.required, Validators.min(1)]],
       mettreReserve:               [false],
       reserve_cours_sigle:         [{ value: '', disabled: true }],
       reserve_cours_session:       [{ value: '', disabled: true }],
@@ -149,6 +158,7 @@ export class NouvelAchatComponent implements OnInit {
     this.form.get('format_support')!.valueChanges.subscribe(() => this.majValidationFormatSupport());
 
     this.form.get('statut_bibliotheque')!.valueChanges.subscribe(() => this.appliquerValidationConditionnelle());
+    this.form.get('devise_originale')!.valueChanges.subscribe(() => this.majValidationDeviseAutre());
 
     this.fondsRepartitionArray.valueChanges.subscribe(() =>
       FondsRepartitionComponent.majValidationFondsSN(this.form, this.exigeTousLesChamps));
@@ -178,6 +188,9 @@ export class NouvelAchatComponent implements OnInit {
       { nom: 'categorie_document', validators: [] },
       { nom: 'format_support',     validators: [] },
       { nom: 'quantite',           validators: [Validators.min(1)] },
+      { nom: 'devise_originale',     validators: [] },
+      { nom: 'prix_unitaire_devise', validators: [Validators.min(0.01)] },
+      { nom: 'prix_cad',             validators: [Validators.min(0.01)] },
     ];
     simples.forEach(({ nom, validators }) => {
       const ctrl = this.form.get(nom)!;
@@ -185,11 +198,20 @@ export class NouvelAchatComponent implements OnInit {
       ctrl.updateValueAndValidity({ emitEvent: false });
     });
 
+    this.majValidationDeviseAutre();
     this.majValidationMettreReserve();
     this.majValidationFormatSupport();
     this.majValidationTypeMonographie();
     this.fondsRepartitionArray.controls.forEach(c => FondsRepartitionComponent.appliquerValidation(c as FormGroup, exige));
     FondsRepartitionComponent.majValidationFondsSN(this.form, exige);
+  }
+
+  /** Devise « Autre » : sa précision est obligatoire à la soumission aux ACQ. */
+  private majValidationDeviseAutre(): void {
+    const ctrl = this.form.get('devise_autre_precision')!;
+    const requis = this.exigeTousLesChamps && this.form.get('devise_originale')!.value === 'Autre';
+    ctrl.setValidators(requis ? [Validators.required, Validators.maxLength(100)] : [Validators.maxLength(100)]);
+    ctrl.updateValueAndValidity({ emitEvent: false });
   }
 
   /** Type de monographie : obligatoire à la soumission aux ACQ, seulement si catégorie = Monographie. */
@@ -291,6 +313,7 @@ export class NouvelAchatComponent implements OnInit {
           personne_aviser_disponible: bd.personne_aviser_disponible,
           fonds_sn_projet:        bd.fonds_sn_projet,
           quantite:               sd.quantite,
+          prix_unitaire_devise:   sd.prix_unitaire_devise ?? null,
           type_monographie:       sd.type_monographie,
           reserve_cours_sigle:    sd.reserve_cours_sigle,
           reserve_cours_session:  sd.reserve_cours_session,
@@ -356,6 +379,7 @@ export class NouvelAchatComponent implements OnInit {
           fonds_budgetaire:      bd.fonds_budgetaire,
           pourcentage:           100,
         }];
+    this.chargerRangeePrix(bd, lignesSource);
     lignesSource.forEach((l: any) => {
       // Rétrocompatibilité : une devise enregistrée qui ne correspond à aucun code connu
       // (ancienne saisie "Autre" avant l'ajout de la précision, ou valeur déjà en texte
@@ -371,6 +395,26 @@ export class NouvelAchatComponent implements OnInit {
       }));
     });
     arr.controls.forEach(c => FondsRepartitionComponent.appliquerValidation(c as FormGroup, this.exigeTousLesChamps));
+  }
+
+  /** Rangée Prix d'une demande chargée : devise de la demande (ou de son premier fonds), prix
+   *  total = somme des parts des fonds, prix total CAD enregistré ; prix unitaire proposé s'il
+   *  manque (demande enregistrée avant ce champ). */
+  private chargerRangeePrix(bd: any, lignes: any[]): void {
+    this.devisesMultiples = FondsRepartitionComponent.devisesDifferentes(lignes);
+    const devise = bd.devise_originale || lignes[0]?.devise_originale || '';
+    const deviseConnue = this.devises.some(d => d.code === devise);
+    const total = lignes.length > 1
+      ? Math.round(lignes.reduce((s, l) => s + (Number(l.prix_devise_originale) || 0), 0) * 100) / 100
+      : (bd.prix_devise_originale ?? null);
+    this.form.patchValue({
+      devise_originale:       deviseConnue || !devise ? devise : 'Autre',
+      devise_autre_precision: deviseConnue || !devise ? '' : devise,
+      prix_devise_originale:  total || null,
+      prix_cad:               bd.prix_cad ?? null,
+    }, { emitEvent: false });
+    PrixQuantiteComponent.completerPrixUnitaire(this.form);
+    this.majValidationDeviseAutre();
   }
 
   isInvalid(field: string): boolean {
@@ -399,6 +443,7 @@ export class NouvelAchatComponent implements OnInit {
       quantite:              1,
       statut_bibliotheque:   'Saisie en cours - En attente',
     });
+    this.devisesMultiples = false;
     this.chargerFondsRepartition({});
   }
 
@@ -412,10 +457,7 @@ export class NouvelAchatComponent implements OnInit {
 
     this.derniereTitre        = v.titre_document;
     this.derniereBibliotheque = v.bibliotheque;
-    const totalPrixCad        = repartition.reduce((s, l) => s + (Number(l.prix_cad) || 0), 0);
-    // 0 ne peut provenir que de lignes vides (Validators.min(0.01) interdit un vrai 0) —
-    // conserver null plutôt que 0 pour ne pas rebloquer la ligne au rechargement en brouillon.
-    this.dernierPrixCAD       = totalPrixCad > 0 ? totalPrixCad : null;
+    this.dernierPrixCAD       = Number(v.prix_cad) > 0 ? Number(v.prix_cad) : null;
 
     const payload = {
       baseData: {
@@ -440,9 +482,10 @@ export class NouvelAchatComponent implements OnInit {
         nombre_titres_inclus:  this.showElectronique ? v.nombre_titres_inclus : null,
         personne_a_aviser_courriel: this.showElectronique ? v.personne_a_aviser_courriel : null,
         personne_aviser_disponible: this.showAviserReservation ? (v.personne_aviser_disponible || null) : null,
+        // Totaux de la rangée Prix (quantité × prix unitaire), partagés entre les fonds
         prix_cad:              this.dernierPrixCAD,
-        devise_originale:      repartition[0]?.devise_originale || '',
-        prix_devise_originale: repartition[0]?.prix_devise_originale ?? null,
+        devise_originale:      this.resoudreDevise(v),
+        prix_devise_originale: Number(v.prix_devise_originale) > 0 ? Number(v.prix_devise_originale) : null,
         fonds_budgetaire:      repartition[0]?.fonds_budgetaire || '',
         fonds_repartition:     repartition,
         fonds_sn_projet:       v.fonds_sn_projet,
@@ -456,6 +499,7 @@ export class NouvelAchatComponent implements OnInit {
         type_monographie:          this.showMonographie ? v.type_monographie : null,
         format_electronique:       this.showElectronique ? v.format_pret_numerique : null,
         quantite:                  v.quantite,
+        prix_unitaire_devise:      v.prix_unitaire_devise || null,
         usager_aviser_reservation: this.showAviserReservation ? v.aviser_reservation : null,
         usager_aviser_activation:  this.showElectronique ? v.aviser_activation : null,
         reserve_cours:             v.mettreReserve,
@@ -496,7 +540,6 @@ export class NouvelAchatComponent implements OnInit {
     this.isLoading = true;
     const v = this.form.getRawValue();
     const repartition = this.repartitionAEnvoyer(v);
-    const totalPrixCad = repartition.reduce((s, l) => s + (Number(l.prix_cad) || 0), 0);
     const payload = {
       baseData: {
         formulaire_type:       'Nouvel achat unique',
@@ -520,11 +563,10 @@ export class NouvelAchatComponent implements OnInit {
         nombre_titres_inclus:  this.showElectronique ? v.nombre_titres_inclus : null,
         personne_a_aviser_courriel: this.showElectronique ? v.personne_a_aviser_courriel : null,
         personne_aviser_disponible: this.showAviserReservation ? (v.personne_aviser_disponible || null) : null,
-        // 0 ne peut provenir que de lignes vides (Validators.min(0.01) interdit un vrai 0) —
-        // conserver null plutôt que 0 pour ne pas rebloquer la ligne au rechargement en brouillon.
-        prix_cad:              totalPrixCad > 0 ? totalPrixCad : null,
-        devise_originale:      repartition[0]?.devise_originale || '',
-        prix_devise_originale: repartition[0]?.prix_devise_originale ?? null,
+        // Totaux de la rangée Prix (quantité × prix unitaire), partagés entre les fonds
+        prix_cad:              Number(v.prix_cad) > 0 ? Number(v.prix_cad) : null,
+        devise_originale:      this.resoudreDevise(v),
+        prix_devise_originale: Number(v.prix_devise_originale) > 0 ? Number(v.prix_devise_originale) : null,
         fonds_budgetaire:      repartition[0]?.fonds_budgetaire || '',
         fonds_repartition:     repartition,
         fonds_sn_projet:       v.fonds_sn_projet,
@@ -538,6 +580,7 @@ export class NouvelAchatComponent implements OnInit {
         type_monographie:          this.showMonographie ? v.type_monographie : null,
         format_electronique:       this.showElectronique ? v.format_pret_numerique : null,
         quantite:                  v.quantite,
+        prix_unitaire_devise:      v.prix_unitaire_devise || null,
         usager_aviser_reservation: this.showAviserReservation ? v.aviser_reservation : null,
         usager_aviser_activation:  this.showElectronique ? v.aviser_activation : null,
         reserve_cours:             v.mettreReserve,

@@ -31,7 +31,7 @@ const CHAMPS_PAR_TYPE: Record<string, string[]> = {
     'contenu_autochtone'
   ],
   'Nouvel achat unique': [
-    'id_ressource', 'projets_speciaux', 'format_electronique', 'quantite',
+    'id_ressource', 'projets_speciaux', 'format_electronique', 'quantite', 'prix_unitaire_devise',
     'reserve_cours_session', 'reserve_cours_enseignant',
     'reserve_cours', 'reserve_cours_sigle', 'bordereau_imprime',
     'usager_aviser_reservation', 'usager_aviser_activation', 'type_monographie', 'contenu_autochtone'

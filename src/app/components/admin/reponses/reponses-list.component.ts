@@ -98,6 +98,7 @@ export class ReponsesListComponent implements OnInit, OnDestroy {
     reserve_cours_session:    'Session',
     reserve_cours_enseignant: 'Enseignant(e)',
     quantite:                 'Quantité',
+    prix_unitaire_devise:     'Prix unitaire (devise originale)',
     bordereau_imprime:        'Bordereau imprimé',
     projets_speciaux:         'Projet spécial',
     gobi_vu_format_numerique: 'Disponible sur GOBI / Leslibraires.ca',

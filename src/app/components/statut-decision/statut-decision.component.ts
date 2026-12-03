@@ -392,6 +392,7 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
       aviser_reception:               flat.aviser_reception   ?? sd.aviser_reception,
       acq_isbn:                       flat.acq_isbn           || sd.acq_isbn,
       quantite:                       sd.quantite,
+      prix_unitaire_devise:           sd.prix_unitaire_devise,
       projets_speciaux:               sd.projets_speciaux,
       type_monographie:               sd.type_monographie    || bd.type_monographie,
       reserve_cours:                  sd.reserve_cours ?? flat.reserve_cours,
@@ -484,7 +485,7 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
 
     if (this.isNouvelAchat) {
       keys = [
-        'quantite', 'projets_speciaux', 'type_monographie', 'format_electronique',
+        'quantite', 'prix_unitaire_devise', 'projets_speciaux', 'type_monographie', 'format_electronique',
         'reserve_cours', 'reserve_cours_sigle', 'reserve_cours_session', 'reserve_cours_enseignant',
         'usager_aviser_reservation', 'usager_aviser_activation', 'bordereau_imprime'
       ];

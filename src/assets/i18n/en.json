@@ -198,7 +198,8 @@
     "edition": "Edition",
     "courriel_tierce_personne": "Submitted for (email)",
     "libraires_version_moins_500_cad": "Leslibraires.ca version under 500 CAD",
-    "personne_aviser_disponible": "Person to notify — Document available"
+    "personne_aviser_disponible": "Person to notify — Document available",
+    "prix_unitaire_devise": "Unit price (original currency)"
   },
   "message": {
     "confirmer-titre": "Confirm modification",
@@ -1498,7 +1499,15 @@
     "finances-facultatives": "Optional for this type of request: no amount needed (required only for a purchase).",
     "courriel-udem-invalide": "A valid @umontreal.ca address is required. Separate multiple addresses with “;”.",
     "aviser-disponible": "Library: person to notify when the document is available",
-    "aviser-disponible-hint": "For library staff when the document is received (optional). Type firstname.lastname: @umontreal.ca is added automatically; separate multiple addresses with “;”."
+    "aviser-disponible-hint": "For library staff when the document is received (optional). Type firstname.lastname: @umontreal.ca is added automatically; separate multiple addresses with “;”.",
+    "prix-unitaire-devise": "Unit price in original currency",
+    "prix-total-devise": "Total price in original currency",
+    "prix-total-hint": "Calculated: quantity × unit price",
+    "prix-total-cad": "Total price in CAD",
+    "fonds-part-devise": "Share in original currency",
+    "fonds-part-cad": "Share in CAD (calculated)",
+    "fonds-parts-depassent": "The fund shares exceed the total price: reduce a share.",
+    "devises-multiples": "The funds of this request were in several currencies: a single currency is now used. Check the currency and amounts."
   },
   "form-nouvel-achat": {
     "enseignant-placeholder": "Instructor name",

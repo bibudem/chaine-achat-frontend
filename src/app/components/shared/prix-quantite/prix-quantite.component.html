@@ -1,0 +1,78 @@
+<!-- Rangée Prix : même rangée Bootstrap que le reste d'Informations financières (:host display:contents) -->
+<ng-container [formGroup]="form">
+  <div class="col-12" *ngIf="devisesMultiples">
+    <div class="pq-avertissement">
+      <i class="bi bi-exclamation-triangle me-1"></i>{{ 'forms-usager.devises-multiples' | translate }}
+    </div>
+  </div>
+
+  <div class="col-md-2">
+    <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'form-nouvel-achat.quantite' | translate }}</label>
+    <input type="number" formControlName="quantite" class="form-control"
+           [class.is-invalid]="isInvalid('quantite')" min="1" step="1" placeholder="1">
+    <div *ngIf="isInvalid('quantite')" class="invalid-feedback">
+      <i class="fas fa-exclamation-triangle me-1"></i>{{ (form.get('quantite')?.hasError('min') ? 'form-nouvel-achat.quantite-min' : 'form-nouvel-achat.quantite-required') | translate }}
+    </div>
+    <small class="form-text">{{ 'form-nouvel-achat.quantite-hint' | translate }}</small>
+  </div>
+
+  <div class="col-md-3">
+    <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'forms-usager.devise' | translate }}</label>
+    <select formControlName="devise_originale" class="form-select" [class.is-invalid]="isInvalid('devise_originale')">
+      <option value="">{{ 'forms-usager.selectionner' | translate }}</option>
+      <option *ngFor="let d of devises" [value]="d.code">{{ d.label }}</option>
+    </select>
+    <div *ngIf="isInvalid('devise_originale')" class="invalid-feedback">
+      <i class="fas fa-exclamation-triangle me-1"></i>{{ 'forms-usager.devise-required' | translate }}
+    </div>
+  </div>
+
+  <div class="col-md-3" *ngIf="form.get('devise_originale')?.value === 'Autre'">
+    <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'forms-usager.devise-autre-label' | translate }}</label>
+    <input type="text" formControlName="devise_autre_precision" class="form-control"
+           [class.is-invalid]="isInvalid('devise_autre_precision')"
+           [placeholder]="'forms-usager.devise-autre-placeholder' | translate">
+    <div *ngIf="isInvalid('devise_autre_precision')" class="invalid-feedback">
+      <i class="fas fa-exclamation-triangle me-1"></i>{{ 'forms-usager.devise-autre-required' | translate }}
+    </div>
+  </div>
+
+  <div class="col-md-2">
+    <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'forms-usager.prix-unitaire-devise' | translate }}</label>
+    <div class="input-group">
+      <span class="input-group-text">$</span>
+      <input type="number" step="any" min="0.01" formControlName="prix_unitaire_devise" class="form-control"
+             [class.is-invalid]="isInvalid('prix_unitaire_devise')" placeholder="0,00">
+    </div>
+    <div *ngIf="isInvalid('prix_unitaire_devise')" class="invalid-feedback d-block">
+      <i class="fas fa-exclamation-triangle me-1"></i>{{ 'forms-usager.prix-valide-required' | translate }}
+    </div>
+  </div>
+
+  <div class="col-md-2">
+    <label class="form-label">{{ 'forms-usager.prix-total-devise' | translate }}</label>
+    <div class="input-group">
+      <span class="input-group-text">$</span>
+      <input type="number" formControlName="prix_devise_originale" class="form-control pq-calcule" readonly tabindex="-1"
+             [placeholder]="'forms-usager.converti-auto' | translate">
+    </div>
+    <small class="form-text">{{ 'forms-usager.prix-total-hint' | translate }}</small>
+  </div>
+
+  <div class="col-md-3">
+    <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'forms-usager.prix-total-cad' | translate }}</label>
+    <div class="input-group">
+      <span class="input-group-text">$</span>
+      <input type="number" step="any" min="0" formControlName="prix_cad" class="form-control"
+             [class.pq-calcule]="deviseConvertible" [readonly]="deviseConvertible"
+             [class.is-invalid]="isInvalid('prix_cad')"
+             [placeholder]="deviseConvertible ? ('forms-usager.converti-auto' | translate) : '0,00'">
+    </div>
+    <div *ngIf="isInvalid('prix_cad')" class="invalid-feedback d-block">
+      <i class="fas fa-exclamation-triangle me-1"></i>{{ 'forms-usager.entrez-devise-prix' | translate }}
+    </div>
+    <small class="form-text" *ngIf="form.get('devise_originale')?.value">
+      {{ (deviseConvertible ? 'forms-usager.calcule-auto' : 'forms-usager.prix-cad-hint') | translate }}
+    </small>
+  </div>
+</ng-container>

@@ -475,6 +475,12 @@
                     <span class="itd-field__value fw-semibold">{{ item.quantite }}</span>
                   </div>
                 </div>
+                <div class="col-md-3" *ngIf="item.prix_unitaire_devise">
+                  <div class="itd-field">
+                    <span class="itd-field__label">{{ 'forms-usager.prix-unitaire-devise' | translate }}</span>
+                    <span class="itd-field__value">{{ item.prix_unitaire_devise | number:'1.2-2' }} {{ item.devise_originale }}</span>
+                  </div>
+                </div>
                 <div class="col-md-3" *ngIf="item.projets_speciaux && item.projets_speciaux !== 'Ne s\'applique pas'">
                   <div class="itd-field">
                     <span class="itd-field__label">{{ 'item-detail.projet-special' | translate }}</span>

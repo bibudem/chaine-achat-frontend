@@ -385,9 +385,20 @@
           <div class="col-12" *ngIf="gereFondsPartages && financesFacultatives">
             <small class="form-text"><i class="bi bi-info-circle me-1"></i>{{ 'forms-usager.finances-facultatives' | translate }}</small>
           </div>
+          <!-- Nouvel achat unique : rangée Prix (quantité × prix unitaire), puis les fonds se
+               partagent ce total (mode total) -->
+          <ng-container *ngIf="isNouvelAchatUnique()">
+            <app-prix-quantite [form]="itemForm" [submitted]="submitted" [exigeTousLesChamps]="financeFieldsRequired"
+                               [devisesMultiples]="devisesMultiples"></app-prix-quantite>
+            <div class="col-12"></div>
+          </ng-container>
           <app-fonds-repartition *ngIf="gereFondsPartages"
             [fondsArray]="fondsRepartitionArray" [submitted]="submitted"
-            [exigeTousLesChamps]="!financesFacultatives" [facultatif]="financesFacultatives"></app-fonds-repartition>
+            [exigeTousLesChamps]="!financesFacultatives" [facultatif]="financesFacultatives"
+            [modeTotal]="isNouvelAchatUnique()" [deviseTotale]="itemForm.get('devise_originale')?.value"
+            [deviseAutreTotale]="itemForm.get('devise_autre_precision')?.value"
+            [totalDevise]="itemForm.get('prix_devise_originale')?.value"
+            [totalCad]="itemForm.get('prix_cad')?.value"></app-fonds-repartition>
           <div class="col-md-4" *ngIf="!gereFondsPartages">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.fonds-budgetaire' | translate }} <span class="text-danger" *ngIf="financeFieldsRequired">*</span></label>
@@ -656,18 +667,6 @@
                 <label class="form-label">{{ 'item-formulaire.id-ressource' | translate }}</label>
                 <input type="text" class="form-control" formControlName="id_ressource"
                        [placeholder]="'item-formulaire.id-ressource-placeholder' | translate">
-              </div>
-            </div>
-            <div class="col-md">
-              <div class="mb-3">
-                <label class="form-label"><span class="text-danger">*</span> {{ 'item-formulaire.quantite' | translate }}</label>
-                <input type="number" class="form-control" formControlName="quantite"
-                       min="1" step="1" placeholder="1"
-                       [class.is-invalid]="isInvalid('quantite')">
-                <div class="invalid-feedback">
-                  <ng-container *ngIf="hasError('quantite', 'required')">{{ 'item-formulaire.quantite-required' | translate }}</ng-container>
-                  <ng-container *ngIf="hasError('quantite', 'min')">{{ 'item-formulaire.quantite-min' | translate }}</ng-container>
-                </div>
               </div>
             </div>
             <div class="col-md" *ngIf="itemForm.get('categorie_document')?.value === 'Monographie'">

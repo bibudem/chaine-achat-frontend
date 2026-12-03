@@ -124,6 +124,7 @@ export interface Item {
 
   // tbl_nouvel_achat_unique
   quantite?: number;
+  prix_unitaire_devise?: number | null;
 
   // tbl_suggestion_achat
   auteur?: string;

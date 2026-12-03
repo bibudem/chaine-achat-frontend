@@ -682,6 +682,7 @@
 
               <ng-container *ngIf="isNouvelAchat">
                 <tr *ngIf="item.quantite"><th>{{ 'acq-decision.col-quantite' | translate }}</th><td>{{ item.quantite }}</td></tr>
+                <tr *ngIf="item.prix_unitaire_devise"><th>{{ 'forms-usager.prix-unitaire-devise' | translate }}</th><td>{{ item.prix_unitaire_devise | number:'1.2-2' }} {{ item.devise_originale }}</td></tr>
                 <tr *ngIf="item.projets_speciaux"><th>{{ 'acq-decision.col-projet-special' | translate }}</th><td>{{ item.projets_speciaux }}</td></tr>
                 <tr *ngIf="item.id_ressource"><th>{{ 'acq-decision.col-id-ressource' | translate }}</th><td>{{ item.id_ressource }}</td></tr>
                 <tr *ngIf="item.format_electronique"><th>{{ 'acq-decision.col-format-electronique' | translate }}</th><td>{{ item.format_electronique }}</td></tr>

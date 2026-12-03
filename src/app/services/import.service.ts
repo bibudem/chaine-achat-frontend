@@ -85,6 +85,7 @@ export const FORM_TYPES: FormTypeInfo[] = ([
       ...FONDS_PARTAGES_COLUMNS,
       { name: 'source_information',        required: true,  example: 'https://www.example.com/livre' },
       { name: 'quantite',                  required: true,  example: '1' },
+      { name: 'prix_unitaire_devise',      required: false, example: '49.95' },
       { name: 'priorite_demande',          required: false, example: 'Régulier' },
       { name: 'sous_titre',                required: false, example: 'Une introduction pratique' },
       { name: 'contenu_autochtone',        required: false, example: 'Non' },
