@@ -50,10 +50,9 @@ export class FondsRepartitionComponent implements OnInit, OnChanges, OnDestroy {
   @Input() totalDevise: number | null = null;
   @Input() totalCad: number | null = null;
 
-  private abonnementTotal?: Subscription;
-
   devises = new ListeChoixOptions().devisesOptions;
   tauxRates: TauxRates = { CAD: 1, USD: 1.368 };
+  private abonnementLignes?: Subscription;
 
   constructor(private configService: ConfigService) {}
 
@@ -70,12 +69,13 @@ export class FondsRepartitionComponent implements OnInit, OnChanges, OnDestroy {
       this.tauxRates = rates;
       if (!this.modeTotal) this.lignes.forEach(l => this.convertirPrix(l));
     });
-    if (this.modeTotal) {
-      // Toute modification des lignes (part saisie, ligne ajoutée/retirée, demande chargée)
-      // recalcule la répartition ; les valeurs calculées sont écrites sans événement.
-      this.abonnementTotal = this.fondsArray.valueChanges.subscribe(() => this.synchroniserTotal());
-      this.synchroniserTotal();
-    }
+    // Mode total : toute modification des lignes (part saisie, ligne ajoutée/retirée, demande
+    // chargée) recalcule la répartition. Abonnement permanent : le mode peut s'activer après
+    // coup (admin, changement de type vers Achat unique). Valeurs écrites sans événement.
+    this.abonnementLignes = this.fondsArray.valueChanges.subscribe(() => {
+      if (this.modeTotal) this.synchroniserTotal();
+    });
+    if (this.modeTotal) this.synchroniserTotal();
   }
 
   ngOnChanges(): void {
@@ -83,7 +83,7 @@ export class FondsRepartitionComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.abonnementTotal?.unsubscribe();
+    this.abonnementLignes?.unsubscribe();
   }
 
   private static arrondi(v: number): number {
@@ -124,7 +124,6 @@ export class FondsRepartitionComponent implements OnInit, OnChanges, OnDestroy {
       });
       ecrire(derniere, 'prix_cad', total && totalCad != null ? a(totalCad - cadAutres) : null);
     }
-    lignes.forEach(l => l.updateValueAndValidity({ emitEvent: false }));
     this.recalculerPourcentages();
   }
 
