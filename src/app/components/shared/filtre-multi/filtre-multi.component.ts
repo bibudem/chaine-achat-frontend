@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostListener, Input, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, Output } from '@angular/core';
 
 export interface OptionFiltre { value: string; label: string; }
 
@@ -13,7 +13,7 @@ export interface OptionFiltre { value: string; label: string; }
   templateUrl: './filtre-multi.component.html',
   styleUrls: ['./filtre-multi.component.css']
 })
-export class FiltreMultiComponent {
+export class FiltreMultiComponent implements OnChanges {
   /** Libellé affiché quand rien n'est coché (ex. « Type », « Bibliothèque »). */
   @Input() libelle = '';
   /** Valeurs simples ou paires valeur/libellé. */
@@ -28,6 +28,10 @@ export class FiltreMultiComponent {
 
   ouvert = false;
   recherche = '';
+  /** Options normalisées, recalculées seulement quand options ou sélection changent : des
+   *  objets neufs à chaque détection recréaient les cases du menu, et un clic tombé entre deux
+   *  détections (survol d'une infobulle, réponse HTTP) était perdu. */
+  toutes: OptionFiltre[] = [];
 
   constructor(private el: ElementRef<HTMLElement>) {}
 
@@ -39,12 +43,15 @@ export class FiltreMultiComponent {
   @HostListener('keydown.escape')
   surEchap(): void { this.ouvert = false; }
 
-  /** Options normalisées, plus les valeurs cochées absentes de la liste (ex. favori ancien). */
-  get toutes(): OptionFiltre[] {
-    const opts = this.options.map(o => typeof o === 'string' ? { value: o, label: o } : o);
-    const manquantes = this.selection.filter(v => !opts.some(o => o.value === v)).map(v => ({ value: v, label: v }));
-    return [...manquantes, ...opts];
+  /** Plus les valeurs cochées absentes de la liste (ex. favori ancien). */
+  ngOnChanges(): void {
+    const opts = (this.options || []).map(o => typeof o === 'string' ? { value: o, label: o } : o);
+    const sel = this.selection || [];
+    const manquantes = sel.filter(v => !opts.some(o => o.value === v)).map(v => ({ value: v, label: v }));
+    this.toutes = [...manquantes, ...opts];
   }
+
+  parValeur(_: number, o: OptionFiltre): string { return o.value; }
 
   get filtrees(): OptionFiltre[] {
     const q = this.recherche.trim().toLowerCase();
