@@ -91,38 +91,38 @@
           </div>
           <div class="forms-panel__body">
             <div class="forms-group-label forms-group-label--first">Développement des collections</div>
-            <button class="forms-item" (click)="ouvrirFormulaire('/usager/nouvel-achat')">
+            <a class="forms-item" routerLink="/usager/nouvel-achat" target="_blank" (click)="formsOpen = false">
               <span class="forms-item__icon preview-icon--achat"><i class="bi bi-cart-plus"></i></span>
               <span class="forms-item__label">{{ 'header.nouvel-achat' | translate }}</span>
               <i class="bi bi-chevron-right forms-item__arrow"></i>
-            </button>
-            <button class="forms-item" (click)="ouvrirFormulaire('/usager/nouvel-abonnement')">
+            </a>
+            <a class="forms-item" routerLink="/usager/nouvel-abonnement" target="_blank" (click)="formsOpen = false">
               <span class="forms-item__icon preview-icon--abonnement"><i class="bi bi-newspaper"></i></span>
               <span class="forms-item__label">{{ 'header.nouvel-abonnement' | translate }}</span>
               <i class="bi bi-chevron-right forms-item__arrow"></i>
-            </button>
-            <button class="forms-item" (click)="ouvrirFormulaire('/usager/modification-ccol')">
+            </a>
+            <a class="forms-item" routerLink="/usager/modification-ccol" target="_blank" (click)="formsOpen = false">
               <span class="forms-item__icon preview-icon--ccol"><i class="bi bi-pencil-square"></i></span>
               <span class="forms-item__label">{{ 'header.modification-ccol' | translate }}</span>
               <i class="bi bi-chevron-right forms-item__arrow"></i>
-            </button>
+            </a>
 
             <div class="forms-group-label">Acquisitions pour les usagers</div>
-            <button class="forms-item" (click)="ouvrirFormulaire('/usager/requete-accessibilite')">
+            <a class="forms-item" routerLink="/usager/requete-accessibilite" target="_blank" (click)="formsOpen = false">
               <span class="forms-item__icon preview-icon--accessibilite"><i class="bi bi-universal-access"></i></span>
               <span class="forms-item__label">{{ 'header.accessibilite' | translate }}</span>
               <i class="bi bi-chevron-right forms-item__arrow"></i>
-            </button>
-            <button class="forms-item" (click)="ouvrirFormulaire('/usager/suggestion-bib')">
+            </a>
+            <a class="forms-item" routerLink="/usager/suggestion-bib" target="_blank" (click)="formsOpen = false">
               <span class="forms-item__icon preview-icon--suggest"><i class="bi bi-lightbulb"></i></span>
               <span class="forms-item__label">{{ 'header.suggestion' | translate }}</span>
               <i class="bi bi-chevron-right forms-item__arrow"></i>
-            </button>
-            <button class="forms-item" (click)="ouvrirFormulaire('/usager/peb-tipasa-numerique')">
+            </a>
+            <a class="forms-item" routerLink="/usager/peb-tipasa-numerique" target="_blank" (click)="formsOpen = false">
               <span class="forms-item__icon preview-icon--peb"><i class="bi bi-share"></i></span>
               <span class="forms-item__label">{{ 'header.peb-tipasa' | translate }}</span>
               <i class="bi bi-chevron-right forms-item__arrow"></i>
-            </button>
+            </a>
           </div>
         </div>
       </li>
@@ -161,16 +161,16 @@
             </div>
           </div>
           <div class="user-panel__body">
-            <button *ngIf="authService.isUsagerSpace" class="user-item" (click)="mesDemandes()">
+            <a *ngIf="authService.isUsagerSpace" class="user-item" routerLink="/usager/profil" (click)="userOpen = false">
               <i class="bi bi-clock-history user-item__icon"></i>
               <span class="user-item__label">{{ 'header.mes-demandes' | translate }}</span>
               <i class="bi bi-chevron-right user-item__arrow"></i>
-            </button>
-            <button *ngIf="authService.isAdmin || authService.isTdm || authService.isEmploye || authService.isTechDoc" class="user-item" (click)="accederEspaceUsager()">
+            </a>
+            <a *ngIf="authService.isAdmin || authService.isTdm || authService.isEmploye || authService.isTechDoc" class="user-item" routerLink="/usager" (click)="userOpen = false">
               <i class="bi bi-box-arrow-in-right user-item__icon"></i>
               <span class="user-item__label">{{ 'header.espace-depot' | translate }}</span>
               <i class="bi bi-chevron-right user-item__arrow"></i>
-            </button>
+            </a>
             <!-- Aperçu « Voir comme » (Admin / SuperAdmin) -->
             <ng-container *ngIf="authService.peutVoirComme">
               <div class="apercu-menu__titre">{{ 'apercu.voir-comme' | translate }}</div>

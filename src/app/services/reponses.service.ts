@@ -50,6 +50,7 @@ export interface Reponse {
    *  qui voient l'avis et son commentaire. Null pour les autres formulaires. */
   tri_statut?: 'a_trier' | 'accepte' | 'refuse' | null;
   tri_commentaire?: string | null;
+  tri_raison_refus?: string | null;
   tri_par_nom?: string | null;
   tri_date?: string | null;
 }
@@ -118,6 +119,7 @@ export interface SuggestionTri {
   reponses:            Record<string, any>;
   tri_statut:          'a_trier' | TriDecision;
   tri_commentaire:     string | null;
+  tri_raison_refus?:   string | null;
   tri_par:             string | null;
   tri_par_nom:         string | null;
   tri_date:            string | null;
@@ -222,19 +224,22 @@ export class ReponsesService {
     return this.getTri({ statut: 'a_trier', limit: 1 }).pipe(map(res => res.a_trier));
   }
 
-  /** 409 si un autre membre de l'équipe a déjà traité la suggestion (message dans error.error).
+  /** 409 si un autre membre de l'équipe a déjà traité la suggestion, ou si l'avis ne peut plus
+   *  être modifié (soumise aux ACQ) — message dans error.error.
    *  techdocTriNotes : notes internes de l'équipe TechDoc, saisies en même temps que la
    *  décision — reportées dans tbl_reponses.reponses (voir decisionTri côté backend), reprises
    *  si la suggestion est ensuite matérialisée en item. « Transmise en bibliothèque » est
    *  cochée automatiquement par le backend à la décision. */
   deciderTri(
-    id: number, decision: TriDecision, commentaire: string | null,
-    techdocTriNotes: string | null = null,
+    id: number, decision: TriDecision, raison: string | null, commentaire: string | null,
+    techdocTriNotes: string | null = null, modifier = false,
   ): Observable<{ success: boolean }> {
     return this.http
       .put<{ success: boolean }>(`${this.baseUrl}/${id}/tri`, {
-        decision, commentaire,
+        decision, raison, commentaire,
         techdoc_tri_notes: techdocTriNotes,
+        // Modification d'un avis déjà rendu (tant que la suggestion n'est pas soumise aux ACQ).
+        modifier,
       }, this.httpOptions)
       .pipe(catchError(this.handleError('deciderTri')));
   }

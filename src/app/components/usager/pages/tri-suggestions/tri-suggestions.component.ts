@@ -6,6 +6,7 @@ import { ReponsesService, SuggestionTri, TriDecision } from '../../../../service
 import { AuthService } from '../../../../services/auth.service';
 import { estAcqEnAttenteDefaut } from '../../../../lib/DemandeStatut';
 import { construireLignesDetail } from '../../../../lib/DemandeDetailFields';
+import { RAISONS_REFUS_TRI, RAISON_REFUS_AUTRES } from '../../../../lib/ListeChoixOptions';
 
 type StatutFiltre = '' | 'a_trier' | 'a_completer' | 'soumise' | 'refuse';
 /** '' = ordre par défaut (priorité : à trier d'abord). */
@@ -14,7 +15,11 @@ type OrdreDate = '' | 'date_desc' | 'date_asc';
 /** État de la décision en cours de saisie pour une suggestion « À trier » dépliée. */
 interface DecisionSaisie {
   choix:       TriDecision | null;
+  /** Raison d'un refus (liste RAISONS_REFUS_TRI), obligatoire pour un Non. */
+  raison:      string;
   commentaire: string;
+  /** Modification d'un avis déjà rendu, tant que la suggestion n'est pas soumise aux ACQ. */
+  modification: boolean;
   envoiEnCours: boolean;
   erreur:      string;
   /** Notes internes de l'équipe TechDoc, saisies en même temps que la décision — même champ
@@ -67,6 +72,8 @@ export class TriSuggestionsComponent implements OnInit {
     private authService: AuthService
   ) {}
 
+  readonly raisonsRefus = RAISONS_REFUS_TRI;
+
   /** Champs « TechDoc Tri » : équipe de tri seulement (lecture seule pour l'Admin en supervision). */
   get peutSuiviTri(): boolean { return this.authService.canSuiviTri; }
 
@@ -97,7 +104,7 @@ export class TriSuggestionsComponent implements OnInit {
         this.decisions = {};
         for (const s of res.data) {
           this.decisions[s.id] = {
-            choix: null, commentaire: '', envoiEnCours: false, erreur: '',
+            choix: null, raison: '', commentaire: '', modification: false, envoiEnCours: false, erreur: '',
             techdocTriNotes: s.reponses?.['techdoc_tri_notes'] ?? '',
           };
         }
@@ -144,19 +151,31 @@ export class TriSuggestionsComponent implements OnInit {
     const d = this.decisions[s.id];
     if (!d?.choix) return;
     const commentaire = d.commentaire.trim();
-    if (d.choix === 'refuse' && !commentaire) {
-      d.erreur = this.t('erreur-commentaire-obligatoire');
+    if (d.choix === 'refuse' && !d.raison) {
+      d.erreur = this.t('erreur-raison-obligatoire');
+      return;
+    }
+    if (this.commentaireObligatoire(d) && !commentaire) {
+      d.erreur = this.t('erreur-commentaire-autres');
       return;
     }
 
     d.envoiEnCours = true;
     d.erreur = '';
     this.reponsesService.deciderTri(
-      s.id, d.choix, commentaire || null, d.techdocTriNotes.trim() || null,
+      s.id, d.choix, d.choix === 'refuse' ? d.raison : null, commentaire || null,
+      d.techdocTriNotes.trim() || null, d.modification,
     ).subscribe({
-      // Acceptée ou refusée, la suggestion se complète dans le formulaire interne, au rythme de
-      // l'équipe — elle reste un brouillon tant qu'elle n'est pas « Soumettre aux ACQ ».
-      next: () => this.router.navigate(['/usager/suggestion-bib'], { queryParams: { id: s.id, tri: 1 } }),
+      // Première décision : la suggestion se complète ensuite dans le formulaire interne (brouillon
+      // tant qu'elle n'est pas « Soumettre aux ACQ »). Avis modifié : on reste dans la file.
+      next: () => {
+        if (d.modification) {
+          this.charger();
+          this.successMessage = this.t('avis-modifie');
+          return;
+        }
+        this.router.navigate(['/usager/suggestion-bib'], { queryParams: { id: s.id, tri: 1 } });
+      },
       error: (err: HttpErrorResponse) => {
         d.envoiEnCours = false;
         if (err.status === 409) {
@@ -169,6 +188,32 @@ export class TriSuggestionsComponent implements OnInit {
         d.erreur = err.error?.error ?? this.t('erreur-enregistrement');
       }
     });
+  }
+
+  /** Commentaire obligatoire seulement pour un refus « Autres » (il précise la raison). */
+  commentaireObligatoire(d: DecisionSaisie): boolean {
+    return d.choix === 'refuse' && d.raison === RAISON_REFUS_AUTRES;
+  }
+
+  /** Avis modifiable tant que la suggestion n'est pas soumise aux ACQ (pas encore un item). */
+  peutModifierAvis(s: SuggestionTri): boolean {
+    return s.tri_statut !== 'a_trier' && this.estACompleter(s) && !s.item_id_cree;
+  }
+
+  /** Rouvre la décision de tri, pré-remplie avec l'avis actuel. */
+  modifierAvis(s: SuggestionTri): void {
+    const d = this.decisions[s.id];
+    if (!d || s.tri_statut === 'a_trier') return;
+    Object.assign(d, {
+      choix: s.tri_statut, raison: s.tri_raison_refus ?? '', commentaire: s.tri_commentaire ?? '',
+      modification: true, erreur: '',
+    });
+    this.expandedId = s.id;
+  }
+
+  annulerModification(s: SuggestionTri): void {
+    const d = this.decisions[s.id];
+    if (d) { d.modification = false; d.erreur = ''; }
   }
 
   titre(s: SuggestionTri): string {

@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { Item, ItemFormulaireService, ApiResponse } from '../../../services/items-formulaire.service';
-import { ListeChoixOptions, TYPES_DOCUMENT_SUGGESTION, creationNoticeParDefaut, FORMATS, financesRequisesPourPrecision, PLATEFORMES_PEB, LISTE_PLATEFORMES_PEB } from '../../../lib/ListeChoixOptions';
+import { ListeChoixOptions, TYPES_DOCUMENT_SUGGESTION, creationNoticeParDefaut, FORMATS, financesRequisesPourPrecision, PLATEFORMES_PEB, LISTE_PLATEFORMES_PEB, FONDS_SUGGESTION_DEFAUT } from '../../../lib/ListeChoixOptions';
 import { DialogService } from '../../../services/dialog.service';
 import { Location } from '@angular/common';
 import { ReponsesService } from '../../../services/reponses.service';
@@ -192,6 +192,24 @@ export class ItemFormulaireComponent implements OnInit {
     const f = this.itemForm.get('format_support')?.value;
     if (this.isNouvelAchatUnique()) return f === FORMATS.imprime;
     return (this.isNouvelAbonnement() || this.isModificationCCOL()) && (f === FORMATS.imprime || f === FORMATS.mixte);
+  }
+
+  /** Suggestion d'achat de monographie : pas de localisation / emplacement à saisir. */
+  get localisationSansObjet(): boolean {
+    return this.isSuggestionAchat() && this.itemForm.get('categorie_document')?.value === 'Monographie';
+  }
+
+  /** Suggestion d'achat sans fonds (création ou modification) : fonds par défaut, jamais en
+   *  remplacement d'une valeur choisie. Différé d'un tick : app-fonds-budgetaire-select vient
+   *  d'apparaître (*ngIf) et ne reçoit la valeur qu'une fois lié au formulaire. */
+  private fondsSuggestionParDefaut(): void {
+    setTimeout(() => {
+      const fondsCtrl = this.itemForm.get('fonds_budgetaire');
+      if (this.isSuggestionAchat() && fondsCtrl && !fondsCtrl.value) {
+        fondsCtrl.setValue(FONDS_SUGGESTION_DEFAUT);
+        fondsCtrl.markAsDirty();
+      }
+    });
   }
 
   /** PEB numérique : plateforme choisie (GOBI ou Leslibraires.ca), ou ancienne réponse Oui / Non. */
@@ -558,18 +576,7 @@ export class ItemFormulaireComponent implements OnInit {
         // Mêmes règles que les formulaires de suggestion : ISBN facultatif, date de publication OU source.
         this.itemForm.get('isbn_issn')?.setValidators([Validators.maxLength(50)]);
         this.itemForm.get('source_information')?.setValidators([Validators.maxLength(500), this.dateOuSourceValidator]);
-        // Fonds budgétaire par défaut pour une nouvelle Suggestion d'achat — jamais en
-        // édition (ne pas écraser une valeur déjà choisie) ni si déjà renseigné. Différé d'un
-        // tick : app-fonds-budgetaire-select vient d'apparaître dans le DOM (*ngIf) au moment
-        // même de ce changement de type — son ControlValueAccessor n'est pas encore lié tant
-        // qu'Angular n'a pas traversé ce cycle de détection de changements, donc un setValue()
-        // synchrone ici arrive avant que writeValue() ne puisse s'appliquer à la vue.
-        if (!this.isEditMode) {
-          setTimeout(() => {
-            const fondsCtrl = this.itemForm.get('fonds_budgetaire');
-            if (fondsCtrl && !fondsCtrl.value) fondsCtrl.setValue('MO-094');
-          });
-        }
+        this.fondsSuggestionParDefaut();
         break;
       default:
         break;
@@ -710,6 +717,7 @@ export class ItemFormulaireComponent implements OnInit {
             this.itemForm.patchValue(specificData, { emitEvent: false });
             this.majValidationPlateformePeb();
           }
+          this.fondsSuggestionParDefaut();
 
           // Applique les validateurs pour le type chargé sans déclencher de reset
           this.applyValidatorsForEditMode(this.selectedFormulaireType);

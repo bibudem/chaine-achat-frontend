@@ -11,13 +11,13 @@
     <!-- Droite -->
     <div class="ul-right">
 
-      <!-- Tri des suggestions publiques (équipe TechDoc) -->
-      <button *ngIf="authService.canTrier" class="ul-forms__btn ul-tri__btn" (click)="triSuggestions()"
-              title="Tri des suggestions publiques"
-              [attr.aria-label]="'Tri des suggestions publiques' + (aTrier ? ' — ' + aTrier + ' en attente' : '')">
+      <!-- Tri des suggestions d'achats usagers (équipe TechDoc) -->
+      <a *ngIf="authService.canTrier" class="ul-forms__btn ul-tri__btn" routerLink="/usager/tri" (click)="userOpen = false"
+              [title]="'tri-suggestions-page.titre' | translate"
+              [attr.aria-label]="('tri-suggestions-page.titre' | translate) + (aTrier ? ' — ' + aTrier + ' en attente' : '')">
         <i class="bi bi-bell-fill"></i>
         <span *ngIf="aTrier" class="ul-tri__count">{{ aTrier > 99 ? '99+' : aTrier }}</span>
-      </button>
+      </a>
 
       <!-- Formulaires -->
       <div class="ul-forms" [class.ul-forms--open]="formsOpen">
@@ -32,38 +32,38 @@
           </div>
           <div class="ul-forms__body">
             <div class="ul-forms__group-label ul-forms__group-label--first">Développement des collections</div>
-            <button class="ul-forms__item" (click)="ouvrirFormulaire('/usager/nouvel-achat')">
+            <a class="ul-forms__item" routerLink="/usager/nouvel-achat" (click)="formsOpen = false">
               <span class="ul-forms__item-icon ul-forms__item-icon--achat"><i class="bi bi-cart-plus"></i></span>
               <span class="ul-forms__item-label">{{ 'header.nouvel-achat' | translate }}</span>
               <i class="bi bi-chevron-right ul-forms__item-arrow"></i>
-            </button>
-            <button class="ul-forms__item" (click)="ouvrirFormulaire('/usager/nouvel-abonnement')">
+            </a>
+            <a class="ul-forms__item" routerLink="/usager/nouvel-abonnement" (click)="formsOpen = false">
               <span class="ul-forms__item-icon ul-forms__item-icon--abonnement"><i class="bi bi-newspaper"></i></span>
               <span class="ul-forms__item-label">{{ 'header.nouvel-abonnement' | translate }}</span>
               <i class="bi bi-chevron-right ul-forms__item-arrow"></i>
-            </button>
-            <button class="ul-forms__item" (click)="ouvrirFormulaire('/usager/modification-ccol')">
+            </a>
+            <a class="ul-forms__item" routerLink="/usager/modification-ccol" (click)="formsOpen = false">
               <span class="ul-forms__item-icon ul-forms__item-icon--ccol"><i class="bi bi-pencil-square"></i></span>
               <span class="ul-forms__item-label">{{ 'header.modification-ccol' | translate }}</span>
               <i class="bi bi-chevron-right ul-forms__item-arrow"></i>
-            </button>
+            </a>
 
             <div class="ul-forms__group-label">Acquisitions pour les usagers</div>
-            <button class="ul-forms__item" (click)="ouvrirFormulaire('/usager/requete-accessibilite')">
+            <a class="ul-forms__item" routerLink="/usager/requete-accessibilite" (click)="formsOpen = false">
               <span class="ul-forms__item-icon ul-forms__item-icon--accessibilite"><i class="bi bi-universal-access"></i></span>
               <span class="ul-forms__item-label">{{ 'header.accessibilite' | translate }}</span>
               <i class="bi bi-chevron-right ul-forms__item-arrow"></i>
-            </button>
-            <button class="ul-forms__item" (click)="ouvrirFormulaire('/usager/suggestion-bib')">
+            </a>
+            <a class="ul-forms__item" routerLink="/usager/suggestion-bib" (click)="formsOpen = false">
               <span class="ul-forms__item-icon ul-forms__item-icon--suggest"><i class="bi bi-lightbulb"></i></span>
               <span class="ul-forms__item-label">{{ 'header.suggestion' | translate }}</span>
               <i class="bi bi-chevron-right ul-forms__item-arrow"></i>
-            </button>
-            <button class="ul-forms__item" (click)="ouvrirFormulaire('/usager/peb-tipasa-numerique')">
+            </a>
+            <a class="ul-forms__item" routerLink="/usager/peb-tipasa-numerique" (click)="formsOpen = false">
               <span class="ul-forms__item-icon ul-forms__item-icon--peb"><i class="bi bi-share"></i></span>
               <span class="ul-forms__item-label">{{ 'header.peb-tipasa' | translate }}</span>
               <i class="bi bi-chevron-right ul-forms__item-arrow"></i>
-            </button>
+            </a>
           </div>
         </div>
       </div>
@@ -88,21 +88,21 @@
             </div>
           </div>
           <div class="ul-user__body">
-            <button *ngIf="authService.isAdmin || authService.isTdm || authService.isEmploye || authService.isTechDoc" class="ul-user__item" (click)="retourGestion()">
+            <a *ngIf="authService.isAdmin || authService.isTdm || authService.isEmploye || authService.isTechDoc" class="ul-user__item" routerLink="/accueil" (click)="userOpen = false">
               <i class="bi bi-speedometer2 ul-user__item-icon"></i>
               <span>{{ 'user-layout.espace-gestion' | translate }}</span>
               <i class="bi bi-chevron-right ul-user__item-arrow"></i>
-            </button>
-            <button class="ul-user__item" (click)="nouvelleDemande()">
+            </a>
+            <a class="ul-user__item" routerLink="/usager" (click)="userOpen = false">
               <i class="bi bi-file-earmark-plus ul-user__item-icon"></i>
               <span>{{ 'user-layout.ajouter-demande' | translate }}</span>
               <i class="bi bi-chevron-right ul-user__item-arrow"></i>
-            </button>
-            <button class="ul-user__item" (click)="mesDemandes()">
+            </a>
+            <a class="ul-user__item" routerLink="/usager/profil" (click)="userOpen = false">
               <i class="bi bi-clock-history ul-user__item-icon"></i>
               <span>Mes demandes</span>
               <i class="bi bi-chevron-right ul-user__item-arrow"></i>
-            </button>
+            </a>
             <!-- Aperçu « Voir comme » (Admin / SuperAdmin) -->
             <ng-container *ngIf="authService.peutVoirComme">
               <div class="apercu-menu__titre">{{ 'apercu.voir-comme' | translate }}</div>

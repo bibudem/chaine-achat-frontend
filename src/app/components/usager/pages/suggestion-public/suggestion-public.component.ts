@@ -6,7 +6,8 @@ import { take } from 'rxjs/operators';
 import { ReponsesService } from '../../../../services/reponses.service';
 import { BibliothequesService } from '../../../../services/bibliotheques.service';
 import { AuthService } from '../../../../services/auth.service';
-import { STATUTS_BIBLIOTHEQUE_SUGGESTION, TYPES_DOCUMENT_SUGGESTION, categorieDepuisTypeDocument, typeDocumentDeSuggestion } from '../../../../lib/ListeChoixOptions';
+import { STATUTS_BIBLIOTHEQUE_SUGGESTION, TYPES_DOCUMENT_SUGGESTION, categorieDepuisTypeDocument, typeDocumentDeSuggestion,
+         STATUT_SUGGESTION_RECUE, RAISON_REFUS_AUTRES } from '../../../../lib/ListeChoixOptions';
 import { IDENTIFIANT_MAX, nettoyerIdentifiant } from '../../../../lib/IdentifiantDocument';
 
 /** Refuse un texte composé uniquement d'espaces (le backend le traiterait comme vide). */
@@ -34,10 +35,25 @@ export class SuggestionPublicComponent implements OnInit {
   triMode = false;
   /** Avis de tri (Oui/Non) de l'équipe TechDoc, rappelé dans la section « TechDoc Tri » : un
    *  refus n'empêche pas de compléter ni de soumettre — la décision finale revient aux ACQ. */
-  avisTri: { statut: 'accepte' | 'refuse'; par: string | null; date: string | null } | null = null;
+  avisTri: { statut: 'accepte' | 'refuse'; raison: string | null; par: string | null; date: string | null } | null = null;
   /** Suggestion publique ouverte par un autre rôle que l'équipe de tri ou un Admin : lecture
    *  seule (le backend refuse aussi la modification, voir patchReponses). */
   get lectureSeule(): boolean { return this.triMode && !this.authService.canTrier; }
+  /** Champs obligatoires seulement quand la demande est soumise aux ACQ (marqués « (*) » en
+   *  gris en brouillon), comme les autres formulaires. */
+  get exigeTousLesChamps(): boolean {
+    return this.form?.get('statut_bibliotheque')?.value === 'Soumettre aux ACQ';
+  }
+  private readonly CHAMPS_REQUIS = [
+    'priorite_demande', 'usager_nom', 'statut', 'usager_faculte', 'bibliotheque',
+    'bibliothecaire_disciplinaire', 'titre_document', 'type_document', 'auteur',
+  ];
+
+  /** Refus « Autres » : le commentaire pour les ACQ précise la raison et devient obligatoire. */
+  get commentaireTriObligatoire(): boolean {
+    return this.avisTri?.statut === 'refuse' && this.avisTri.raison === RAISON_REFUS_AUTRES;
+  }
+
   /** Section « TechDoc Tri » : modifiable par l'équipe de tri seulement. */
   get peutSuiviTri(): boolean { return this.authService.canSuiviTri; }
   private demandeurOrigine: { nom: string; courriel: string } | null = null;
@@ -117,17 +133,18 @@ export class SuggestionPublicComponent implements OnInit {
       nom:                          [{ value: nom, disabled: true },      Validators.required],
       courriel:                     [{ value: courriel, disabled: true }, [Validators.required, Validators.email]],
       copieCourriel:                [true],
-      priorite_demande:             ['Urgent', Validators.required],
-      usager_nom:                   ['',       Validators.required],
-      statut:                       [statut,   Validators.required],
-      usager_faculte:               ['',       Validators.required],
-      bibliotheque:                 ['',       Validators.required],
-      bibliothecaire_disciplinaire: ['',        [Validators.required, Validators.email]],
-      titre_document:               ['', Validators.required],
+      // Obligatoires à la soumission aux ACQ seulement : voir appliquerValidationConditionnelle.
+      priorite_demande:             ['Urgent'],
+      usager_nom:                   [''],
+      statut:                       [statut],
+      usager_faculte:               [''],
+      bibliotheque:                 [''],
+      bibliothecaire_disciplinaire: ['', Validators.email],
+      titre_document:               [''],
       sous_titre:                   [''],
-      type_document:                ['', Validators.required],
+      type_document:                [''],
       edition:                      [''],
-      auteur:                       ['', Validators.required],
+      auteur:                       [''],
       editeur:                      [''],
       date_publication:             [''],
       source_information:           ['', Validators.pattern('https?://.+')],
@@ -167,6 +184,9 @@ export class SuggestionPublicComponent implements OnInit {
       toggle('reserve_cours_enseignant');
     });
 
+    this.form.get('statut_bibliotheque')!.valueChanges.subscribe(() => this.appliquerValidationConditionnelle());
+    this.appliquerValidationConditionnelle();
+
     this.route.queryParams.pipe(take(1)).subscribe(params => {
       this.triMode = params['tri'] === '1' && !!params['id'];
       if (params['id']) {
@@ -186,11 +206,14 @@ export class SuggestionPublicComponent implements OnInit {
           return;
         }
         if (row.tri_statut === 'accepte' || row.tri_statut === 'refuse') {
-          this.avisTri = { statut: row.tri_statut, par: row.tri_par_nom || row.tri_par || null, date: row.tri_date ?? null };
+          this.avisTri = {
+            statut: row.tri_statut, raison: row.tri_raison_refus ?? null,
+            par: row.tri_par_nom || row.tri_par || null, date: row.tri_date ?? null,
+          };
           const ctrl = this.form.get('tri_commentaire')!;
           ctrl.setValue(row.tri_commentaire ?? '');
-          // Refus : le commentaire reste obligatoire (même règle qu'à la décision de tri).
-          if (row.tri_statut === 'refuse') {
+          // Refus « Autres » : le commentaire reste obligatoire (même règle qu'à la décision de tri).
+          if (this.commentaireTriObligatoire) {
             ctrl.setValidators([Validators.required, Validators.maxLength(2000), espacesSeulsInterdits]);
             ctrl.updateValueAndValidity();
           }
@@ -207,7 +230,9 @@ export class SuggestionPublicComponent implements OnInit {
           statut:                       d.usager_statut,
           usager_faculte:               d.usager_faculte,
           bibliotheque:                 d.bibliotheque,
-          priorite_demande:             d.priorite_demande,
+          // Suggestion publique pas encore complétée : priorité Urgent (le site Web envoie Régulier).
+          priorite_demande:             this.triMode && d.statut_bibliotheque === STATUT_SUGGESTION_RECUE
+                                          ? 'Urgent' : d.priorite_demande,
           bibliothecaire_disciplinaire: d.bibliothecaire_disciplinaire,
           titre_document:               d.titre_document,
           sous_titre:                   d.sous_titre,
@@ -237,8 +262,21 @@ export class SuggestionPublicComponent implements OnInit {
     });
   }
 
-  /** Date de publication OU source d'information : l'une des deux suffit (comme le formulaire du site Web). */
+  private appliquerValidationConditionnelle(): void {
+    const exige = this.exigeTousLesChamps;
+    for (const nom of this.CHAMPS_REQUIS) {
+      const ctrl = this.form.get(nom)!;
+      const base = nom === 'bibliothecaire_disciplinaire' ? [Validators.email] : [];
+      ctrl.setValidators(exige ? [Validators.required, ...base] : base);
+      ctrl.updateValueAndValidity({ emitEvent: false });
+    }
+    this.form.updateValueAndValidity({ emitEvent: false });
+  }
+
+  /** Date de publication OU source d'information : l'une des deux suffit (comme le formulaire du
+   *  site Web), exigée à la soumission aux ACQ. */
   private anneeOuSourceValidator(group: AbstractControl): ValidationErrors | null {
+    if (group.get('statut_bibliotheque')?.value !== 'Soumettre aux ACQ') return null;
     const date   = group.get('date_publication')?.value;
     const source = group.get('source_information')?.value;
     return date || source ? null : { anneeOuSourceRequis: true };

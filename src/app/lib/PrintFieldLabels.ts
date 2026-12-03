@@ -37,7 +37,7 @@ export const PRINT_FIELD_LABELS: Record<string, string> = {
   exemplaire_electronique_detenu: 'Exemplaire électronique détenu',
   fournisseur_contacte_sans_succes: 'Fournisseur contacté',
   verification_caeb: 'Vérification CAEB', verification_sqla: 'Vérification SQLA', verification_emma: 'Vérification EMMA',
-  note_commentaire: 'Note / Commentaire', note_usager: 'Note usager',
+  note_commentaire: 'Note / Commentaire', note_usager: "Notes de l'usager",
   projet_special: 'Projet spécial', id_ressource: 'ID ressource', format_electronique: 'Format électronique',
   acq_responsable_courriel: 'Responsable ACQ (courriel)',
   acq_numerisation_recommandee: 'Numérisation recommandée (ACQ)', acq_date_demande_editeur: 'Date demande éditeur (ACQ)',

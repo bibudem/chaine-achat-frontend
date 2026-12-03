@@ -116,7 +116,8 @@
                     </div>
                   </td>
                   <td class="ts-col-commentaire">
-                    <div class="ts-clamp" [title]="s.tri_commentaire || ''">{{ s.tri_commentaire || '—' }}</div>
+                    <div class="ts-raison" *ngIf="s.tri_statut === 'refuse' && s.tri_raison_refus">{{ s.tri_raison_refus }}</div>
+                    <div class="ts-clamp" [title]="s.tri_commentaire || ''">{{ s.tri_commentaire || (s.tri_raison_refus ? '' : '—') }}</div>
                   </td>
                   <td class="ts-col-actions">
                     <div class="ts-actions">
@@ -141,8 +142,14 @@
                          commentaire regroupés dans la même carte (voir item-formulaire.component.ts,
                          même champ techdoc_tri_notes, repris
                          automatiquement si la suggestion est ensuite matérialisée en item). -->
-                    <ng-container *ngIf="s.tri_statut === 'a_trier' && decisions[s.id] as d">
-                    <div class="ts-decision-card">
+                    <ng-container *ngIf="decisions[s.id] as d">
+                    <!-- Avis déjà rendu, suggestion pas encore soumise : il peut être modifié -->
+                    <div class="ts-modifier-avis" *ngIf="!d.modification && peutModifierAvis(s)">
+                      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="modifierAvis(s)">
+                        <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>{{ 'tri-suggestions-page.btn-modifier-avis' | translate }}
+                      </button>
+                    </div>
+                    <div class="ts-decision-card" *ngIf="s.tri_statut === 'a_trier' || d.modification">
                       <fieldset class="ts-decision__choice">
                         <legend>{{ 'tri-suggestions-page.decision-legend' | translate }}</legend>
                         <div class="form-check form-check-inline">
@@ -157,36 +164,55 @@
                         </div>
                       </fieldset>
 
+                      <!-- Raison du refus (obligatoire pour un Non) -->
+                      <div *ngIf="d.choix === 'refuse'" class="ts-decision__raison">
+                        <label class="form-label" [for]="'raison-' + s.id">
+                          {{ 'tri-suggestions-page.raison-label' | translate }} <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" [id]="'raison-' + s.id" [(ngModel)]="d.raison" [disabled]="d.envoiEnCours">
+                          <option value="">{{ 'forms-usager.selectionner' | translate }}</option>
+                          <option *ngFor="let r of raisonsRefus" [value]="r">{{ r }}</option>
+                        </select>
+                      </div>
+
                       <div class="ts-techdoc-row">
                         <div class="ts-techdoc-notes">
                           <label class="form-label" [for]="'techdoc-notes-' + s.id">{{ 'item-formulaire.techdoc-tri-notes' | translate }}</label>
                           <textarea class="form-control" rows="2" [id]="'techdoc-notes-' + s.id"
                                     [(ngModel)]="d.techdocTriNotes" [disabled]="d.envoiEnCours || !peutSuiviTri"></textarea>
+                          <small *ngIf="!peutSuiviTri" class="ts-hint">{{ 'tri-suggestions-page.notes-lecture-seule' | translate }}</small>
                         </div>
                       </div>
 
                       <div *ngIf="d.choix" class="ts-decision__comment">
                         <label class="form-label" [for]="'commentaire-' + s.id">
                           {{ 'tri-suggestions-page.commentaire-label' | translate }}
-                          <span *ngIf="d.choix === 'refuse'" class="text-danger">*</span>
-                          <span *ngIf="d.choix === 'accepte'" class="ts-muted">{{ 'tri-suggestions-page.commentaire-facultatif' | translate }}</span>
+                          <span *ngIf="commentaireObligatoire(d)" class="text-danger">*</span>
+                          <span *ngIf="!commentaireObligatoire(d)" class="ts-muted">{{ 'tri-suggestions-page.commentaire-facultatif' | translate }}</span>
                         </label>
                         <textarea class="form-control" rows="3" maxlength="2000" [id]="'commentaire-' + s.id"
                                   [name]="'commentaire-' + s.id" [(ngModel)]="d.commentaire" [disabled]="d.envoiEnCours"
-                                  [placeholder]="(d.choix === 'refuse' ? 'tri-suggestions-page.commentaire-placeholder-refuse' : 'tri-suggestions-page.commentaire-placeholder-accepte') | translate"></textarea>
-                        <p class="ts-hint">
-                          {{ (d.choix === 'accepte' ? 'tri-suggestions-page.hint-accepte' : 'tri-suggestions-page.hint-refuse') | translate }}
+                                  [placeholder]="'tri-suggestions-page.commentaire-placeholder' | translate"></textarea>
+                        <!-- Ce qui suit la décision : note d'information sous le commentaire -->
+                        <p class="ts-decision__info" [class.ts-decision__info--refuse]="d.choix === 'refuse'">
+                          <i class="bi bi-info-circle" aria-hidden="true"></i>
+                          <span>{{ (d.choix === 'accepte' ? 'tri-suggestions-page.hint-accepte' : 'tri-suggestions-page.hint-refuse') | translate }}</span>
                         </p>
                       </div>
 
                       <div *ngIf="d.erreur" class="text-danger small mt-2">{{ d.erreur }}</div>
 
-                      <div class="ts-decision__actions" *ngIf="d.choix">
-                        <button type="button" class="btn btn-sm"
+                      <div class="ts-decision__actions" *ngIf="d.choix || d.modification">
+                        <button *ngIf="d.choix" type="button" class="btn btn-sm"
                                 [ngClass]="d.choix === 'accepte' ? 'btn-success' : 'btn-danger'"
                                 [disabled]="d.envoiEnCours" (click)="confirmer(s)">
                           <span *ngIf="d.envoiEnCours" class="spinner-border spinner-border-sm me-1"></span>
-                          {{ (d.choix === 'accepte' ? 'tri-suggestions-page.btn-accepter' : 'tri-suggestions-page.btn-refuser') | translate }}
+                          {{ (d.modification ? 'tri-suggestions-page.btn-enregistrer-avis'
+                              : d.choix === 'accepte' ? 'tri-suggestions-page.btn-accepter' : 'tri-suggestions-page.btn-refuser') | translate }}
+                        </button>
+                        <button *ngIf="d.modification" type="button" class="btn btn-sm btn-outline-secondary ms-2"
+                                [disabled]="d.envoiEnCours" (click)="annulerModification(s)">
+                          {{ 'tri-suggestions-page.btn-annuler' | translate }}
                         </button>
                       </div>
                     </div>

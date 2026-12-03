@@ -51,6 +51,7 @@ export interface Item {
    *  directement en interne. */
   tri_statut?:      'accepte' | 'refuse' | null;
   tri_commentaire?: string | null;
+  tri_raison_refus?: string | null;
   tri_par?:         string | null;
   tri_par_nom?:     string | null;
   tri_date?:        string | null;

@@ -59,7 +59,7 @@ export const FIELD_LABELS: Record<string, string> = {
   date_requise_cours: 'Date requise (cours)',
   aviser_reservation: 'Aviser à la réservation',
   aviser_reception: 'Aviser à la réception',
-  note_usager: 'Note usager',
+  note_usager: "Notes et commentaires de l'usager",
   note_commentaire: 'Note / Commentaire',
   note_acq: 'Note de la bibliothèque',
   statut_bibliotheque: 'Statut de la demande',

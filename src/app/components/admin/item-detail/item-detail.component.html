@@ -813,6 +813,12 @@
                   <span class="itd-field__value">{{ item.tri_date | date:'yyyy-MM-dd HH:mm' }}</span>
                 </div>
               </div>
+              <div class="col-12" *ngIf="item.tri_statut === 'refuse' && item.tri_raison_refus">
+                <div class="itd-field">
+                  <span class="itd-field__label">{{ 'tri-suggestions-page.raison-label' | translate }}</span>
+                  <span class="itd-field__value">{{ item.tri_raison_refus }}</span>
+                </div>
+              </div>
               <div class="col-12" *ngIf="item.tri_commentaire">
                 <div class="itd-field">
                   <span class="itd-field__label">{{ 'item-detail.tri-commentaire' | translate }}</span>

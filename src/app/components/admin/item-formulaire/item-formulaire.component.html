@@ -245,8 +245,9 @@
         <!-- Section : Support et accès -->
         <div class="row" *ngIf="selectedFormulaireType && itemForm.get('format_support')?.value">
 
+          <!-- Localisation : imprimé ; pas pour une suggestion d'achat de monographie -->
           <div class="col-md"
-               *ngIf="itemForm.get('format_support')?.value && itemForm.get('format_support')?.value == FORMATS.imprime">
+               *ngIf="itemForm.get('format_support')?.value == FORMATS.imprime && !localisationSansObjet">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.localisation' | translate }}</label>
               <input type="text" class="form-control" formControlName="localisation_emplacement">
@@ -1396,6 +1397,9 @@
                 <label class="form-label">{{ 'item-detail.tri-date' | translate }}</label>
                 <div>{{ i.tri_date | date:'d MMM y, HH:mm' }}</div>
               </div>
+            </div>
+            <div class="col-12" *ngIf="i.tri_statut === 'refuse' && i.tri_raison_refus">
+              <span class="fw-semibold">{{ 'tri-suggestions-page.raison-label' | translate }} :</span> {{ i.tri_raison_refus }}
             </div>
             <div class="col-12" *ngIf="i.tri_commentaire">
               <div class="mb-3">

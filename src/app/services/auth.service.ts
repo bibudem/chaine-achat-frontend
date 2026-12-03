@@ -91,7 +91,7 @@ export const SIMULATED_PROFILES: SimulatedProfile[] = [
     courriel:    'techdoc@umontreal.ca',
     groupe:      'TechDocTri',
     label:       'TechDocTri',
-    subtitle:    'Équipe de tri des suggestions publiques',
+    subtitle:    "Équipe de tri des suggestions d'achats usagers",
     description: "Tri des suggestions de la communauté UdeM, historique de l'équipe et formulaires de demande",
     icon:        'bi-funnel-fill',
   },

@@ -125,7 +125,7 @@
                 <span *ngIf="reponse.tri_statut === 'a_trier'" class="rl-tri-attente">
                   <i class="bi bi-hourglass-split"></i> {{ 'reponses.badge-tri-attente' | translate }}
                 </span>
-                <span *ngIf="reponse.tri_statut === 'refuse'" class="rl-tri-refuse" [title]="reponse.tri_commentaire || ''">
+                <span *ngIf="reponse.tri_statut === 'refuse'" class="rl-tri-refuse" [title]="reponse.tri_raison_refus || reponse.tri_commentaire || ''">
                   <i class="bi bi-x-octagon-fill"></i> {{ 'reponses.badge-tri-refusee' | translate }}
                 </span>
                 <div *ngIf="reponse.suivi_acq" class="rl-suivi-text" [title]="reponse.suivi_acq">
@@ -271,6 +271,7 @@
                     <strong>{{ 'reponses.tri-refusee-titre' | translate }}</strong>
                     <ng-container *ngIf="expandedReponse.tri_par_nom"> — {{ 'reponses.tri-refusee-par' | translate: { nom: expandedReponse.tri_par_nom } }}</ng-container>
                     <ng-container *ngIf="expandedReponse.tri_date"> {{ 'reponses.tri-refusee-le' | translate: { date: formatDateTime(expandedReponse.tri_date) } }}</ng-container>.
+                    <div *ngIf="expandedReponse.tri_statut === 'refuse' && expandedReponse.tri_raison_refus" class="mt-1">{{ 'tri-suggestions-page.raison-label' | translate }} : {{ expandedReponse.tri_raison_refus }}</div>
                     <div *ngIf="expandedReponse.tri_commentaire" class="fst-italic mt-1">« {{ expandedReponse.tri_commentaire }} »</div>
                   </span>
                 </div>

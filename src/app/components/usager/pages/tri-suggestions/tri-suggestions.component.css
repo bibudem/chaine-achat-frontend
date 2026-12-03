@@ -220,6 +220,17 @@
 .ts-techdoc-notes .form-label { font-size: var(--typo-label); font-weight: 600; color: #374151; margin-bottom: .35rem; }
 
 .ts-decision__comment { margin-top: .9rem; }
+/* Contenu déplié : texte sur plusieurs lignes (les cellules du tableau sont tronquées) */
+.ts-decision-row td { white-space: normal; }
+.ts-decision__info {
+  display: flex; align-items: flex-start; gap: .45rem;
+  margin: .6rem 0 0; padding: .55rem .75rem;
+  background: #f8fafc; border-left: 3px solid #93c5fd; border-radius: 6px;
+  font-size: .78rem; line-height: 1.45; color: #475569;
+}
+.ts-decision__info i { margin-top: .1rem; color: #3a6ea5; flex-shrink: 0; }
+.ts-decision__info--refuse { border-left-color: #fca5a5; }
+.ts-decision__info--refuse i { color: #b91c1c; }
 .ts-decision__comment .form-label { font-size: var(--typo-label); font-weight: 600; color: #374151; }
 .ts-decision__actions { margin-top: .9rem; display: flex; justify-content: flex-end; }
 
@@ -235,3 +246,9 @@
   .ts-details__grid { grid-template-columns: 1fr; }
   .ts-details__grid dt { border-bottom: none; padding-bottom: 0; color: #94a3b8; font-size: var(--typo-label); text-transform: uppercase; letter-spacing: .04em; }
 }
+
+/* Raison d'un refus (colonne Commentaire et carte de décision) */
+.ts-raison { font-weight: 600; font-size: .8rem; color: #b91c1c; margin-bottom: 2px; }
+.ts-decision__raison { margin-top: .75rem; max-width: 420px; }
+/* Modification d'un avis déjà rendu */
+.ts-modifier-avis { margin-bottom: .75rem; }

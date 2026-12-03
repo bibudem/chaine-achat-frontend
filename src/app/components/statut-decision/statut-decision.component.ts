@@ -419,6 +419,7 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
       // ReponsesModel.findById), simple passthrough.
       tri_statut:                     r.tri_statut,
       tri_commentaire:                r.tri_commentaire,
+      tri_raison_refus:               r.tri_raison_refus,
       tri_par:                        r.tri_par,
       tri_par_nom:                    r.tri_par_nom,
       tri_date:                       r.tri_date,

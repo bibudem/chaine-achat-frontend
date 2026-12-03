@@ -237,7 +237,7 @@ export class SuggestionEmbedComponent implements OnInit, AfterViewInit, OnDestro
       usager_courriel:              v.courriel,
       // Priorité, bibliothèque cible et bibliothécaire disciplinaire : non demandés au grand
       // public dans le formulaire de référence — assignés par les ACQ à la révision interne.
-      priorite_demande:             'Régulier',
+      priorite_demande:             'Urgent',
       bibliotheque:                 null,
       bibliothecaire_disciplinaire: null,
       // Type de document de l'usager conservé tel quel ; la Catégorie des ACQ en est préremplie.

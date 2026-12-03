@@ -50,11 +50,6 @@ export class UserLayoutComponent implements OnInit {
     });
   }
 
-  triSuggestions(): void {
-    this.userOpen = false;
-    this.router.navigate(['/usager/tri']);
-  }
-
   toggleUser(event: Event): void {
     event.stopPropagation();
     this.userOpen  = !this.userOpen;
@@ -67,35 +62,10 @@ export class UserLayoutComponent implements OnInit {
     this.userOpen  = false;
   }
 
-  /** Navigation directe (pas de nouvel onglet) — on est déjà dans l'espace usager, pas de
-   *  travail en cours à préserver dans un autre onglet contrairement au header admin. */
-  ouvrirFormulaire(chemin: string): void {
-    this.formsOpen = false;
-    this.router.navigate([chemin]);
-  }
-
   @HostListener('document:click')
   onDocumentClick(): void {
     this.userOpen  = false;
     this.formsOpen = false;
-  }
-
-  mesDemandes(): void {
-    this.userOpen = false;
-    this.router.navigate(['/usager/profil']);
-  }
-
-  nouvelleDemande(): void {
-    this.userOpen = false;
-    this.router.navigate(['/usager']);
-  }
-
-  /** Admin/TDM/Employé/TechDoc — accès à l'interface de gestion (en lecture seule pour
-   *  Employé/TechDoc, voir canEdit/EditGuard) — voir header.component.ts,
-   *  accederEspaceUsager : simple navigation, la session reste la même. */
-  retourGestion(): void {
-    this.userOpen = false;
-    this.router.navigate(['/accueil']);
   }
 
   switchLanguage(lang: string): void {

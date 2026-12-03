@@ -151,6 +151,20 @@ export const LISTE_PLATEFORMES_PEB: readonly string[] = [PLATEFORMES_PEB.gobi, P
 /** Bibliothèque des demandes PEB numérique (Configuration > Bibliothèques). */
 export const BIBLIOTHEQUE_PEB = 'Prêt entre bibliothèques';
 
+/** Raisons d'un avis de refus au tri des suggestions (même liste côté backend, controllers/
+ *  reponses.js) ; pour « Autres », le commentaire précise la raison et devient obligatoire. */
+export const RAISON_REFUS_AUTRES = 'Autres';
+export const RAISONS_REFUS_TRI: readonly string[] = [
+  "Catégorie d'usagers : non admissible",
+  "Le montant de l'achat excède 500$",
+  "Document détenu à l'UdeM",
+  "Non disponible pour l'achat",
+  RAISON_REFUS_AUTRES,
+];
+
+/** Fonds proposé par défaut pour une suggestion d'achat (formulaire admin de l'item). */
+export const FONDS_SUGGESTION_DEFAUT = 'MO-094';
+
 export function creationNoticeParDefaut(format: string | null | undefined): boolean {
   return format !== FORMATS.electronique;
 }

@@ -305,3 +305,7 @@
   line-height: 18px;
   text-align: center;
 }
+
+/* Liens (<a>) du menu Formulaires, du menu du profil et du tri : ouverture dans un nouvel
+   onglet possible (clic droit, Ctrl+clic) */
+a.ul-forms__item, a.ul-user__item, a.ul-forms__btn { text-decoration: none; color: inherit; }

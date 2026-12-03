@@ -79,15 +79,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.userOpen  = false;
   }
 
-  ouvrirFormulaire(chemin: string): void {
-    // Sans noopener/noreferrer : ce sont des liens internes (même origine) — les flags
-    // noopener/noreferrer empêchent le nouvel onglet d'hériter du sessionStorage de la
-    // session courante (authentification simulée), ce qui forçait à se reconnecter dans
-    // l'onglet du formulaire même si on était déjà connecté côté admin.
-    window.open(chemin, '_blank');
-    this.formsOpen = false;
-  }
-
   toggleUser(event: Event): void {
     event.stopPropagation();
     this.userOpen  = !this.userOpen;
@@ -152,19 +143,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
       overlay?.classList.toggle('active', isOpen);
       document.body.classList.toggle('sidebar-open', isOpen);
     }
-  }
-
-  mesDemandes(): void {
-    this.userOpen = false;
-    this.router.navigate(['/usager/profil']);
-  }
-
-  /** Admin/TDM/Employé/TechDoc → bascule vers l'espace de dépôt des demandes (portail usager)
-   *  sans perdre la session : UserGuard les autorise déjà sur /usager/**, il s'agit d'une
-   *  simple navigation, pas d'une reconnexion. */
-  accederEspaceUsager(): void {
-    this.userOpen = false;
-    this.router.navigate(['/usager']);
   }
 
   logout(): void {

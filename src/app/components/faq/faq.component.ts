@@ -98,7 +98,7 @@ export class FaqComponent {
       answer: '', open: false, roles: ADMINS
     },
     {
-      question: 'Puis-je superviser le tri des suggestions publiques ?',
+      question: "Puis-je superviser le tri des suggestions d'achats usagers ?",
       answerHtml: `Oui. La page <strong>Tri des suggestions</strong> du portail (<a href="/usager/tri">/usager/tri</a>) vous est accessible, comme à l'équipe TechDoc. Vous y voyez les suggestions de la communauté UdeM en attente de tri ainsi que l'historique des décisions, et pouvez trier vous-même une suggestion au besoin.
         <br><br>Une suggestion n'apparaît dans vos demandes qu'une fois acceptée par TechDoc, complétée puis <strong>soumise aux ACQ</strong>.`,
       answer: '', open: false, roles: ADMINS
@@ -110,7 +110,7 @@ export class FaqComponent {
       answerHtml: `Dans <strong>Configuration → Utilisateurs</strong>, cliquez sur <strong>Nouvel usager</strong>, saisissez son <strong>courriel UdeM</strong> et choisissez son rôle :
         <ul ${UL}>
           <li><strong>Employé</strong> : personnel des bibliothèques (formulaires, Mes demandes)</li>
-          <li><strong>TechDoc</strong> : tri des suggestions publiques, en plus des formulaires</li>
+          <li><strong>TechDoc</strong> : tri des suggestions d'achats usagers, en plus des formulaires</li>
           <li><strong>TDM</strong> : création de notices pour les items qui lui sont transmis</li>
           <li><strong>Admin</strong> : Service des acquisitions (traitement, import, configuration)</li>
           <li><strong>SuperAdmin</strong> : Admin, plus la gestion des utilisateurs</li>

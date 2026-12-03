@@ -87,7 +87,7 @@
           <i class="fas fa-user"></i>{{ 'forms-usager.section-identification' | translate }}
         </h2>
         <div class="row g-3">
-          <div class="col-md-5">
+          <div class="col-md-4">
             <label class="form-label required">{{ 'forms-usager.nom' | translate }}</label>
             <input type="text" formControlName="nom" class="form-control"
                    [class.is-invalid]="voirErreur('nom')"
@@ -98,7 +98,7 @@
             <small class="form-text">{{ 'forms-usager.nom-hint' | translate }}</small>
           </div>
 
-          <div class="col-md-5">
+          <div class="col-md-4">
             <label class="form-label required">{{ 'forms-usager.courriel' | translate }}</label>
             <input type="email" formControlName="courriel" class="form-control"
                    [class.is-invalid]="voirErreur('courriel')"
@@ -109,8 +109,9 @@
             <small class="form-text">{{ 'forms-usager.courriel-hint' | translate }}</small>
           </div>
 
-          <div class="col-md-2">
-            <label class="form-label required">{{ 'forms-usager.priorite' | translate }}</label>
+          <!-- Même largeur que dans les autres formulaires : libellé et (*) sur une ligne -->
+          <div class="col-md-4">
+            <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'forms-usager.priorite' | translate }}</label>
             <select formControlName="priorite_demande" class="form-select priorite-select"
                     [ngClass]="{
                       'priorite--regulier':    form.get('priorite_demande')?.value === 'Régulier',
@@ -133,7 +134,7 @@
         </h2>
         <div class="row g-3">
           <div class="col-md-4">
-            <label class="form-label required">{{ 'form-suggestion.nom-usager' | translate }}</label>
+            <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'form-suggestion.nom-usager' | translate }}</label>
             <input type="text" formControlName="usager_nom" class="form-control"
                    [class.is-invalid]="voirErreur('usager_nom')"
                    [placeholder]="'form-suggestion.nom-usager-placeholder' | translate">
@@ -154,7 +155,7 @@
           </div>
 
           <div class="col-md-4">
-            <label class="form-label required">{{ 'form-suggestion.categorie-usager' | translate }}</label>
+            <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'form-suggestion.categorie-usager' | translate }}</label>
             <select formControlName="statut" class="form-select"
                     [class.is-invalid]="voirErreur('statut')">
               <option value="">{{ 'forms-usager.selectionner' | translate }}</option>
@@ -173,7 +174,7 @@
           </div>
 
           <div class="col-md-4">
-            <label class="form-label required">{{ 'form-suggestion.faculte' | translate }}</label>
+            <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'form-suggestion.faculte' | translate }}</label>
             <input type="text" formControlName="usager_faculte" class="form-control"
                    [class.is-invalid]="voirErreur('usager_faculte')"
                    [placeholder]="'form-suggestion.faculte-placeholder' | translate">
@@ -183,7 +184,7 @@
           </div>
 
           <div class="col-md-4">
-            <label class="form-label required">{{ 'forms-usager.bibliotheque' | translate }}</label>
+            <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'forms-usager.bibliotheque' | translate }}</label>
             <select formControlName="bibliotheque" class="form-select"
                     [class.is-invalid]="voirErreur('bibliotheque')">
               <option value="">{{ 'forms-usager.selectionner' | translate }}</option>
@@ -196,7 +197,7 @@
           </div>
 
           <div class="col-md-4">
-            <label class="form-label required">{{ 'form-suggestion.bibliothecaire-disc' | translate }}</label>
+            <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'form-suggestion.bibliothecaire-disc' | translate }}</label>
             <input type="email" formControlName="bibliothecaire_disciplinaire" class="form-control"
                    [class.is-invalid]="voirErreur('bibliothecaire_disciplinaire')"
                    placeholder="courriel@umontreal.ca">
@@ -216,7 +217,7 @@
         <div class="row g-3">
           <!-- Ligne 1 : titre, sous-titre -->
           <div class="col-md-6">
-            <label class="form-label required">{{ 'forms-usager.titre-document' | translate }}</label>
+            <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'forms-usager.titre-document' | translate }}</label>
             <input type="text" formControlName="titre_document" class="form-control"
                    [class.is-invalid]="voirErreur('titre_document')"
                    [placeholder]="'forms-usager.titre-placeholder' | translate">
@@ -233,7 +234,7 @@
 
           <!-- Ligne 2 : auteur, éditeur, ISBN / ISSN -->
           <div class="col-md-4">
-            <label class="form-label required">{{ 'form-suggestion.auteur-autrice' | translate }}</label>
+            <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'form-suggestion.auteur-autrice' | translate }}</label>
             <input type="text" formControlName="auteur" class="form-control"
                    [class.is-invalid]="voirErreur('auteur')"
                    [placeholder]="'form-suggestion.auteur-placeholder' | translate">
@@ -262,7 +263,7 @@
 
           <!-- Type de document et édition (comme le formulaire du site Web) -->
           <div class="col-md-6">
-            <label class="form-label required">{{ 'form-suggestion.type-document' | translate }}</label>
+            <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'form-suggestion.type-document' | translate }}</label>
             <select formControlName="type_document" class="form-select"
                     [class.is-invalid]="voirErreur('type_document')">
               <option value="">{{ 'forms-usager.selectionner' | translate }}</option>
@@ -282,7 +283,7 @@
           <!-- Ligne 3 : date de publication OU source d'information (l'une des deux suffit) -->
           <div class="col-md-6">
             <!-- Obligatoire tant que la source d'information est vide (l'une des deux suffit) -->
-            <label class="form-label" [class.required]="!form.get('source_information')?.value">{{ 'forms-usager.date-publication' | translate }}</label>
+            <label class="form-label" [class.required]="exigeTousLesChamps && !form.get('source_information')?.value" [class.requis-soumission]="!exigeTousLesChamps && !form.get('source_information')?.value">{{ 'forms-usager.date-publication' | translate }}</label>
             <input type="text" formControlName="date_publication" class="form-control"
                    [class.is-invalid]="submitted && form.hasError('anneeOuSourceRequis')"
                    [placeholder]="'forms-usager.date-placeholder' | translate">
@@ -290,7 +291,7 @@
 
           <div class="col-md-6">
             <!-- Obligatoire tant que la date de publication est vide (l'une des deux suffit) -->
-            <label class="form-label" [class.required]="!form.get('date_publication')?.value">{{ 'forms-usager.source-info' | translate }}</label>
+            <label class="form-label" [class.required]="exigeTousLesChamps && !form.get('date_publication')?.value" [class.requis-soumission]="!exigeTousLesChamps && !form.get('date_publication')?.value">{{ 'forms-usager.source-info' | translate }}</label>
             <input type="url" formControlName="source_information" class="form-control"
                    [class.is-invalid]="(voirErreur('source_information')) || (submitted && form.hasError('anneeOuSourceRequis'))"
                    placeholder="https://...">
@@ -409,6 +410,7 @@
               <div>
                 <strong>{{ (a.statut === 'refuse' ? 'item-detail.tri-refusee' : 'item-detail.tri-acceptee') | translate }}</strong>
                 <span *ngIf="a.par"> · {{ a.par }}</span><span *ngIf="a.date"> · {{ a.date | date:'d MMM y' }}</span>
+                <div *ngIf="a.raison" class="small mt-1">{{ 'tri-suggestions-page.raison-label' | translate }} : {{ a.raison }}</div>
               </div>
             </div>
           </div>
@@ -437,11 +439,12 @@
           <div class="col-md-6" *ngIf="avisTri">
             <label class="form-label" for="triCommentaire">
               {{ 'tri-suggestions-page.commentaire-label' | translate }}
-              <span *ngIf="avisTri.statut === 'refuse'" class="text-danger">*</span>
+              <span *ngIf="commentaireTriObligatoire" class="text-danger">*</span>
             </label>
             <textarea id="triCommentaire" formControlName="tri_commentaire" class="form-control" rows="4" maxlength="2000"
-                      [class.is-invalid]="voirErreur('tri_commentaire')"></textarea>
-            <div class="invalid-feedback">{{ 'tri-suggestions-page.erreur-commentaire-obligatoire' | translate }}</div>
+                      [class.is-invalid]="voirErreur('tri_commentaire')"
+                      [placeholder]="'tri-suggestions-page.commentaire-placeholder' | translate"></textarea>
+            <div class="invalid-feedback">{{ 'tri-suggestions-page.erreur-commentaire-autres' | translate }}</div>
           </div>
         </div>
       </div>

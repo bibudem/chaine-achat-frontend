@@ -163,6 +163,9 @@
                   </strong>
                   <span *ngIf="item?.tri_par_nom || item?.tri_par"> — {{ item?.tri_par_nom || item?.tri_par }}</span>
                   <span *ngIf="item?.tri_date"> · {{ item?.tri_date | date:'d MMM y, HH:mm' }}</span>
+                  <div class="sd-tri-decision__comment" *ngIf="item?.tri_statut === 'refuse' && item?.tri_raison_refus">
+                    {{ 'tri-suggestions-page.raison-label' | translate }} : {{ item?.tri_raison_refus }}
+                  </div>
                   <div class="sd-tri-decision__comment" *ngIf="item?.tri_commentaire">
                     Commentaire de l'équipe de tri : « {{ item?.tri_commentaire }} »
                   </div>
