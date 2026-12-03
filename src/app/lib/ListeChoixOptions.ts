@@ -165,6 +165,19 @@ export const RAISONS_REFUS_TRI: readonly string[] = [
 /** Fonds proposé par défaut pour une suggestion d'achat (formulaire admin de l'item). */
 export const FONDS_SUGGESTION_DEFAUT = 'MO-094';
 
+/** Page du formulaire de l'espace de dépôt (portail usager) pour un type de demande. */
+const ROUTES_FORMULAIRE_USAGER: Record<string, string> = {
+  'Nouvel achat unique':         '/usager/nouvel-achat',
+  'Nouvel abonnement':           '/usager/nouvel-abonnement',
+  'Modification et CCOL':        '/usager/modification-ccol',
+  'PEB Tipasa numérique':        '/usager/peb-tipasa-numerique',
+  'Requête ACQ Accessibilité':   '/usager/requete-accessibilite',
+  "Suggestion d'achat - Usager": '/usager/suggestion-bib',
+};
+export function routeFormulaireUsager(type: string | null | undefined): string {
+  return ROUTES_FORMULAIRE_USAGER[type ?? ''] ?? '/usager/demande';
+}
+
 export function creationNoticeParDefaut(format: string | null | undefined): boolean {
   return format !== FORMATS.electronique;
 }

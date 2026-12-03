@@ -4,7 +4,7 @@ import { forkJoin, of, Subject } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { ReponsesService, DemandeUsager, DemandePublique } from '../../../services/reponses.service';
 import { AuthService } from '../../../services/auth.service';
-import { formulaireTypeIcon, formulaireTypeCouleur, FORMULAIRE_TYPES_ORDRE } from '../../../lib/ListeChoixOptions';
+import { formulaireTypeIcon, formulaireTypeCouleur, FORMULAIRE_TYPES_ORDRE, routeFormulaireUsager } from '../../../lib/ListeChoixOptions';
 import { BibliothequesService } from '../../../services/bibliotheques.service';
 import { demandeBadgeStatut, estAcqEnAttenteDefaut } from '../../../lib/DemandeStatut';
 import { ouvrirFenetreImpression, ecrireDocumentImpression, RangeeImpression } from '../../../lib/PrintBordereau';
@@ -270,15 +270,7 @@ export class UsagerProfilComponent implements OnInit {
   }
 
   routeFormulaire(d: { type_formulaire: string }): string {
-    const map: Record<string, string> = {
-      'Nouvel achat unique':          'nouvel-achat',
-      'Modification et CCOL':         'modification-ccol',
-      'Nouvel abonnement':            'nouvel-abonnement',
-      'PEB Tipasa numérique':         'peb-tipasa-numerique',
-      'Requête ACQ Accessibilité':    'requete-accessibilite',
-      "Suggestion d'achat - Usager": 'suggestion-bib',
-    };
-    return '/usager/' + (map[d.type_formulaire] ?? 'demande');
+    return routeFormulaireUsager(d.type_formulaire);
   }
 
   typeIcon(type: string): string {

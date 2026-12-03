@@ -214,14 +214,9 @@
             <div class="catalog-group-label" [class.catalog-group-label--first]="gi === 0">
               {{ groupe.label }}
             </div>
-            <div *ngFor="let type of groupe.types"
-                 class="catalog-row"
-                 [class.db-link-disabled]="!authService.canCreer"
-                 [attr.role]="authService.canCreer ? 'button' : null"
-                 [attr.tabindex]="authService.canCreer ? 0 : null"
-                 (click)="navigateToNouveau(type)"
-                 (keydown.enter)="navigateToNouveau(type)"
-                 [title]="authService.canCreer ? ('Nouveau · ' + formulaireTypeLabel(type)) : ''">
+            <a *ngFor="let type of groupe.types" class="catalog-row"
+               [routerLink]="liensNouveau[type].route" [queryParams]="liensNouveau[type].params"
+               [title]="liensNouveau[type].titre">
               <div class="catalog-row__icon" [ngClass]="'tc-' + getTypeColorKey(type) + '-bg'" aria-hidden="true">
                 <i [class]="getTypeIcon(type)"></i>
               </div>
@@ -232,7 +227,7 @@
               <div class="catalog-row__meta" aria-hidden="true">
                 <i class="bi bi-arrow-right-short catalog-row__arrow"></i>
               </div>
-            </div>
+            </a>
           </ng-container>
         </ng-container>
       </div>

@@ -188,11 +188,13 @@ export class AuthService {
   get canSuiviTri(): boolean    { return this.isTechDoc || this.isSuperAdmin; }
 
   /** Espace de gestion : l'Admin (et le SuperAdmin) et le TDM, qui a les mêmes accès sauf la
-   *  modification/suppression des items (canEdit), Processus/Import et Registres (isAdmin). */
+   *  création, la modification et la suppression des items (canCreer, canEdit), Processus/Import
+   *  et Registres (isAdmin). */
   get isGestion(): boolean      { return this.isAdmin || this.isTdm; }
 
-  /** Création d'un item : Admin et TDM. */
-  get canCreer(): boolean       { return this.isGestion; }
+  /** Création d'un item (« Nouveau » de l'espace de gestion) : Admin seulement ; le TDM
+   *  dépose ses demandes dans l'Espace de dépôt, comme le personnel des bibliothèques. */
+  get canCreer(): boolean       { return this.isAdmin; }
 
   /** Modification / suppression d'un item : Admin seulement (le TDM passe par la décision
    *  ACQ et l'onglet TDM – Choix de notice). */

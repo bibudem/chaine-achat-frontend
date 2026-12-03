@@ -149,7 +149,7 @@ export class ItemFormulaireComponent implements OnInit {
     }
 
     // Pré-sélection du type depuis le catalogue « Types de formulaire » du tableau de bord
-    // admin (accueil.component.ts, navigateToNouveau) — query param ?type=..., uniquement en
+    // admin (accueil.component.ts, lienNouveau) — query param ?type=..., uniquement en
     // création (en édition, formulaire_type vient de l'item chargé et le champ est verrouillé).
     if (!this.isEditMode) {
       const typeParam = this.route.snapshot.queryParamMap.get('type');

@@ -479,6 +479,7 @@
   cursor: pointer; transition: background .15s;
 }
 .catalog-row:last-child { border-bottom: none; }
+a.catalog-row { text-decoration: none; color: inherit; }
 .catalog-row:hover { background: rgba(0,64,127,.05); }
 
 .catalog-row__icon {
