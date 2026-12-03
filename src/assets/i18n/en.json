@@ -225,7 +225,8 @@
     "notif-titre": "Pending requests",
     "notif-vide": "All caught up",
     "mes-demandes": "My requests",
-    "espace-depot": "Submission portal"
+    "espace-depot": "Submission portal",
+    "notif-voir-toutes": "View all in Search"
   },
   "login": {
     "messageConnexion": "You are connected.",

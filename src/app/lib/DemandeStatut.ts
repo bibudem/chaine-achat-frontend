@@ -37,6 +37,11 @@ export function demandeBadgeStatut(d: DemandeStatutSource): DemandeBadgeStatut {
 export const ACQ_SUIVI_DEFAUT  = 'En attente de traitement';
 export const ACQ_STATUT_DEFAUT = 'En attente';
 
+/** Filtres de Rechercher pour « en attente de décision ACQ » (carte du tableau de bord, cloche). */
+export const FILTRE_EN_ATTENTE_ACQ: Readonly<Record<string, string>> = {
+  statut_bibliotheque: 'Soumettre aux ACQ', statut_acq: ACQ_STATUT_DEFAUT, suivi_acq: ACQ_SUIVI_DEFAUT,
+};
+
 /** Vrai si la demande est soumise aux ACQ mais que suivi_acq/statut_acq sont encore sur les
  *  valeurs par défaut du formulaire de décision — l'ACQ n'a pas réellement statué dessus. */
 export function estAcqEnAttenteDefaut(d: DemandeStatutSource): boolean {

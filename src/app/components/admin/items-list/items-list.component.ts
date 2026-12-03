@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute, ParamMap } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
-import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, skip } from 'rxjs/operators';
 import { Item, ItemFormulaireService, ApiResponse } from '../../../services/items-formulaire.service';
 import { ListeChoixOptions, formulaireTypeLabel, FORMATS } from '../../../lib/ListeChoixOptions';
 import { DialogService } from '../../../services/dialog.service';
@@ -284,56 +284,21 @@ export class ItemsListComponent implements OnInit, OnDestroy {
     const etatRestaure = this.restoreFilterState();
     if (this.authService.isTdm) this.selectedNoteInterneDtdm = '';
 
-    // Raccourcis depuis le tableau de bord admin (catalogue de types, Répartition par type,
-    // carte Demandes en attente) — vue déterministe : on repart des autres filtres à vide
-    // pour ne pas mélanger avec un filtrage oublié en session (l'état sauvegardé n'est pas
-    // perdu, seulement pas appliqué cette fois-ci), puis on applique réellement les filtres
-    // transmis pour qu'ils apparaissent dans la barre (pas de drapeau caché).
-    const typeParam         = this.route.snapshot.queryParamMap.get('formulaire_type');
-    const anneeParam        = this.route.snapshot.queryParamMap.get('annee');
-    const statutAcqParam    = this.route.snapshot.queryParamMap.get('statut_acq');
-    const suiviAcqParam     = this.route.snapshot.queryParamMap.get('suivi_acq');
-    const bibliothequeParam = this.route.snapshot.queryParamMap.get('bibliotheque');
-    const prioriteParam     = this.route.snapshot.queryParamMap.get('priorite_demande');
-    const searchParam       = this.route.snapshot.queryParamMap.get('search');
-    const importLogIdParam  = this.route.snapshot.queryParamMap.get('import_log_id');
-    const statutBibParam    = this.route.snapshot.queryParamMap.get('statut_bibliotheque');
-    const demandeurParam    = this.route.snapshot.queryParamMap.get('demandeur');
     // Lien du tableau de bord sans paramètre (« Total demandes ») : liste sans filtre.
     const depuisTableauDeBord = !!history.state?.depuisTableauDeBord;
     // Consommé une seule fois : un retour arrière ne réinitialise pas les filtres modifiés.
     if (depuisTableauDeBord) history.replaceState({ ...history.state, depuisTableauDeBord: false }, '');
-    if (depuisTableauDeBord || typeParam || anneeParam || statutAcqParam || suiviAcqParam || bibliothequeParam
-        || prioriteParam || searchParam || importLogIdParam || statutBibParam || demandeurParam) {
-      this.searchTerm             = searchParam       ?? '';
-      this.selectedBibliotheque   = this.versListe(bibliothequeParam);
-      this.selectedStatutBib      = statutBibParam    ?? '';
-      this.selectedDemandeur      = demandeurParam    ?? '';
-      this.selectedNoteDtdm        = '';
-      this.selectedNoteInterneDtdm = '';
-      this.selectedCatalogue       = '';
-      this.selectedCreationNotice  = '';
-      this.sortColumn             = 'defaut';
-      this.sortDirection          = 'desc';
-      this.selectedFormulaireType = this.versListe(typeParam);
-      this.selectedFonds          = [];
-      this.selectedPrecision      = [];
-      this.selectedCategorieDocument = [];
-      this.selectedTypeMonographie   = [];
-      this.selectedAnnee          = anneeParam        ?? '';
-      this.selectedStatutAcq      = this.versListe(statutAcqParam);
-      this.selectedSuiviAcq       = this.versListe(suiviAcqParam);
-      this.selectedPriorite       = this.versListe(prioriteParam);
-      this.selectedImportLogId    = importLogIdParam  ?? '';
-      this.currentPage            = 1;
-      // Tri par défaut = « non traitées d'abord » : pour les demandes complétées (tuile
-      // « Demandes traitées »), plus récentes modifiées en premier.
-      if (statutAcqParam === 'Complétée') { this.sortColumn = 'date_modification'; this.sortDirection = 'desc'; }
-    } else if (!etatRestaure && this.authService.isTdm) {
+    if (!this.appliquerFiltresUrl(this.route.snapshot.queryParamMap, depuisTableauDeBord)
+        && !etatRestaure && this.authService.isTdm) {
       // Profil TDM, première arrivée dans la session : items avec notice requise (filtre
       // visible dans le menu TDM, modifiable).
       this.selectedCreationNotice = 'oui';
     }
+    // Lien avec filtres ouvert alors qu'on est déjà dans Rechercher (ex. cloche « Demandes en
+    // attente ») : même page réutilisée par Angular, les nouveaux filtres sont appliqués ici.
+    this.subs.add(this.route.queryParamMap.pipe(skip(1)).subscribe(p => {
+      if (this.appliquerFiltresUrl(p, false)) this.loadItems();
+    }));
 
     this.subs.add(
       this.searchSubject.pipe(debounceTime(300), distinctUntilChanged())
@@ -346,6 +311,52 @@ export class ItemsListComponent implements OnInit, OnDestroy {
     this.subs.add(
       this.reponsesService.pendingRefresh$.subscribe(() => this.chargerPendingIds())
     );
+  }
+
+  /** Raccourcis vers Rechercher (tableau de bord, cloche, import) : vue déterministe — les
+   *  autres filtres repartent à vide (l'état en session n'est pas perdu, seulement pas appliqué
+   *  cette fois-ci), puis les filtres transmis sont appliqués et visibles dans la barre.
+   *  Retourne false s'il n'y a rien à appliquer. */
+  private appliquerFiltresUrl(p: ParamMap, forcer: boolean): boolean {
+    const typeParam         = p.get('formulaire_type');
+    const anneeParam        = p.get('annee');
+    const statutAcqParam    = p.get('statut_acq');
+    const suiviAcqParam     = p.get('suivi_acq');
+    const bibliothequeParam = p.get('bibliotheque');
+    const prioriteParam     = p.get('priorite_demande');
+    const searchParam       = p.get('search');
+    const importLogIdParam  = p.get('import_log_id');
+    const statutBibParam    = p.get('statut_bibliotheque');
+    const demandeurParam    = p.get('demandeur');
+    if (!(forcer || typeParam || anneeParam || statutAcqParam || suiviAcqParam || bibliothequeParam
+        || prioriteParam || searchParam || importLogIdParam || statutBibParam || demandeurParam)) {
+      return false;
+    }
+    this.searchTerm             = searchParam       ?? '';
+    this.selectedBibliotheque   = this.versListe(bibliothequeParam);
+    this.selectedStatutBib      = statutBibParam    ?? '';
+    this.selectedDemandeur      = demandeurParam    ?? '';
+    this.selectedNoteDtdm        = '';
+    this.selectedNoteInterneDtdm = '';
+    this.selectedCatalogue       = '';
+    this.selectedCreationNotice  = '';
+    this.sortColumn             = 'defaut';
+    this.sortDirection          = 'desc';
+    this.selectedFormulaireType = this.versListe(typeParam);
+    this.selectedFonds          = [];
+    this.selectedPrecision      = [];
+    this.selectedCategorieDocument = [];
+    this.selectedTypeMonographie   = [];
+    this.selectedAnnee          = anneeParam        ?? '';
+    this.selectedStatutAcq      = this.versListe(statutAcqParam);
+    this.selectedSuiviAcq       = this.versListe(suiviAcqParam);
+    this.selectedPriorite       = this.versListe(prioriteParam);
+    this.selectedImportLogId    = importLogIdParam  ?? '';
+    this.currentPage            = 1;
+    // Tri par défaut = « non traitées d'abord » : pour les demandes complétées (tuile
+    // « Demandes traitées »), plus récentes modifiées en premier.
+    if (statutAcqParam === 'Complétée') { this.sortColumn = 'date_modification'; this.sortDirection = 'desc'; }
+    return true;
   }
 
   private chargerPendingIds(): void {

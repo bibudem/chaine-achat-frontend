@@ -132,7 +132,8 @@
     "notif-titre": "Demandes en attente",
     "notif-vide": "Tout est traité",
     "mes-demandes": "Mes demandes",
-    "espace-depot": "Espace de dépôt"
+    "espace-depot": "Espace de dépôt",
+    "notif-voir-toutes": "Tout voir dans Rechercher"
   },
   "login": {
     "messageConnexion": "Vous êtes bien connecté",

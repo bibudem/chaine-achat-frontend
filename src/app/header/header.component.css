@@ -620,3 +620,12 @@ a.forms-item, a.user-item { text-decoration: none; }
     font-size: 0.75rem;
   }
 }
+
+/* Lien « Tout voir » en pied du panneau de la cloche */
+.notif-panel__foot {
+  display: flex; align-items: center; justify-content: center; gap: .35rem;
+  padding: 10px 14px; border-top: 1px solid var(--light-gray, #E7EBEE);
+  font-size: .8rem; font-weight: 600; text-decoration: none; white-space: nowrap;
+  color: var(--primary-blue, #0b113a); background: #f8fafc;
+}
+.notif-panel__foot:hover { background: var(--extra-light-blue, #E5F0F8); }

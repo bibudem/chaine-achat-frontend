@@ -10,7 +10,7 @@ import { AuthService } from '../../../services/auth.service';
 import { formulaireTypeLabel, formulaireTypeIcon, ListeChoixOptions, formulaireTypeCouleur, FORMULAIRE_TYPE_DESCRIPTIONS, FORMULAIRE_TYPES_ORDRE, routeFormulaireUsager } from '../../../lib/ListeChoixOptions';
 import { ReponsesService } from '../../../services/reponses.service';
 import { ItemFormulaireService } from '../../../services/items-formulaire.service';
-import { ACQ_STATUT_DEFAUT, ACQ_SUIVI_DEFAUT } from '../../../lib/DemandeStatut';
+import { FILTRE_EN_ATTENTE_ACQ } from '../../../lib/DemandeStatut';
 import { anneesDisponibles } from '../../../lib/AnneesDisponibles';
 
 @Component({
@@ -275,10 +275,7 @@ export class AccueilComponent implements OnInit, OnDestroy {
   /** Carte « Demandes urgentes » → mêmes conditions que total_urgentes_attente
    *  (models/home.js) : soumise aux ACQ, Urgent, statut/suivi ACQ par défaut. Toutes années. */
   navigateToUrgentesEnAttente(): void {
-    this.ouvrirListe({
-      statut_bibliotheque: 'Soumettre aux ACQ', priorite_demande: 'Urgent',
-      statut_acq: ACQ_STATUT_DEFAUT, suivi_acq: ACQ_SUIVI_DEFAUT
-    });
+    this.ouvrirListe({ ...FILTRE_EN_ATTENTE_ACQ, priorite_demande: 'Urgent' });
   }
 
   /** « Top 5 demandeurs » → filtre sur le demandeur exact (pas la recherche libre, qui
@@ -312,9 +309,7 @@ export class AccueilComponent implements OnInit, OnDestroy {
   /** Carte « Demandes en attente » → mêmes conditions que la cloche de notifications
    *  (ReponsesModel.getPending) : soumise aux ACQ, statut/suivi ACQ par défaut. */
   navigateToEnAttente(): void {
-    this.ouvrirListe({
-      statut_bibliotheque: 'Soumettre aux ACQ', statut_acq: ACQ_STATUT_DEFAUT, suivi_acq: ACQ_SUIVI_DEFAUT
-    });
+    this.ouvrirListe({ ...FILTRE_EN_ATTENTE_ACQ });
   }
 
   /** Carte « Demandes traitées » → Statut ACQ = Complétée (total_traitees, models/home.js). */

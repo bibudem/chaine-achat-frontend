@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { environment } from '../../environments/environment';
 import { ReponsesService } from '../services/reponses.service';
 import { formulaireTypeIcon, formulaireTypeLabel } from '../lib/ListeChoixOptions';
+import { FILTRE_EN_ATTENTE_ACQ } from '../lib/DemandeStatut';
 
 @Component({
   selector: 'app-header',
@@ -18,6 +19,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
   currentLang: string = localStorage.getItem('lang') ?? 'fr';
 
   pendingCount    = 0;
+  /** « Tout voir » : Rechercher filtré comme la carte « En attente » du tableau de bord. */
+  readonly filtreEnAttente = FILTRE_EN_ATTENTE_ACQ;
+
   pendingReponses: { id: number; type_formulaire: string; usager_nom: string; dateA: string; source: 'reponse' | 'import' | 'reponse-created'; item_id: number | null; notifType: 'biblio' | 'acq' }[] = [];
   notifOpen       = false;
   formsOpen       = false;
