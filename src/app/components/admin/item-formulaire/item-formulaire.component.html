@@ -365,8 +365,9 @@
               </h6>
             </div>
           </div>
+          <!-- Date, type de monographie et usager à aviser sur une seule ligne -->
           <div class="row">
-            <div class="col-md-6">
+            <div class="col-md-3">
               <div class="mb-3">
                 <label class="form-label">
                   <span class="text-danger">*</span> {{ 'item-formulaire.date-debut-abonnement' | translate }}
@@ -376,7 +377,7 @@
                 <div class="invalid-feedback" *ngIf="hasError('date_debut_abonnement', 'required')">{{ 'item-formulaire.date-debut-abonnement-required' | translate }}</div>
               </div>
             </div>
-            <div class="col-md-6" *ngIf="itemForm.get('categorie_document')?.value === 'Monographie'">
+            <div class="col-md-3" *ngIf="itemForm.get('categorie_document')?.value === 'Monographie'">
               <div class="mb-3">
                 <label class="form-label">{{ 'item-formulaire.type-monographie' | translate }}</label>
                 <select class="form-select form-control" formControlName="type_monographie">
@@ -385,10 +386,8 @@
                 </select>
               </div>
             </div>
-          </div>
-          <div class="row"
-               *ngIf="itemForm.get('format_support')?.value === FORMATS.imprime">
-            <div class="col-md-6">
+            <div class="col-md-6"
+                 *ngIf="itemForm.get('format_support')?.value === FORMATS.imprime">
               <div class="mb-3">
                 <label class="form-label">{{ 'item-formulaire.usager-aviser-reservation' | translate }}</label>
                 <input appCourrielUdem type="email" class="form-control" formControlName="usager_aviser_reservation"
@@ -398,10 +397,8 @@
                 <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-reservation-hint' | translate }}</small>
               </div>
             </div>
-          </div>
-          <div class="row"
-               *ngIf="itemForm.get('format_support')?.value === FORMATS.electronique || itemForm.get('format_support')?.value === FORMATS.mixte">
-            <div class="col-md-6">
+            <div class="col-md-6"
+                 *ngIf="itemForm.get('format_support')?.value === FORMATS.electronique || itemForm.get('format_support')?.value === FORMATS.mixte">
               <div class="mb-3">
                 <label class="form-label">{{ 'item-formulaire.usager-aviser-activation' | translate }}</label>
                 <input appCourrielUdem type="text" inputmode="email" class="form-control" formControlName="usager_aviser_activation"
