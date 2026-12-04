@@ -45,12 +45,6 @@
           {{ 'item-formulaire.onglet-base' | translate }}
         </button>
       </li>
-      <li class="nav-item" role="presentation" *ngIf="hasSpecificFields()">
-        <button class="nav-link" [class.active]="activeTab === 'specifique'"
-                type="button" (click)="setActiveTab('specifique')">
-          {{ 'item-formulaire.onglet-specifique' | translate }}
-        </button>
-      </li>
       <!-- TechDoc Tri : pour toute Suggestion d'achat, pas seulement celles venues du circuit
            public (voir item.tri_statut, affiché en lecture seule à l'intérieur si présent).
            Ordre des étapes : Tri → ACQ → TDM (même ordre que statut-decision). -->
@@ -77,7 +71,7 @@
     <!-- Contenu des onglets -->
     <div class="tab-content">
 
-      <!-- ========== ONGLET 1: INFORMATIONS DE BASE ========== -->
+      <!-- ========== ONGLET 1 : INFORMATIONS DE BASE (champs communs et champs du type) ========== -->
       <div class="tab-pane" [class.show]="activeTab === 'base'" [class.active]="activeTab === 'base'">
 
         <!-- Rangée 1 : Identité + Statut bibliothèque -->
@@ -101,7 +95,7 @@
               </small>
             </div>
           </div>
-          <div class="col-md-4">
+          <div class="col-md-3">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.titre-document' | translate }} <span class="text-danger">*</span></label>
               <input type="text" class="form-control" formControlName="titre_document"
@@ -112,7 +106,7 @@
               </div>
             </div>
           </div>
-          <div class="col-md-2">
+          <div class="col-md-3">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.demandeur' | translate }} <span class="text-danger">*</span></label>
               <input type="text" class="form-control" formControlName="demandeur"
@@ -135,14 +129,14 @@
 
         <!-- Rangée 2 : Bibliographique -->
         <div class="row">
-          <div class="col-md-3">
+          <div class="col-md">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.sous-titre' | translate }}</label>
               <input type="text" class="form-control" formControlName="sous_titre"
                      [placeholder]="'item-formulaire.sous-titre-placeholder' | translate">
             </div>
           </div>
-          <div class="col-md-3">
+          <div class="col-md">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.editeur' | translate }} <span class="text-danger">*</span></label>
               <input type="text" class="form-control" formControlName="editeur"
@@ -151,7 +145,7 @@
               <div class="invalid-feedback" *ngIf="hasError('editeur', 'required')">{{ 'item-formulaire.editeur-required' | translate }}</div>
             </div>
           </div>
-          <div class="col-md-2">
+          <div class="col-md">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.isbn-issn' | translate }} <span class="text-danger">*</span></label>
               <input type="text" class="form-control" formControlName="isbn_issn"
@@ -164,7 +158,7 @@
               </small>
             </div>
           </div>
-          <div class="col-md-2"
+          <div class="col-md"
                *ngIf="!selectedFormulaireType || isNouvelAchatUnique() || isModificationCCOL() || isPEBTipasaNumerique() || isSuggestionAchat() || isRequeteAccessibilite()">
             <div class="mb-3">
               <!-- Suggestion d'achat : obligatoire tant que la source d'information est vide -->
@@ -174,7 +168,7 @@
                      [placeholder]="'item-formulaire.date-publication-placeholder' | translate">
             </div>
           </div>
-          <div class="col-md-2" *ngIf="isSuggestionAchat()">
+          <div class="col-md" *ngIf="isSuggestionAchat()">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.auteur' | translate }} <span class="text-danger">*</span></label>
               <input type="text" class="form-control" formControlName="auteur"
@@ -220,7 +214,7 @@
               <div class="invalid-feedback" *ngIf="hasError('format_support', 'required')">{{ 'item-formulaire.format-required' | translate }}</div>
             </div>
           </div>
-          <div class="col-md-2"
+          <div class="col-md"
                *ngIf="selectedFormulaireType && (isNouvelAchatUnique() || isPEBTipasaNumerique() || isSuggestionAchat() || isRequeteAccessibilite())">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.priorite' | translate }}</label>
@@ -316,241 +310,19 @@
             </div>
           </div>
         </div>
-        <!-- Section Finances (Rangées 4 et 5) — même style de titre discret que "Usager à aviser" -->
-        <div class="row mt-2">
-          <div class="col-12">
-            <h6 class="pb-1 border-bottom text-muted small fw-semibold mb-3">
-              <i class="bi bi-cash-coin me-1"></i>{{ 'forms-usager.section-finances' | translate }}
-            </h6>
-          </div>
-        </div>
 
-        <!-- Rangée 4 : Finances -->
-        <div class="row">
-
-          <!-- Prix total / Devise / Prix (devise originale) : saisis par les ACQ (onglet
-               Décision ACQ), pas ici, pour Suggestion d'achat. -->
-          <ng-container *ngIf="!gereFondsPartages && !isSuggestionAchat()">
-            <div class="col-md-2">
-              <div class="mb-3">
-                <label class="form-label">{{ 'item-formulaire.devise' | translate }} <span class="text-danger" *ngIf="financeFieldsRequired">*</span></label>
-                <select class="form-select form-control" formControlName="devise_originale"
-                        [class.is-invalid]="isInvalid('devise_originale')">
-                  <option value="">{{ 'forms-usager.sel-devise' | translate }}</option>
-                  <option *ngFor="let d of devises" [value]="d.code">{{ d.label }}</option>
-                </select>
-                <div class="invalid-feedback" *ngIf="hasError('devise_originale', 'required')">{{ 'item-formulaire.devise-required' | translate }}</div>
-              </div>
-            </div>
-            <div class="col-md-2" *ngIf="itemForm.get('devise_originale')?.value === 'Autre'">
-              <div class="mb-3">
-                <label class="form-label">{{ 'forms-usager.devise-autre-label' | translate }} <span class="text-danger" *ngIf="financeFieldsRequired">*</span></label>
-                <input type="text" class="form-control" formControlName="devise_autre_precision"
-                       [class.is-invalid]="isInvalid('devise_autre_precision')"
-                       [placeholder]="'forms-usager.devise-autre-placeholder' | translate">
-                <div class="invalid-feedback" *ngIf="hasError('devise_autre_precision', 'required')">{{ 'item-formulaire.devise-autre-required' | translate }}</div>
-              </div>
-            </div>
-            <div class="col-md-2">
-              <div class="mb-3">
-                <label class="form-label">{{ 'item-formulaire.prix-devise' | translate }} <span class="text-danger" *ngIf="financeFieldsRequired">*</span></label>
-                <div class="input-group">
-                  <span class="input-group-text">$</span>
-                  <input type="number" class="form-control" formControlName="prix_devise_originale"
-                        [class.is-invalid]="isInvalid('prix_devise_originale')"
-                        min="0" step="0.01" placeholder="0,00">
-                </div>
-                <div class="invalid-feedback" *ngIf="hasError('prix_devise_originale', 'required')">{{ 'item-formulaire.prix-required' | translate }}</div>
-              </div>
-            </div>
-            <div class="col-md-2">
-              <div class="mb-3">
-                <label class="form-label">{{ 'item-formulaire.prix-cad' | translate }} <span class="text-danger" *ngIf="financeFieldsRequired">*</span></label>
-                <div class="input-group">
-                  <span class="input-group-text">$</span>
-                  <input type="number" class="form-control bib-input-icon" formControlName="prix_cad"
-                        [class.is-invalid]="isInvalid('prix_cad')"
-                        min="0" step="0.01" placeholder="0,00"
-                        [readonly]="deviseConvertible">
-                  <div class="invalid-feedback" *ngIf="hasError('prix_cad', 'required')">{{ 'item-formulaire.prix-required' | translate }}</div>
-                </div>
-                <small class="form-text" *ngIf="itemForm.get('devise_originale')?.value">
-                  {{ deviseConvertible ? ('forms-usager.calcule-auto' | translate) : ('forms-usager.prix-cad-hint' | translate) }}
-                </small>
-              </div>
-            </div>
-          </ng-container>
-
-          <!-- Modification et CCOL hors achat : section facultative (aucun montant à prévoir) -->
-          <div class="col-12" *ngIf="gereFondsPartages && financesFacultatives">
-            <small class="form-text"><i class="bi bi-info-circle me-1"></i>{{ 'forms-usager.finances-facultatives' | translate }}</small>
-          </div>
-          <!-- Nouvel achat unique : rangée Prix (quantité × prix unitaire), puis les fonds se
-               partagent ce total (mode total) -->
-          <ng-container *ngIf="isNouvelAchatUnique()">
-            <app-prix-quantite [form]="itemForm" [submitted]="submitted" [exigeTousLesChamps]="financeFieldsRequired"
-                               [devisesMultiples]="devisesMultiples"></app-prix-quantite>
-            <div class="col-12"></div>
-          </ng-container>
-          <app-fonds-repartition *ngIf="gereFondsPartages"
-            [fondsArray]="fondsRepartitionArray" [submitted]="submitted"
-            [exigeTousLesChamps]="!financesFacultatives" [facultatif]="financesFacultatives"
-            [modeTotal]="isNouvelAchatUnique()" [deviseTotale]="itemForm.get('devise_originale')?.value"
-            [deviseAutreTotale]="itemForm.get('devise_autre_precision')?.value"
-            [totalDevise]="itemForm.get('prix_devise_originale')?.value"
-            [totalCad]="itemForm.get('prix_cad')?.value"></app-fonds-repartition>
-          <div class="col-md-4" *ngIf="!gereFondsPartages">
-            <div class="mb-3">
-              <label class="form-label">{{ 'item-formulaire.fonds-budgetaire' | translate }} <span class="text-danger" *ngIf="financeFieldsRequired">*</span></label>
-              <app-fonds-budgetaire-select formControlName="fonds_budgetaire"
-                     [invalid]="isInvalid('fonds_budgetaire')"></app-fonds-budgetaire-select>
-              <div class="invalid-feedback d-block" *ngIf="hasError('fonds_budgetaire', 'required')">
-                {{ 'item-formulaire.fonds-budgetaire-required' | translate }}
-              </div>
-            </div>
-          </div>
-      </div>
-
-        <!-- Rangée 5 : Fonds budgétaires -->
-        <div class="row">
-          
-          <div class="col-md-6" *ngIf="(isNouvelAchatUnique() || isNouvelAbonnement() || isModificationCCOL()) && afficherFondsSN">
-            <div class="mb-3">
-              <label class="form-label" [class.required]="fondsSNRequis && financeFieldsRequired && !financesFacultatives">{{ 'item-formulaire.fonds-sn' | translate }}</label>
-              <input type="text" class="form-control" formControlName="fonds_sn_projet"
-                     [class.is-invalid]="isInvalid('fonds_sn_projet')"
-                     [placeholder]="'item-formulaire.fonds-sn-placeholder' | translate">
-              <div class="invalid-feedback" *ngIf="hasError('fonds_sn_projet', 'required')">
-                {{ 'item-formulaire.fonds-sn-obligatoire' | translate }}
-              </div>
-              <small class="form-text">{{ 'item-formulaire.fonds-sn-hint' | translate }}</small>
-            </div>
-          </div>
-          <div class="col-md-2" *ngIf="isNouvelAbonnement() || isModificationCCOL()">
-            <div class="mb-3">
-              <label class="form-label">{{ 'item-formulaire.periode-couverte' | translate }}</label>
-              <input type="text" class="form-control" formControlName="periode_couverte"
-                    [placeholder]="isNouvelAbonnement() ? 'Ex: 2024 ou 2020-2025' : 'Ex : 1996-2000'">
-              <small class="form-text" *ngIf="isNouvelAbonnement()">{{ 'form-abonnement.periode-hint' | translate }}</small>
-              <small class="form-text" *ngIf="isModificationCCOL()">{{ 'form-modification-ccol.periode-hint' | translate }}</small>
-            </div>
-          </div>
-
-          <div class="col-md-4 d-flex align-items-center">
-            <small class="form-text mb-0">
-              {{ 'forms-usager.taux-change-note' | translate }}
-              <a href="https://umontreal.share.worldcat.org/wms/cmnd/acq/exchangerates" target="_blank" rel="noopener">
-                {{ 'forms-usager.taux-change-lien-texte' | translate }} <i class="fas fa-external-link-alt"></i>
-              </a>
-            </small>
-          </div>
-        </div>
-        <!-- Personne à aviser lorsque le document est disponible (imprimé) -->
-        <div class="row" *ngIf="afficherAviserDisponible">
-          <div class="col-md-6">
-            <div class="mb-2">
-              <label class="form-label">{{ 'forms-usager.aviser-disponible' | translate }}</label>
-              <input appCourrielUdem type="text" inputmode="email" class="form-control" formControlName="personne_aviser_disponible"
-                     [class.is-invalid]="isInvalid('personne_aviser_disponible')"
-                     placeholder="prenom.nom">
-              <div class="invalid-feedback" *ngIf="hasError('personne_aviser_disponible', 'email')">
-                {{ 'forms-usager.courriel-udem-invalide' | translate }}
-              </div>
-              <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-disponible-hint' | translate }}</small>
-            </div>
-          </div>
-        </div>
-
-        <!-- Personne à aviser lors de l'activation (électronique) -->
-           <div class="row"
-               *ngIf="selectedFormulaireType && itemForm.get('format_support')?.value === FORMATS.electronique">
-            <div class="border-top pt-2">
-              <small class="text-muted fw-semibold d-block mb-2">
-                <i class="bi bi-bell me-1"></i>{{ 'item-formulaire.personne-aviser-section' | translate }}
-              </small>
-            </div>
-                <div class="col-md-6">
-                  <div class="mb-2">
-                    <label class="form-label">{{ 'item-formulaire.nom' | translate }}</label>
-                    <input type="text" class="form-control" formControlName="personne_a_aviser_nom"
-                           [placeholder]="'item-formulaire.nom-placeholder' | translate">
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="mb-2">
-                    <label class="form-label">{{ 'item-formulaire.courriel' | translate }}</label>
-                    <input appCourrielUdem type="text" inputmode="email" class="form-control" formControlName="personne_a_aviser_courriel"
-                           [class.is-invalid]="isInvalid('personne_a_aviser_courriel')"
-                           placeholder="prenom.nom">
-                    <div class="invalid-feedback" *ngIf="hasError('personne_a_aviser_courriel', 'email')">
-                      {{ 'forms-usager.courriel-udem-invalide' | translate }}
-                    </div>
-                    <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-activation-bib-hint' | translate }}</small>
-                  </div>
-                </div>
-          </div><hr>
-
-        <!-- Notes bibliothèque et TDM -->
-        <div class="row mb-3">
-          <div class="col-md-6">
-            <div class="mb-3">
-              <label class="form-label">{{ 'item-formulaire.note-bib' | translate }}</label>
-              <textarea class="form-control" formControlName="note_commentaire" rows="4"></textarea>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="mb-3">
-              <label class="form-label">
-                <i class="bi bi-lock-fill me-1" style="font-size:.85rem"></i>{{ 'item-formulaire.note-interne' | translate }}
-              </label>
-              <textarea class="form-control" formControlName="bibliotheque_note_interne" rows="4"
-                        [placeholder]="'item-formulaire.note-interne-placeholder' | translate"></textarea>
-            </div>
-          </div>
-        </div>
-        <div class="row mb-3">
-          <div class="col-12">
-            <!-- Documents -->
-            <app-piece-jointe-gestion
-              [itemId]="itemId || null"
-              [reponseId]="!itemId ? reponseIdOrigine : null">
-            </app-piece-jointe-gestion>
-          </div>
-        </div>
-        <!-- Métadonnées (lecture seule si édition) -->
-        <div *ngIf="isEditMode" class="row mb-3 mt-5">
-          <div class="col-md-6">
-            <div class="mb-3">
-              <label class="form-label text-dark">{{ 'item-formulaire.date-creation' | translate }} {{itemForm.get('date_creation')?.value | date:'yyyy-MM-dd HH:mm'}}</label>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="mb-3 text-end">
-              <label class="form-label text-warning">{{ 'item-formulaire.derniere-modif' | translate }} {{itemForm.get('date_modification')?.value | date:'yyyy-MM-dd HH:mm'}}</label>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ========== ONGLET 2: CHAMPS SPÉCIFIQUES ========== -->
-      <div class="tab-pane" [class.show]="activeTab === 'specifique'" [class.active]="activeTab === 'specifique'">
-
-        <div *ngIf="!selectedFormulaireType" class="alert alert-info">
-          <i class="bi bi-info-circle me-2"></i>
-          {{ 'item-formulaire.info-type-requis' | translate }}
-        </div>
-
+        <!-- Champs propres au type de demande : avant les finances, comme dans l'espace de dépôt -->
         <!-- ===== MODIFICATION CCOL ===== -->
         <div *ngIf="isModificationCCOL()">
-          <div class="row mb-4">
+          <div class="row mt-2">
             <div class="col-12">
-              <h5 class="mb-3 pb-2 border-bottom">
-                <i class="bi bi-pencil-square me-2"></i>{{ 'item-formulaire.section-modification-ccol' | translate }}
-              </h5>
+              <h6 class="pb-1 border-bottom text-muted small fw-semibold mb-3">
+                <i class="bi bi-pencil-square me-1"></i>{{ 'item-formulaire.section-modification-ccol' | translate }}
+              </h6>
             </div>
           </div>
           <div class="row">
-            <div class="col-md-6">
+            <div class="col-md">
               <div class="mb-3">
                 <label class="form-label">
                   <span class="text-danger">*</span> {{ 'item-formulaire.precision-demande' | translate }}
@@ -563,16 +335,15 @@
                 <div class="invalid-feedback" *ngIf="hasError('precision_demande', 'required')">{{ 'item-formulaire.precision-required' | translate }}</div>
               </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-md">
               <div class="mb-3">
                 <label class="form-label">{{ 'item-formulaire.numero-oclc' | translate }}</label>
                 <input type="text" class="form-control" formControlName="numero_oclc" [placeholder]="'item-formulaire.numero-oclc-placeholder' | translate">
               </div>
             </div>
-          </div>
-          <div class="row"
-               *ngIf="itemForm.get('format_support')?.value === FORMATS.electronique || itemForm.get('format_support')?.value === FORMATS.mixte">
-            <div class="col-md-6">
+            <!-- Électronique ou mixte seulement -->
+            <div class="col-md"
+                 *ngIf="itemForm.get('format_support')?.value === FORMATS.electronique || itemForm.get('format_support')?.value === FORMATS.mixte">
               <div class="mb-3">
                 <label class="form-label">{{ 'item-formulaire.usager-aviser-activation' | translate }}</label>
                 <input appCourrielUdem type="text" inputmode="email" class="form-control" formControlName="usager_aviser_activation"
@@ -587,11 +358,11 @@
 
         <!-- ===== NOUVEL ABONNEMENT ===== -->
         <div *ngIf="isNouvelAbonnement()">
-          <div class="row mb-4">
+          <div class="row mt-2">
             <div class="col-12">
-              <h5 class="mb-3 pb-2 border-bottom">
-                <i class="bi bi-newspaper me-2"></i>{{ 'item-formulaire.section-nouvel-abonnement' | translate }}
-              </h5>
+              <h6 class="pb-1 border-bottom text-muted small fw-semibold mb-3">
+                <i class="bi bi-newspaper me-1"></i>{{ 'item-formulaire.section-nouvel-abonnement' | translate }}
+              </h6>
             </div>
           </div>
           <div class="row">
@@ -645,11 +416,11 @@
 
         <!-- ===== NOUVEL ACHAT UNIQUE ===== -->
         <div *ngIf="isNouvelAchatUnique()">
-          <div class="row mb-4">
+          <div class="row mt-2">
             <div class="col-12">
-              <h5 class="mb-3 pb-2 border-bottom">
-                <i class="bi bi-cart-plus me-2"></i>{{ 'item-formulaire.section-nouvel-achat' | translate }}
-              </h5>
+              <h6 class="pb-1 border-bottom text-muted small fw-semibold mb-3">
+                <i class="bi bi-cart-plus me-1"></i>{{ 'item-formulaire.section-nouvel-achat' | translate }}
+              </h6>
             </div>
           </div>
           <div class="row">
@@ -750,11 +521,11 @@
 
         <!-- ===== PEB TIPASA NUMÉRIQUE ===== -->
         <div *ngIf="isPEBTipasaNumerique()">
-          <div class="row mb-4">
+          <div class="row mt-2">
             <div class="col-12">
-              <h5 class="mb-3 pb-2 border-bottom">
-                <i class="bi bi-share me-2"></i>{{ 'item-formulaire.section-peb' | translate }}
-              </h5>
+              <h6 class="pb-1 border-bottom text-muted small fw-semibold mb-3">
+                <i class="bi bi-share me-1"></i>{{ 'item-formulaire.section-peb' | translate }}
+              </h6>
             </div>
           </div>
           <div class="row">
@@ -830,11 +601,11 @@
 
         <!-- ===== REQUÊTE ACCESSIBILITÉ ===== -->
         <div *ngIf="isRequeteAccessibilite()">
-          <div class="row mb-3">
+          <div class="row mt-2">
             <div class="col-12">
-              <h5 class="mb-3 pb-2 border-bottom">
-                <i class="bi bi-universal-access me-2"></i>{{ 'item-formulaire.section-accessibilite' | translate }}
-              </h5>
+              <h6 class="pb-1 border-bottom text-muted small fw-semibold mb-3">
+                <i class="bi bi-universal-access me-1"></i>{{ 'item-formulaire.section-accessibilite' | translate }}
+              </h6>
             </div>
           </div>
 
@@ -883,7 +654,7 @@
             </div>
           </div>
           <div class="row">
-            <div class="col-md-4">
+            <div class="col-md-2">
               <div class="mb-3">
                 <label class="form-label">{{ 'item-formulaire.fournisseur-contacte' | translate }}</label>
                 <select class="form-select form-control" formControlName="fournisseur_contacte_sans_succes">
@@ -928,8 +699,6 @@
                 </select>
               </div>
             </div>
-          </div>
-          <div class="row">
             <div class="col-md-2">
               <div class="mb-3">
                 <label class="form-label">{{ 'item-formulaire.emma' | translate }}</label>
@@ -985,11 +754,11 @@
 
         <!-- ===== SUGGESTION D'ACHAT ===== -->
         <div *ngIf="isSuggestionAchat()">
-          <div class="row mb-3">
+          <div class="row mt-2">
             <div class="col-12">
-              <h5 class="mb-3 pb-2 border-bottom">
-                <i class="bi bi-lightbulb me-2"></i>{{ 'item-formulaire.section-suggestion' | translate }}
-              </h5>
+              <h6 class="pb-1 border-bottom text-muted small fw-semibold mb-3">
+                <i class="bi bi-lightbulb me-1"></i>{{ 'item-formulaire.section-suggestion' | translate }}
+              </h6>
             </div>
           </div>
 
@@ -1138,7 +907,233 @@
 
         </div>
 
-      </div><!-- fin tab-content spécifiques -->
+        <!-- Informations financières (rangées 4 et 5) -->
+        <div class="row mt-2">
+          <div class="col-12">
+            <h6 class="pb-1 border-bottom text-muted small fw-semibold mb-3">
+              <i class="bi bi-cash-coin me-1"></i>{{ 'forms-usager.section-finances' | translate }}
+            </h6>
+          </div>
+        </div>
+
+        <!-- Rangée 4 : Finances -->
+        <div class="row">
+
+          <!-- Prix total / Devise / Prix (devise originale) : saisis par les ACQ (onglet
+               Décision ACQ), pas ici, pour Suggestion d'achat. -->
+          <ng-container *ngIf="!gereFondsPartages && !isSuggestionAchat()">
+            <div class="col-md-2">
+              <div class="mb-3">
+                <label class="form-label">{{ 'item-formulaire.devise' | translate }} <span class="text-danger" *ngIf="financeFieldsRequired">*</span></label>
+                <select class="form-select form-control" formControlName="devise_originale"
+                        [class.is-invalid]="isInvalid('devise_originale')">
+                  <option value="">{{ 'forms-usager.sel-devise' | translate }}</option>
+                  <option *ngFor="let d of devises" [value]="d.code">{{ d.label }}</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="hasError('devise_originale', 'required')">{{ 'item-formulaire.devise-required' | translate }}</div>
+              </div>
+            </div>
+            <div class="col-md-2" *ngIf="itemForm.get('devise_originale')?.value === 'Autre'">
+              <div class="mb-3">
+                <label class="form-label">{{ 'forms-usager.devise-autre-label' | translate }} <span class="text-danger" *ngIf="financeFieldsRequired">*</span></label>
+                <input type="text" class="form-control" formControlName="devise_autre_precision"
+                       [class.is-invalid]="isInvalid('devise_autre_precision')"
+                       [placeholder]="'forms-usager.devise-autre-placeholder' | translate">
+                <div class="invalid-feedback" *ngIf="hasError('devise_autre_precision', 'required')">{{ 'item-formulaire.devise-autre-required' | translate }}</div>
+              </div>
+            </div>
+            <div class="col-md-2">
+              <div class="mb-3">
+                <label class="form-label">{{ 'item-formulaire.prix-devise' | translate }} <span class="text-danger" *ngIf="financeFieldsRequired">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text">$</span>
+                  <input type="number" class="form-control" formControlName="prix_devise_originale"
+                        [class.is-invalid]="isInvalid('prix_devise_originale')"
+                        min="0" step="0.01" placeholder="0,00">
+                </div>
+                <div class="invalid-feedback" *ngIf="hasError('prix_devise_originale', 'required')">{{ 'item-formulaire.prix-required' | translate }}</div>
+              </div>
+            </div>
+            <div class="col-md-2">
+              <div class="mb-3">
+                <label class="form-label">{{ 'item-formulaire.prix-cad' | translate }} <span class="text-danger" *ngIf="financeFieldsRequired">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text">$</span>
+                  <input type="number" class="form-control bib-input-icon" formControlName="prix_cad"
+                        [class.is-invalid]="isInvalid('prix_cad')"
+                        min="0" step="0.01" placeholder="0,00"
+                        [readonly]="deviseConvertible">
+                  <div class="invalid-feedback" *ngIf="hasError('prix_cad', 'required')">{{ 'item-formulaire.prix-required' | translate }}</div>
+                </div>
+                <small class="form-text" *ngIf="itemForm.get('devise_originale')?.value">
+                  {{ deviseConvertible ? ('forms-usager.calcule-auto' | translate) : ('forms-usager.prix-cad-hint' | translate) }}
+                </small>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- Modification et CCOL hors achat : section facultative (aucun montant à prévoir) -->
+          <div class="col-md-2" *ngIf="gereFondsPartages && financesFacultatives">
+            <small class="form-text"><i class="bi bi-info-circle me-1"></i>{{ 'forms-usager.finances-facultatives' | translate }}</small>
+          </div>
+          <!-- Nouvel achat unique : rangée Prix (quantité × prix unitaire), puis les fonds se
+               partagent ce total (mode total) -->
+          <ng-container *ngIf="isNouvelAchatUnique()">
+            <app-prix-quantite [form]="itemForm" [submitted]="submitted" [exigeTousLesChamps]="financeFieldsRequired"
+                               [devisesMultiples]="devisesMultiples"></app-prix-quantite>
+            <div class="w-100 mb-3"></div>
+          </ng-container>
+          <app-fonds-repartition *ngIf="gereFondsPartages"
+            [fondsArray]="fondsRepartitionArray" [submitted]="submitted"
+            [exigeTousLesChamps]="!financesFacultatives" [facultatif]="financesFacultatives"
+            [modeTotal]="isNouvelAchatUnique()" [deviseTotale]="itemForm.get('devise_originale')?.value"
+            [deviseAutreTotale]="itemForm.get('devise_autre_precision')?.value"
+            [totalDevise]="itemForm.get('prix_devise_originale')?.value"
+            [totalCad]="itemForm.get('prix_cad')?.value"></app-fonds-repartition>
+          <div class="col-md-2" *ngIf="!gereFondsPartages">
+            <div class="mb-3">
+              <label class="form-label">{{ 'item-formulaire.fonds-budgetaire' | translate }} <span class="text-danger" *ngIf="financeFieldsRequired">*</span></label>
+              <app-fonds-budgetaire-select formControlName="fonds_budgetaire"
+                     [invalid]="isInvalid('fonds_budgetaire')"></app-fonds-budgetaire-select>
+              <div class="invalid-feedback d-block" *ngIf="hasError('fonds_budgetaire', 'required')">
+                {{ 'item-formulaire.fonds-budgetaire-required' | translate }}
+              </div>
+            </div>
+          </div>
+          <!-- Nouvel achat unique : fonds budgétaire, Fonds SN et taux de change sur la même ligne -->
+          <ng-container *ngIf="isNouvelAchatUnique()">
+            <div class="col-md-5" *ngIf="afficherFondsSN"><ng-container *ngTemplateOutlet="champFondsSN"></ng-container></div>
+            <div class="col-md-3 d-flex align-items-center mb-3"><ng-container *ngTemplateOutlet="noteTauxChange"></ng-container></div>
+          </ng-container>
+        </div>
+
+        <!-- Fonds SN et taux de change : rangée 4 pour Achat unique, rangée 5 pour les autres types -->
+        <ng-template #champFondsSN>
+          <div class="mb-3">
+            <label class="form-label" [class.required]="fondsSNRequis && financeFieldsRequired && !financesFacultatives">{{ 'item-formulaire.fonds-sn' | translate }}</label>
+            <input type="text" class="form-control" formControlName="fonds_sn_projet"
+                   [class.is-invalid]="isInvalid('fonds_sn_projet')"
+                   [placeholder]="'item-formulaire.fonds-sn-placeholder' | translate">
+            <div class="invalid-feedback" *ngIf="hasError('fonds_sn_projet', 'required')">
+              {{ 'item-formulaire.fonds-sn-obligatoire' | translate }}
+            </div>
+            <small class="form-text">{{ 'item-formulaire.fonds-sn-hint' | translate }}</small>
+          </div>
+        </ng-template>
+        <ng-template #noteTauxChange>
+          <small class="form-text mb-0">
+            {{ 'forms-usager.taux-change-note' | translate }}
+            <a href="https://umontreal.share.worldcat.org/wms/cmnd/acq/exchangerates" target="_blank" rel="noopener">
+              {{ 'forms-usager.taux-change-lien-texte' | translate }} <i class="fas fa-external-link-alt"></i>
+            </a>
+          </small>
+        </ng-template>
+
+        <!-- Rangée 5 : Fonds SN, période couverte, taux de change -->
+        <div class="row" *ngIf="!isNouvelAchatUnique()">
+          <div class="col-md-6" *ngIf="(isNouvelAbonnement() || isModificationCCOL()) && afficherFondsSN">
+            <ng-container *ngTemplateOutlet="champFondsSN"></ng-container>
+          </div>
+          <div class="col-md-2" *ngIf="isNouvelAbonnement() || isModificationCCOL()">
+            <div class="mb-3">
+              <label class="form-label">{{ 'item-formulaire.periode-couverte' | translate }}</label>
+              <input type="text" class="form-control" formControlName="periode_couverte"
+                    [placeholder]="isNouvelAbonnement() ? 'Ex: 2024 ou 2020-2025' : 'Ex : 1996-2000'">
+              <small class="form-text" *ngIf="isNouvelAbonnement()">{{ 'form-abonnement.periode-hint' | translate }}</small>
+              <small class="form-text" *ngIf="isModificationCCOL()">{{ 'form-modification-ccol.periode-hint' | translate }}</small>
+            </div>
+          </div>
+
+          <div class="col-md-4 d-flex align-items-center">
+            <ng-container *ngTemplateOutlet="noteTauxChange"></ng-container>
+          </div>
+        </div>
+        <!-- Personne à aviser lorsque le document est disponible (imprimé) -->
+        <div class="row" *ngIf="afficherAviserDisponible">
+          <div class="col-md-6">
+            <div class="mb-2">
+              <label class="form-label">{{ 'forms-usager.aviser-disponible' | translate }}</label>
+              <input appCourrielUdem type="text" inputmode="email" class="form-control" formControlName="personne_aviser_disponible"
+                     [class.is-invalid]="isInvalid('personne_aviser_disponible')"
+                     placeholder="prenom.nom">
+              <div class="invalid-feedback" *ngIf="hasError('personne_aviser_disponible', 'email')">
+                {{ 'forms-usager.courriel-udem-invalide' | translate }}
+              </div>
+              <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-disponible-hint' | translate }}</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Personne à aviser lors de l'activation (électronique) -->
+           <div class="row"
+               *ngIf="selectedFormulaireType && itemForm.get('format_support')?.value === FORMATS.electronique">
+            <div class="border-top pt-2">
+              <small class="text-muted fw-semibold d-block mb-2">
+                <i class="bi bi-bell me-1"></i>{{ 'item-formulaire.personne-aviser-section' | translate }}
+              </small>
+            </div>
+                <div class="col-md-6">
+                  <div class="mb-2">
+                    <label class="form-label">{{ 'item-formulaire.nom' | translate }}</label>
+                    <input type="text" class="form-control" formControlName="personne_a_aviser_nom"
+                           [placeholder]="'item-formulaire.nom-placeholder' | translate">
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-2">
+                    <label class="form-label">{{ 'item-formulaire.courriel' | translate }}</label>
+                    <input appCourrielUdem type="text" inputmode="email" class="form-control" formControlName="personne_a_aviser_courriel"
+                           [class.is-invalid]="isInvalid('personne_a_aviser_courriel')"
+                           placeholder="prenom.nom">
+                    <div class="invalid-feedback" *ngIf="hasError('personne_a_aviser_courriel', 'email')">
+                      {{ 'forms-usager.courriel-udem-invalide' | translate }}
+                    </div>
+                    <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-activation-bib-hint' | translate }}</small>
+                  </div>
+                </div>
+          </div><hr>
+
+        <!-- Notes bibliothèque et TDM -->
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label class="form-label">{{ 'item-formulaire.note-bib' | translate }}</label>
+              <textarea class="form-control" formControlName="note_commentaire" rows="4"></textarea>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label class="form-label">
+                <i class="bi bi-lock-fill me-1" style="font-size:.85rem"></i>{{ 'item-formulaire.note-interne' | translate }}
+              </label>
+              <textarea class="form-control" formControlName="bibliotheque_note_interne" rows="4"
+                        [placeholder]="'item-formulaire.note-interne-placeholder' | translate"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-12">
+            <!-- Documents -->
+            <app-piece-jointe-gestion
+              [itemId]="itemId || null"
+              [reponseId]="!itemId ? reponseIdOrigine : null">
+            </app-piece-jointe-gestion>
+          </div>
+        </div>
+        <!-- Métadonnées (lecture seule si édition) -->
+        <div *ngIf="isEditMode" class="row mb-3 mt-5">
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label class="form-label text-dark">{{ 'item-formulaire.date-creation' | translate }} {{itemForm.get('date_creation')?.value | date:'yyyy-MM-dd HH:mm'}}</label>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="mb-3 text-end">
+              <label class="form-label text-warning">{{ 'item-formulaire.derniere-modif' | translate }} {{itemForm.get('date_modification')?.value | date:'yyyy-MM-dd HH:mm'}}</label>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <!-- ========== ONGLET 3: DÉCISION ACQ ========== -->
       <div class="tab-pane" [class.show]="activeTab === 'acq-decision'" [class.active]="activeTab === 'acq-decision'">
@@ -1454,28 +1449,15 @@
             </button>
           </div>
           <div class="d-flex gap-2">
-            <!-- Retour : spécifiques → base -->
+            <!-- Retour : décision ACQ → informations de base -->
             <button type="button" class="btn btn-outline-primary"
-                    *ngIf="activeTab === 'specifique'"
+                    *ngIf="activeTab === 'acq-decision'"
                     (click)="setActiveTab('base')">
               <i class="bi bi-arrow-left me-1"></i> {{ 'item-formulaire.retour-base' | translate }}
             </button>
-            <!-- Retour : décision ACQ → spécifiques (si existe) ou base -->
-            <button type="button" class="btn btn-outline-primary"
-                    *ngIf="activeTab === 'acq-decision'"
-                    (click)="setActiveTab(hasSpecificFields() ? 'specifique' : 'base')">
-              <i class="bi bi-arrow-left me-1"></i>
-              {{ hasSpecificFields() ? ('item-formulaire.retour-specifique' | translate) : ('item-formulaire.retour-base' | translate) }}
-            </button>
-            <!-- Suivant : base → spécifiques -->
+            <!-- Suivant : base → décision ACQ (seulement si l'onglet est affiché) -->
             <button type="button" class="btn btn-primary"
-                    *ngIf="activeTab === 'base' && hasSpecificFields()"
-                    (click)="setActiveTab('specifique')">
-              {{ 'item-formulaire.champs-specifiques-btn' | translate }} <i class="bi bi-arrow-right ms-1"></i>
-            </button>
-            <!-- Suivant : spécifiques → décision ACQ (seulement si l'onglet est affiché) -->
-            <button type="button" class="btn btn-primary"
-                    *ngIf="activeTab === 'specifique' && showDecisionAcqTab"
+                    *ngIf="activeTab === 'base' && selectedFormulaireType && showDecisionAcqTab"
                     (click)="setActiveTab('acq-decision')">
               {{ 'item-formulaire.decision-acq-btn' | translate }} <i class="bi bi-arrow-right ms-1"></i>
             </button>

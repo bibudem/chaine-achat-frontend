@@ -702,10 +702,6 @@ export class ItemFormulaireComponent implements OnInit {
 
   isSuggestionAchat(): boolean { return this.selectedFormulaireType === "Suggestion d'achat - Usager"; }
 
-  hasSpecificFields(): boolean {
-    return !!this.selectedFormulaireType;
-  }
-
   loadItem(): void {
     if (!this.itemId) return;
 
@@ -827,17 +823,12 @@ export class ItemFormulaireComponent implements OnInit {
     if (this.itemForm.invalid) {
       this.markFormGroupTouched();
       const acqInvalidFields = ['suivi_acq'];
-      const specificInvalidFields = [
-        'precision_demande', 'date_debut_abonnement', 'gobi_vu_format_numerique',
-        'gobi_version_moins_365_usd', 'libraires_version_moins_500_cad', 'besoin_specifique_format', 'quantite', 'auteur', 'usager_statut',
-        'usager_faculte', 'usager_courriel', 'bibliothecaire_disciplinaire', 'usager_aviser_activation'
-      ];
       const hasAcqError = acqInvalidFields.some(f => this.itemForm.get(f)?.invalid);
-      const hasSpecificError = specificInvalidFields.some(f => this.itemForm.get(f)?.invalid);
       if (hasAcqError) {
         this.setActiveTab('acq-decision');
-      } else if (hasSpecificError && this.activeTab === 'base') {
-        this.setActiveTab('specifique');
+      } else if (this.activeTab === 'base') {
+        // Champs communs et champs du type sur la même page : premier champ en erreur.
+        this.allerAuPremierChampInvalide();
       }
       this.dialogService.showWarning('Veuillez remplir tous les champs obligatoires.');
       return;
@@ -1116,6 +1107,16 @@ export class ItemFormulaireComponent implements OnInit {
   }
 
   setActiveTab(tab: string): void {
-    this.activeTab = tab;
+    // Ancien lien ?tab=specifique : champs du type désormais dans l'onglet de base.
+    this.activeTab = tab === 'specifique' ? 'base' : tab;
+  }
+
+  /** Centre le premier champ invalide et lui donne le focus (après affichage des erreurs). */
+  private allerAuPremierChampInvalide(): void {
+    setTimeout(() => {
+      const champ = document.querySelector<HTMLElement>('.tab-pane.active .is-invalid');
+      champ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      champ?.focus({ preventScroll: true });
+    });
   }
 }
