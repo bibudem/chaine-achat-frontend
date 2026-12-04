@@ -17,6 +17,7 @@ import { UsagerFormulaireComponent } from './components/usager/usager-formulaire
 import { UsagerHomeComponent } from './components/usager/usager-home/usager-home.component';
 import { SuggestionPublicComponent } from './components/usager/pages/suggestion-public/suggestion-public.component';
 import { UserGuard } from './services/user-guard.service';
+import { FaqComponent } from './components/faq/faq.component';
 import { ImportComponent } from './components/admin/import/import.component';
 import { NouvelAchatComponent } from './components/usager/pages/nouvel-achat/nouvel-achat.component';
 import { ModificationCcolComponent } from './components/usager/pages/modification-ccol/modification-ccol.component';
@@ -101,6 +102,8 @@ const routes: Routes = [
   // Pas d'AuthGuard : la redirection vers /login ne fonctionnerait pas dans l'iframe — le
   // composant demande lui-même la connexion, dans une popup (voir suggestion-embed.component.ts).
   { path: 'suggestion-public', component: SuggestionEmbedComponent },
+  // FAQ en page autonome, ouverte dans un nouvel onglet depuis le panneau d'aide (?espace=admin|depot).
+  { path: 'aide', component: FaqComponent, canActivate: [AuthGuard, UserGuard], data: { pleinePage: true } },
   { path: 'page-not-found', component: PageNotFoundComponent  },
   { path: 'not-user', component: NotUserComponent },
   { path: 'not-acces', component: NotAutoriseComponent, canActivate: [AuthGuard] },

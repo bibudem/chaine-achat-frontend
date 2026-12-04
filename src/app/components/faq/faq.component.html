@@ -1,12 +1,15 @@
-<!-- Bouton FAB -->
-<button class="faq-fab" (click)="toggle()" [class.faq-fab--active]="isOpen" aria-label="Aide / FAQ">
-  <i class="bi" [class.bi-question-lg]="!isOpen" [class.bi-x-lg]="isOpen"></i>
-</button>
+<ng-container *ngIf="!pleinePage">
+  <!-- Bouton FAB -->
+  <button class="faq-fab" (click)="toggle()" [class.faq-fab--active]="isOpen" aria-label="Aide / FAQ">
+    <i class="bi" [class.bi-question-lg]="!isOpen" [class.bi-x-lg]="isOpen"></i>
+  </button>
 
-<!-- Panneau latéral -->
-<div class="faq-backdrop" *ngIf="isOpen" (click)="close()"></div>
+  <!-- Panneau latéral -->
+  <div class="faq-backdrop" *ngIf="isOpen" (click)="close()"></div>
+</ng-container>
 
-<div class="faq-panel" [class.faq-panel--open]="isOpen" role="dialog" aria-label="Aide / FAQ">
+<div class="faq-panel" [class.faq-panel--open]="isOpen" [class.faq-panel--page]="pleinePage"
+     [attr.role]="pleinePage ? 'main' : 'dialog'" aria-label="Aide / FAQ">
 
   <!-- En-tête -->
   <div class="faq-panel__head">
@@ -15,21 +18,32 @@
     </div>
     <div>
       <h5 class="faq-panel__title">Aide & FAQ</h5>
-      <span class="faq-panel__sub">Questions fréquentes</span>
+      <span class="faq-panel__sub">{{ enEspaceDepot ? 'Espace de dépôt' : 'Service des acquisitions' }} · Questions fréquentes</span>
     </div>
-    <button class="faq-panel__close" (click)="close()" aria-label="Fermer">
-      <i class="bi bi-x"></i>
-    </button>
+    <ng-container *ngIf="!pleinePage">
+      <button class="faq-panel__close faq-panel__onglet" (click)="ouvrirNouvelOnglet()"
+              title="Ouvrir dans un nouvel onglet" aria-label="Ouvrir dans un nouvel onglet">
+        <i class="bi bi-box-arrow-up-right"></i>
+      </button>
+      <button class="faq-panel__close" (click)="close()" aria-label="Fermer">
+        <i class="bi bi-x"></i>
+      </button>
+    </ng-container>
   </div>
 
   <!-- Intro SUPERADMIN / ADMIN -->
-  <div class="faq-contact" *ngIf="auth.isAdmin">
-    <p>Bienvenue dans l'espace du Service des acquisitions. Vous pouvez traiter les demandes soumises par les bibliothèques, les transmettre à l'équipe TDM, importer des données en lot et gérer la configuration.</p>
-    <p *ngIf="auth.isSuperAdmin">En tant que SuperAdmin, vous gérez aussi les utilisateurs et leurs rôles.</p>
+  <div class="faq-contact" *ngIf="auth.isAdmin && !enEspaceDepot">
+    <p>Bienvenue dans l'espace du Service des acquisitions. Vous pouvez traiter les demandes soumises par les bibliothèques, les transmettre à l'équipe TDM, importer des données en lot et consulter la configuration.</p>
+    <p *ngIf="auth.isSuperAdmin">En tant que SuperAdmin, vous modifiez aussi la configuration et gérez les utilisateurs et leurs rôles.</p>
+  </div>
+
+  <!-- Intro ADMIN / TDM dans l'Espace de dépôt -->
+  <div class="faq-contact" *ngIf="(auth.isAdmin || auth.isTdm) && enEspaceDepot">
+    <p>Dans l'<strong>Espace de dépôt</strong>, vous remplissez les formulaires comme les bibliothèques et suivez vos demandes dans <strong>Mes demandes</strong>. Le traitement des demandes se fait dans l'espace {{ auth.isAdmin ? 'du Service des acquisitions' : 'de gestion' }}.</p>
   </div>
 
   <!-- Intro TDM -->
-  <div class="faq-contact" *ngIf="auth.isTdm">
+  <div class="faq-contact" *ngIf="auth.isTdm && !enEspaceDepot">
     <p>Vous avez les mêmes accès que le Service des acquisitions (tableau de bord, recherche, décision ACQ, choix de notice), sauf la création, la modification et la suppression des items, l'envoi des courriels aux usagers, l'import en lot et les registres. Vos nouvelles demandes se déposent dans l'<strong>Espace de dépôt</strong>, avec les formulaires des bibliothèques. Le choix de notice et le suivi du catalogage se saisissent dans l'onglet <strong>TDM – Choix de notice</strong>.</p>
   </div>
 
@@ -68,9 +82,13 @@
            [class.bi-chevron-down]="!item.open"
            [class.bi-chevron-up]="item.open"></i>
       </button>
+      <div class="faq-item__avertissement" *ngIf="item.open && item.avertissement">
+        <i class="bi bi-exclamation-circle me-1"></i>{{ item.avertissement }}
+      </div>
       <div class="faq-item__a faq-item__a--html" *ngIf="item.open && item.answerHtml" [innerHTML]="item.answerHtml"></div>
       <div class="faq-item__a" *ngIf="item.open && !item.answerHtml">{{ item.answer }}</div>
     </div>
+    <p class="faq-vide" *ngIf="visibleItems.length === 0">Aucune question pour ce profil.</p>
   </div>
 
   <!-- Pied -->

@@ -17,6 +17,8 @@ export class AppComponent implements OnInit {
   /** Formulaire public embarqué en <iframe> — même shell « nu » que /usager, sans le
    *  widget FAQ (n'a pas sa place flottant par-dessus une page d'un site externe). */
   isEmbedRoute = false;
+  /** FAQ en page autonome (/aide) : pas de bouton d'aide flottant par-dessus. */
+  isAideRoute = false;
 
   constructor(
     private translate: TranslateService,
@@ -49,7 +51,8 @@ export class AppComponent implements OnInit {
   private updateRouteFlags(url: string): void {
     // Fenêtre de connexion (popup) et retour Azure : même shell nu, rien à y afficher d'autre.
     this.isEmbedRoute  = url.startsWith('/suggestion-public') || url.startsWith('/auth-popup') || url.startsWith('/auth-callback');
-    this.isUsagerRoute = url.startsWith('/usager') || url.startsWith('/login') || this.isEmbedRoute;
+    this.isAideRoute   = url.startsWith('/aide');
+    this.isUsagerRoute = url.startsWith('/usager') || url.startsWith('/login') || this.isEmbedRoute || this.isAideRoute;
     this.isLoginRoute  = url.startsWith('/login');
     document.documentElement.classList.toggle('usager-route', this.isUsagerRoute);
   }

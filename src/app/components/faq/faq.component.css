@@ -124,6 +124,22 @@
   background: rgba(255, 255, 255, 0.15);
   color: #ffffff;
 }
+.faq-panel__onglet { font-size: 1rem; }
+.faq-panel__onglet + .faq-panel__close { margin-left: 0; }
+
+/* ── Page autonome (/aide, nouvel onglet) ────────────────── */
+.faq-panel--page {
+  position: static;
+  transform: none;
+  transition: none;
+  width: auto;
+  max-width: 900px;
+  height: auto;
+  min-height: 100dvh;
+  margin: 0 auto;
+  box-shadow: 0 0 32px rgba(11, 17, 58, 0.08);
+}
+.faq-panel--page .faq-panel__body { overflow-y: visible; }
 
 /* ── Corps ───────────────────────────────────────────────── */
 .faq-panel__body {
@@ -205,6 +221,21 @@
   padding: 10px 14px 14px 46px;
   border-top: 1px solid var(--extra-light-blue, #E5F0F8);
   animation: faqAnswerIn .18s ease;
+}
+.faq-item__avertissement {
+  font-family: 'Figtree', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #8a4b00;
+  background: #fff4e0;
+  border-top: 1px solid #f3dcb5;
+  padding: 8px 14px 8px 46px;
+}
+.faq-vide {
+  font-family: 'Figtree', sans-serif;
+  font-size: 0.84rem;
+  color: var(--text-gray, #607386);
+  margin: 8px 4px;
 }
 @keyframes faqAnswerIn {
   from { opacity: 0; transform: translateY(-4px); }

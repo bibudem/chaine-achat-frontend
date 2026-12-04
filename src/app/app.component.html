@@ -1,7 +1,7 @@
 <!-- ── Shell USAGER : header/menu/footer absents ── -->
 <ng-container *ngIf="isUsagerRoute">
   <router-outlet></router-outlet>
-  <app-faq *ngIf="!isLoginRoute && !isEmbedRoute"></app-faq>
+  <app-faq *ngIf="!isLoginRoute && !isEmbedRoute && !isAideRoute" espace="depot"></app-faq>
 </ng-container>
 
 <!-- ── Shell ADMIN : structure complète ── -->
@@ -20,6 +20,6 @@
         <app-footer></app-footer>
       </div>
     </div>
-    <app-faq></app-faq>
+    <app-faq espace="admin"></app-faq>
   </div>
 </ng-container>

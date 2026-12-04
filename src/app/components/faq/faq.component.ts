@@ -1,21 +1,33 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { Location } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService, UserRole } from '../../services/auth.service';
+
+/** Espace de travail où la FAQ est consultée : Service des acquisitions ou Espace de dépôt (/usager). */
+export type EspaceFaq = 'admin' | 'depot';
 
 interface FaqItem {
   question: string;
   answer: string;
   answerHtml?: string;
+  /** Restriction d'accès affichée en tête de la réponse. */
+  avertissement?: string;
   open: boolean;
   /** Profils qui voient la question. */
   roles: UserRole[];
+  /** Espace où la question est utile ; absent = les deux. */
+  espace?: EspaceFaq;
 }
 
 /* Groupes de profils — le SuperAdmin hérite de tout ce que voit l'Admin. */
 const ADMINS: UserRole[]        = ['Admin', 'SuperAdmin'];
-/** Personnes qui remplissent les 6 formulaires et suivent « Mes demandes ». */
-const DEMANDEURS: UserRole[]    = ['Employe', 'TechDocTri'];
+/** Personnes qui remplissent les 6 formulaires et suivent « Mes demandes » dans l'Espace de dépôt. */
+const DEMANDEURS: UserRole[]    = ['Employe', 'TechDocTri', 'TDM', 'Admin', 'SuperAdmin'];
+/** Profils qui travaillent dans les deux espaces : leur FAQ suit l'espace consulté. */
+const DEUX_ESPACES: UserRole[]  = ['TDM', 'Admin', 'SuperAdmin'];
 
 const UL = 'style="margin:.4rem 0 .2rem 1.1rem;padding:0"';
+const CONTACT_MIGRATION = 'Consultez Gabrielle Mathieu Dupuis avant d\'utiliser cette fonction.';
 
 @Component({
   selector: 'app-faq',
@@ -24,7 +36,16 @@ const UL = 'style="margin:.4rem 0 .2rem 1.1rem;padding:0"';
 })
 export class FaqComponent {
 
-  constructor(public auth: AuthService) {}
+  @Input() espace: EspaceFaq = 'admin';
+  /** Page autonome (/aide), ouverte dans un nouvel onglet pour suivre les instructions à côté. */
+  readonly pleinePage: boolean;
+
+  constructor(public auth: AuthService, route: ActivatedRoute, private router: Router, private location: Location) {
+    this.pleinePage = !!route.snapshot.data['pleinePage'];
+    if (this.pleinePage) {
+      this.espace = route.snapshot.queryParamMap.get('espace') === 'depot' ? 'depot' : 'admin';
+    }
+  }
 
   isOpen = false;
 
@@ -33,40 +54,45 @@ export class FaqComponent {
     /* ━━ ADMIN / SUPERADMIN ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
     {
       question: 'Comment traiter une nouvelle demande soumise par une bibliothèque ?',
-      answerHtml: `Rendez-vous dans <strong>Registres → Demandes par forms</strong> pour voir les soumissions. Cliquez sur une ligne pour ouvrir la demande, puis lancez sa décision : vous arrivez sur la page de <strong>décision ACQ</strong>.
-        <br><br>Deux champs distincts permettent de suivre la demande :
+      answerHtml: `Passez par <strong>Rechercher</strong> : filtrez par exemple par <strong>fonds</strong> pour retrouver les demandes qui vous concernent, puis cliquez sur l'icône <strong>Décision ACQ</strong> (presse-papiers coché) de la ligne.
+        <br><br><strong>Registres → Demandes par forms</strong> liste toutes les soumissions, y compris les suggestions refusées au tri ou en attente de triage. Cliquez sur la flèche à droite d'une ligne pour ouvrir le panneau, puis sur <strong>Décision ACQ</strong> (disponible une fois la demande au statut <strong>Soumettre aux ACQ</strong>).
+        <br><br>Sur la page de décision, deux champs distincts permettent de suivre la demande :
         <ul ${UL}>
           <li><strong>Statut de la demande</strong> : En attente, En traitement, Complétée, Demande annulée ou Budget atteint</li>
           <li><strong>Suivi de la demande</strong> (obligatoire) : précise concrètement où en est la demande (commande créée, ressource activée, envoi en bibliothèque, etc.)</li>
         </ul>
         Ajoutez une note dans <strong>Acquisitions : Note / Commentaire</strong> au besoin, puis enregistrez.`,
-      answer: '', open: false, roles: ADMINS
+      answer: '', open: false, roles: ADMINS, espace: 'admin'
     },
     {
       question: 'Comment fonctionne l\'envoi d\'un courriel après une décision ACQ ?',
-      answerHtml: `Rien n'est envoyé automatiquement. Une fois le <strong>Statut</strong> et le <strong>Suivi</strong> de la demande à jour, deux boutons sont proposés :
+      answerHtml: `Rien n'est envoyé automatiquement. Dans l'onglet <strong>Décision ACQ</strong>, l'encadré <strong>Courriel à l'usager</strong> liste les destinataires possibles : la personne ayant saisi la demande et, selon ce qui a été rempli dans le formulaire, les personnes à aviser (réservation, activation, disponibilité…). Cochez celles à prévenir.
+        <br><br>Deux boutons sont proposés en bas de l'onglet :
         <ul ${UL}>
           <li><strong>Enregistrer</strong> : sauvegarde seulement, aucun courriel</li>
-          <li><strong>Enregistrer et envoyer courriel</strong> : sauvegarde et vous laisse choisir qui prévenir (le demandeur, ou la personne à aviser pour la réservation ou l'activation, selon ce qui a été rempli dans le formulaire)</li>
+          <li><strong>Enregistrer et envoyer le courriel</strong> : sauvegarde et prévient les destinataires cochés</li>
         </ul>
-        Le courriel reprend le <strong>suivi de la demande</strong> et votre note ; il n'y a pas de notion d'« approuvé » ou de « refusé ».`,
-      answer: '', open: false, roles: ADMINS
+        Ce second bouton n'apparaît que dans l'onglet <strong>Décision ACQ</strong> (pas dans les onglets TechDoc Tri ou TDM) et reste grisé tant que le <strong>Suivi</strong> n'est pas choisi ou qu'aucun destinataire n'est coché. Il n'est pas proposé en aperçu d'un autre profil.
+        <br><br>Le courriel reprend le <strong>suivi de la demande</strong> et votre note ; il n'y a pas de notion d'« approuvé » ou de « refusé ».`,
+      answer: '', open: false, roles: ADMINS, espace: 'admin'
     },
     {
       question: 'Comment transmettre une demande à l\'équipe TDM pour la création d\'une notice ?',
       answerHtml: `Sur la page de décision ACQ, activez <strong>Création de notice TDM (Acquisitions)</strong> (activé par défaut pour les formats imprimés).
         <br><br>À l'enregistrement, la demande apparaît dans la file <strong>Mes items à traiter</strong> de l'équipe TDM, et la boîte commune TDM reçoit un courriel. Ce courriel n'est envoyé qu'une fois, au moment où la demande passe à cet état.`,
-      answer: '', open: false, roles: ADMINS
+      answer: '', open: false, roles: ADMINS, espace: 'admin'
     },
     {
       question: 'Comment filtrer et retrouver efficacement une demande ?',
       answerHtml: `La page <strong>Rechercher</strong> propose plusieurs filtres combinables : type de formulaire, bibliothèque, priorité, fonds, <strong>Statut ACQ</strong> et <strong>Suivi ACQ</strong>. Chaque filtre accepte plusieurs valeurs (cochez-les dans sa liste). La recherche texte couvre le titre, l'ISBN, l'éditeur et le demandeur ; tapez par exemple <strong>#12</strong> pour retrouver directement l'item numéro 12.
         <br><br>Le bouton <strong>Colonnes</strong> permet de choisir les colonnes affichées et leur ordre (glisser-déposer) ; ce choix est enregistré pour votre compte. Le bouton <strong>Excel</strong> exporte tous les résultats des filtres appliqués, avec les colonnes affichées. Les icônes d'une ligne (consulter, décision, modifier) s'ouvrent aussi dans un nouvel onglet par un clic droit ; la suppression d'un item se fait depuis sa fiche.
-        <br><br>Vous pouvez enregistrer vos combinaisons de filtres dans <strong>Favoris</strong> pour les réappliquer en un clic. Le bouton à droite affiche le nombre de filtres actifs et permet de tout réinitialiser d'un coup. Vos filtres restent en mémoire même si vous ouvrez une fiche puis revenez à la liste.`,
-      answer: '', open: false, roles: ADMINS
+        <br><br>Vous pouvez enregistrer vos combinaisons de filtres dans <strong>Favoris</strong> pour les réappliquer en un clic. Le bouton à droite affiche le nombre de filtres actifs et permet de tout réinitialiser d'un coup. Vos filtres restent en mémoire même si vous ouvrez une fiche puis revenez à la liste.
+        <br><br>Les informations reprises de l'ancien formulaire (par exemple le numéro Mentor ou la date de création initiale) n'ont pas de champ dédié : elles ne sont ni filtrables ni trouvables par la recherche, mais restent visibles dans le champ <strong>Acquisitions : Note / Commentaire</strong> de la fiche.`,
+      answer: '', open: false, roles: ADMINS, espace: 'admin'
     },
     {
       question: 'Comment utiliser l\'import en lot ?',
+      avertissement: CONTACT_MIGRATION,
       answerHtml: `Accédez à <strong>Import</strong> dans le menu, puis :
         <ul ${UL}>
           <li>Sélectionnez le <strong>type de formulaire</strong> correspondant aux données à importer</li>
@@ -75,48 +101,51 @@ export class FaqComponent {
           <li>Déposez-le dans la zone d'import</li>
         </ul>
         L'application valide chaque ligne et affiche un <strong>rapport détaillé</strong> : nombre d'insertions réussies et erreurs, avec leur numéro de ligne. L'historique des imports reste consultable dans <strong>Registres → Liste des imports</strong>.`,
-      answer: '', open: false, roles: ADMINS
+      answer: '', open: false, roles: ADMINS, espace: 'admin'
     },
     {
       question: 'Comment lire le tableau de bord des acquisitions ?',
       answerHtml: `Le tableau de bord affiche :
         <ul ${UL}>
-          <li><strong>4 compteurs cliquables</strong> : total des demandes, en attente, traitées et urgentes ; chacun ouvre la liste filtrée correspondante</li>
+          <li><strong>4 compteurs cliquables</strong> : total des demandes, demandes en attente, demandes urgentes en attente et demandes traitées ; chacun ouvre la liste filtrée correspondante dans Rechercher</li>
           <li><strong>Catalogue des types</strong> : un accès rapide pour créer une nouvelle demande de chaque type</li>
           <li><strong>Répartitions</strong> par type de formulaire, par bibliothèque et par statut/suivi ACQ, cliquables elles aussi</li>
-          <li><strong>Top 5 des demandeurs</strong> les plus actifs</li>
+          <li><strong>Top 5 des demandeurs</strong> : un clic sur un nom ouvre ses demandes</li>
         </ul>`,
-      answer: '', open: false, roles: ADMINS
+      answer: '', open: false, roles: ADMINS, espace: 'admin'
     },
     {
       question: 'Où gérer les fonds budgétaires, les bibliothèques et les taux de change ?',
+      avertissement: 'Modification réservée aux SuperAdmin. ' + CONTACT_MIGRATION,
       answerHtml: `Dans le menu <strong>Configuration</strong> :
         <ul ${UL}>
           <li><strong>Fonds budgétaires</strong> et <strong>Bibliothèques</strong> : les listes proposées dans les formulaires</li>
           <li><strong>Taux de change</strong> : les taux de conversion en CAD, par période. Ils servent au calcul automatique du <strong>Prix en CAD</strong> dans les formulaires.</li>
-        </ul>`,
-      answer: '', open: false, roles: ADMINS
+        </ul>
+        Les Admin peuvent consulter ces listes ; l'ajout et la modification sont réservés aux SuperAdmin.`,
+      answer: '', open: false, roles: ADMINS, espace: 'admin'
     },
     {
       question: "Puis-je superviser le tri des suggestions d'achats usagers ?",
       answerHtml: `Oui. La page <strong>Tri des suggestions</strong> du portail (<a href="/usager/tri">/usager/tri</a>) vous est accessible, comme à l'équipe TechDoc. Vous y voyez les suggestions de la communauté UdeM en attente de tri ainsi que l'historique des décisions, et pouvez trier vous-même une suggestion au besoin.
         <br><br>Une suggestion n'apparaît dans vos demandes qu'une fois acceptée par TechDoc, complétée puis <strong>soumise aux ACQ</strong>.`,
-      answer: '', open: false, roles: ADMINS
+      answer: '', open: false, roles: ADMINS, espace: 'admin'
     },
 
     /* ━━ SUPERADMIN ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
     {
       question: 'Comment donner un accès ou changer le rôle d\'une personne ?',
+      avertissement: 'Visible pour les SuperAdmin seulement.',
       answerHtml: `Dans <strong>Configuration → Utilisateurs</strong>, cliquez sur <strong>Nouvel usager</strong>, saisissez son <strong>courriel UdeM</strong> et choisissez son rôle :
         <ul ${UL}>
           <li><strong>Employé</strong> : personnel des bibliothèques (formulaires, Mes demandes)</li>
           <li><strong>TechDoc</strong> : tri des suggestions d'achats usagers, en plus des formulaires</li>
           <li><strong>TDM</strong> : création de notices pour les items qui lui sont transmis</li>
-          <li><strong>Admin</strong> : Service des acquisitions (traitement, import, configuration)</li>
-          <li><strong>SuperAdmin</strong> : Admin, plus la gestion des utilisateurs</li>
+          <li><strong>Admin</strong> : Service des acquisitions (traitement, import, consultation de la configuration)</li>
+          <li><strong>SuperAdmin</strong> : Admin, plus la modification de la configuration et la gestion des utilisateurs</li>
         </ul>
         Le rôle s'applique dès la prochaine connexion. Une personne absente de la liste reçoit un rôle par défaut à sa première connexion (Employé si elle fait partie du personnel des bibliothèques, Usager sinon). <strong>Retirer l'accès</strong> supprime la personne de la liste.`,
-      answer: '', open: false, roles: ['SuperAdmin']
+      answer: '', open: false, roles: ['SuperAdmin'], espace: 'admin'
     },
 
     /* ━━ TDM ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
@@ -206,19 +235,19 @@ export class FaqComponent {
           <li><strong>PEB numérique</strong> : demander l'achat de documents découlant de demandes de prêt entre bibliothèques. Exclusif à l'équipe du PEB.</li>
         </ul>
         En cas de doute sur le bon type, indiquez votre question dans le champ <strong>Bibliothèque : Note / Commentaire / Question</strong> et l'équipe des Acquisitions vous orientera.`,
-      answer: '', open: false, roles: DEMANDEURS
+      answer: '', open: false, roles: DEMANDEURS, espace: 'depot'
     },
     {
       question: 'Que se passe-t-il après l\'envoi d\'un formulaire, et comment suivre ma demande ?',
       answerHtml: `Votre demande est enregistrée et visible dans <strong>Mes demandes</strong> avec le badge <strong>Non envoyé aux ACQ</strong> tant qu'elle n'a pas été transmise. Choisissez le statut <strong>Soumettre aux ACQ</strong> pour l'envoyer à l'équipe : le badge passe alors à <strong>ACQ en attente</strong>, et vous recevez un accusé de réception par courriel.
         <br><br>Une fois traitée, le badge devient <strong>ACQ traité</strong> et la carte affiche le <strong>Statut</strong> et le <strong>Suivi</strong> laissés par l'équipe des Acquisitions, qui peut aussi vous écrire pour vous informer de la suite.`,
-      answer: '', open: false, roles: DEMANDEURS
+      answer: '', open: false, roles: DEMANDEURS, espace: 'depot'
     },
     {
       question: 'Comment filtrer ou exporter mes demandes ?',
       answerHtml: `Dans <strong>Mes demandes</strong>, plusieurs filtres sont disponibles : recherche par titre, type de formulaire, bibliothèque, statut et plage de dates. Un compteur affiche le nombre de résultats, et <strong>Réinitialiser</strong> efface tous les filtres d'un coup.
         <br><br><strong>Exporter</strong> télécharge la liste filtrée en Excel, avec tous les détails de chaque demande.`,
-      answer: '', open: false, roles: DEMANDEURS
+      answer: '', open: false, roles: DEMANDEURS, espace: 'depot'
     },
     {
       question: 'Comment remplir les champs prix, devise et fonds budgétaire ?',
@@ -230,19 +259,19 @@ export class FaqComponent {
         </ul>
         Le <strong>Fonds budgétaire</strong> fonctionne de la même façon : une liste avec recherche, et une option <strong>Autre</strong> si le bon fonds n'y figure pas.
         <br><br>Si l'achat doit être réparti entre plusieurs fonds, utilisez le bouton <strong>+</strong> à côté du champ : chaque ligne ajoutée a sa propre devise et son prix ; le pourcentage de chaque fonds est calculé automatiquement à partir de son prix en CAD et peut être corrigé au besoin.`,
-      answer: '', open: false, roles: DEMANDEURS
+      answer: '', open: false, roles: DEMANDEURS, espace: 'depot'
     },
     {
       question: 'Où consulter les taux de change utilisés pour la conversion ?',
       answerHtml: `Sur l'accueil du portail, l'encadré <strong>Taux sécurisé USD</strong>, en haut à droite, affiche le taux du dollar américain pour la période en vigueur (lecture seule). Cliquez dessus pour voir le détail de toutes les devises.
         <br><br>Ce sont ces taux qui servent au calcul automatique du <strong>Prix en CAD</strong> dans les formulaires.`,
-      answer: '', open: false, roles: DEMANDEURS
+      answer: '', open: false, roles: DEMANDEURS, espace: 'depot'
     },
     {
       question: 'Comment joindre un fichier à ma demande ?',
       answerHtml: `Dans la section <strong>Pièces jointes</strong> du formulaire, vous pouvez joindre jusqu'à <strong>3 fichiers</strong> (10 Mo chacun) : PDF, Word, Excel, courriel (.msg/.eml) ou image (.jpg/.png).
         <br><br>Elles restent consultables et téléchargeables depuis <strong>Mes demandes</strong> une fois la demande enregistrée.`,
-      answer: '', open: false, roles: DEMANDEURS
+      answer: '', open: false, roles: DEMANDEURS, espace: 'depot'
     },
   ];
 
@@ -250,8 +279,14 @@ export class FaqComponent {
    *  formulaire public intégré (/suggestion-public), où la FAQ n'est pas affichée. */
   get visibleItems(): FaqItem[] {
     const role = this.auth.role;
-    return role ? this.items.filter(item => item.roles.includes(role)) : [];
+    if (!role) return [];
+    // ACQ et TDM ont les deux espaces : questions de l'espace consulté seulement.
+    const selonEspace = DEUX_ESPACES.includes(role);
+    return this.items.filter(item =>
+      item.roles.includes(role) && (!selonEspace || !item.espace || item.espace === this.espace));
   }
+
+  get enEspaceDepot(): boolean { return this.espace === 'depot'; }
 
   toggle(): void {
     this.isOpen = !this.isOpen;
@@ -260,10 +295,18 @@ export class FaqComponent {
     }
   }
 
+  /** En page autonome, plusieurs réponses peuvent rester ouvertes. */
   toggleItem(item: FaqItem): void {
     const wasOpen = item.open;
-    this.items.forEach(i => i.open = false);
+    if (!this.pleinePage) this.items.forEach(i => i.open = false);
     item.open = !wasOpen;
+  }
+
+  /** window.open garde le lien avec cet onglet : la session (sessionStorage) est recopiée. */
+  ouvrirNouvelOnglet(): void {
+    const url = this.router.serializeUrl(this.router.createUrlTree(['/aide'], { queryParams: { espace: this.espace } }));
+    window.open(this.location.prepareExternalUrl(url), '_blank');
+    this.close();
   }
 
   close(): void {
