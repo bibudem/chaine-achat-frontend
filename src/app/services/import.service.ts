@@ -36,7 +36,11 @@ export interface ColumnInfo {
   name:     string;
   required: boolean;
   example:  string;
+  /** Libellé du formulaire, affiché sous le nom de colonne quand celui-ci n'est pas parlant. */
+  label?:   string;
 }
+
+const LIBELLE_AVISER_DISPONIBLE = 'Bibliothèque : Personne à aviser lorsque le document est disponible';
 
 export interface FormTypeInfo {
   type:        FormType;
@@ -98,7 +102,7 @@ export const FORM_TYPES: FormTypeInfo[] = ([
       { name: 'reserve_cours_sigle',       required: false, example: 'INFO-4200' },
       { name: 'reserve_cours_session',     required: false, example: 'Automne 2024' },
       { name: 'reserve_cours_enseignant',  required: false, example: 'Prof. Dupont' },
-      { name: 'personne_aviser_disponible', required: false, example: 'prenom.nom@umontreal.ca' },
+      { name: 'personne_aviser_disponible', required: false, example: 'prenom.nom@umontreal.ca', label: LIBELLE_AVISER_DISPONIBLE },
       { name: 'usager_aviser_reservation', required: false, example: 'prenom.nom@umontreal.ca' },
       { name: 'usager_aviser_activation',  required: false, example: 'prenom.nom@umontreal.ca' },
       { name: 'localisation_emplacement',  required: false, example: 'Rayon 3B' },
@@ -147,7 +151,7 @@ export const FORM_TYPES: FormTypeInfo[] = ([
       { name: 'lien_plateforme',           required: false, example: 'https://...' },
       { name: 'periode_couverte',          required: false, example: '2025' },
       { name: 'type_monographie',          required: false, example: 'Livre' },
-      { name: 'personne_aviser_disponible', required: false, example: 'prenom.nom@umontreal.ca' },
+      { name: 'personne_aviser_disponible', required: false, example: 'prenom.nom@umontreal.ca', label: LIBELLE_AVISER_DISPONIBLE },
       { name: 'usager_aviser_reservation', required: false, example: 'prenom.nom@umontreal.ca' },
       { name: 'usager_aviser_activation',  required: false, example: 'prenom.nom@umontreal.ca' },
       { name: 'personne_a_aviser_courriel',required: false, example: 'prenom.nom@umontreal.ca' },
@@ -194,7 +198,7 @@ export const FORM_TYPES: FormTypeInfo[] = ([
       { name: 'periode_couverte',          required: false, example: '1996-2000 / vol.1, no.1' },
       { name: 'nombre_utilisateurs',       required: false, example: 'Accès illimité' },
       { name: 'lien_plateforme',           required: false, example: 'https://...' },
-      { name: 'personne_aviser_disponible', required: false, example: 'prenom.nom@umontreal.ca' },
+      { name: 'personne_aviser_disponible', required: false, example: 'prenom.nom@umontreal.ca', label: LIBELLE_AVISER_DISPONIBLE },
       { name: 'usager_aviser_activation',  required: false, example: 'prenom.nom@umontreal.ca' },
       { name: 'fonds_sn_projet',           required: false, example: 'RH000841' },
       { name: 'note_commentaire',          required: false, example: 'Mise à jour champ 245' },

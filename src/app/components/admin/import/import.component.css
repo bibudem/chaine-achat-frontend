@@ -242,6 +242,13 @@
 
 .imp-col-item__name { flex: 1; }
 
+.imp-col-item__label {
+  display:     block;
+  color:       var(--text-gray);
+  font-size:   .75rem;
+  font-weight: 400;
+}
+
 .imp-col-item__check {
   color:     var(--success-green);
   font-size: .9rem;
