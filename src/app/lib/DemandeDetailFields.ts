@@ -86,6 +86,16 @@ export const FIELD_ORDER = [
   'statut_bibliotheque', 'bibliotheque_note_interne',
 ];
 
+/** Informations de la demande reprises dans le courriel de décision ACQ : description du
+ *  document et de la demande, sans prix, fonds ni notes internes. */
+export const CHAMPS_COURRIEL_DEMANDE = [
+  'demandeur', 'bibliotheque', 'priorite_demande',
+  'categorie_document', 'type_document', 'titre_document', 'sous_titre', 'auteur', 'editeur', 'edition',
+  'date_publication', 'isbn_issn', 'format_support', 'source_information', 'quantite',
+];
+/** Libellés propres au courriel (sinon FIELD_LABELS). */
+export const LIBELLES_COURRIEL_DEMANDE: Record<string, string> = { demandeur: 'Demandeur' };
+
 /** Champs remplacés par une rangée par fonds quand la demande est partagée entre plusieurs
  *  fonds budgétaires (voir fonds_repartition) — chacun avec sa propre devise/prix, au lieu
  *  de n'afficher que les valeurs du 1er fonds (celles stockées telles quelles dans ces

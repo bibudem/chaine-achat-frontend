@@ -422,6 +422,12 @@
 
               <div class="sd-courriel__corps">
                 <div class="sd-courriel__bloc">
+                  <label class="sd-courriel__sous-titre" for="sd-expediteur">{{ 'acq-decision.courriel-expediteur' | translate }}</label>
+                  <select id="sd-expediteur" class="form-select form-select-sm mb-3"
+                          [(ngModel)]="expediteur" [ngModelOptions]="{ standalone: true }">
+                    <option *ngFor="let e of expediteurs" [value]="e.valeur">{{ e.libelle }}</option>
+                  </select>
+
                   <h4 class="sd-courriel__sous-titre">{{ 'acq-decision.courriel-destinataires' | translate }}</h4>
                   <p class="sd-courriel__vide" *ngIf="notifTargets.length === 0">
                     {{ 'acq-decision.courriel-aucun-destinataire' | translate }}
@@ -448,7 +454,31 @@
                     <dd [class.sd-courriel__manquant]="!form.get('note_acq')?.value" class="sd-courriel__note">
                       {{ form.get('note_acq')?.value || ('acq-decision.courriel-aucune-note' | translate) }}
                     </dd>
+                    <dt>{{ 'acq-decision.courriel-demande' | translate }}</dt>
+                    <dd>
+                      <ul class="sd-courriel__details">
+                        <li *ngFor="let d of detailsCourriel">{{ d.label }} : {{ d.value }}</li>
+                      </ul>
+                    </dd>
                   </dl>
+
+                  <label class="form-label sd-courriel__sous-titre mt-2" for="sd-lien">{{ 'acq-decision.courriel-lien' | translate }}</label>
+                  <input id="sd-lien" type="url" class="form-control form-control-sm" placeholder="https://"
+                         [(ngModel)]="lienCourriel" [ngModelOptions]="{ standalone: true }"
+                         [class.is-invalid]="lienCourrielInvalide">
+                  <div class="invalid-feedback">{{ 'acq-decision.courriel-lien-invalide' | translate }}</div>
+
+                  <label class="form-label sd-courriel__sous-titre mt-2" for="sd-pj">{{ 'acq-decision.courriel-piece-jointe' | translate }}</label>
+                  <div class="d-flex align-items-center gap-2">
+                    <input #pj id="sd-pj" type="file" class="form-control form-control-sm"
+                           [class.is-invalid]="pieceJointeTropGrosse" (change)="choisirPieceJointe($event)">
+                    <button *ngIf="pieceJointe" type="button" class="btn btn-sm btn-outline-secondary"
+                            (click)="retirerPieceJointe(pj)" [attr.aria-label]="'acq-decision.courriel-retirer-pj' | translate">
+                      <i class="bi bi-x-lg" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <small class="form-text">{{ 'acq-decision.courriel-piece-jointe-aide' | translate }}</small>
+                  <div *ngIf="pieceJointeTropGrosse" class="text-danger small">{{ 'acq-decision.courriel-piece-jointe-trop-grosse' | translate }}</div>
                   <p class="sd-courriel__aide">
                     <i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ 'acq-decision.courriel-aide' | translate }}
                   </p>
@@ -473,7 +503,7 @@
               </span>
             </button>
             <button type="button" class="btn acq-btn-primary" *ngIf="ongletActif === 'acq' && peutEnvoyerCourriel"
-                    [disabled]="submitting || form.invalid || !hasNotifEmail"
+                    [disabled]="submitting || form.invalid || !peutEnvoyer"
                     [title]="!hasNotifEmail ? (notifTargets.length ? ('acq-decision.courriel-cocher' | translate) : ('acq-decision.courriel-aucun-destinataire' | translate)) : ''"
                     (click)="submitForm(true)">
               <span *ngIf="!submitting">

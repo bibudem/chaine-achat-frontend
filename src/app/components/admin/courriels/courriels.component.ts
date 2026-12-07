@@ -83,7 +83,8 @@ export class CourrielsComponent implements OnInit {
   }
 
   aDetail(c: Courriel): boolean {
-    return !!(c.erreur || c.contenu?.suivi_acq || c.contenu?.note_acq);
+    const x = c.contenu;
+    return !!(c.erreur || x?.suivi_acq || x?.note_acq || x?.statut_acq || x?.lien || x?.piece_jointe);
   }
 
   get totalPages(): number { return Math.ceil(this.total / this.limit) || 1; }

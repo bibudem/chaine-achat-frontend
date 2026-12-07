@@ -103,11 +103,23 @@
           <tr *ngIf="ouvert === c.courriel_id" class="crl-detail">
             <td colspan="7">
               <dl class="crl-detail__liste">
+                <ng-container *ngIf="c.contenu?.expediteur as expediteur">
+                  <dt>De</dt><dd>{{ expediteur }}</dd>
+                </ng-container>
+                <ng-container *ngIf="c.contenu?.statut_acq as statut">
+                  <dt>Statut de la demande</dt><dd>{{ statut }}</dd>
+                </ng-container>
                 <ng-container *ngIf="c.contenu?.suivi_acq as suivi">
                   <dt>Suivi de la demande</dt><dd>{{ suivi }}</dd>
                 </ng-container>
                 <ng-container *ngIf="c.contenu?.note_acq as note">
                   <dt>Note</dt><dd class="crl-pre">{{ note }}</dd>
+                </ng-container>
+                <ng-container *ngIf="c.contenu?.lien as lien">
+                  <dt>Lien</dt><dd>{{ lien }}</dd>
+                </ng-container>
+                <ng-container *ngIf="c.contenu?.piece_jointe as pj">
+                  <dt>Pièce jointe</dt><dd>{{ pj }}</dd>
                 </ng-container>
                 <ng-container *ngIf="c.erreur">
                   <dt>Erreur</dt><dd class="text-danger crl-pre">{{ c.erreur }}</dd>

@@ -12,7 +12,10 @@ export interface Courriel {
   titre_document?:    string | null;
   destinataire:       string | null;
   role_destinataire:  string | null;
-  contenu:            { suivi_acq?: string | null; note_acq?: string | null } | null;
+  contenu:            {
+    expediteur?: string | null; statut_acq?: string | null; suivi_acq?: string | null;
+    note_acq?: string | null; lien?: string | null; piece_jointe?: string | null;
+  } | null;
   declenche_par:      string | null;
   declenche_par_nom:  string | null;
   /** transmis = remis à n8n, sans retour ; envoye / echec = statut renvoyé par n8n. */
@@ -34,6 +37,7 @@ export const TYPES_COURRIEL: { valeur: string; libelle: string }[] = [
   { valeur: 'suggestion',             libelle: "Nouvelle demande — Suggestion d'achat" },
   { valeur: 'suggestion-publique',    libelle: 'Suggestion publique reçue' },
   { valeur: 'suggestion-soumise-acq', libelle: 'Suggestion triée soumise aux ACQ' },
+  // Plus envoyés : gardés pour filtrer l'historique du journal.
   { valeur: 'notice-tdm',             libelle: 'Création de notice requise (TDM)' },
   { valeur: 'tdm-complete',           libelle: 'Catalogage TDM complété' },
 ];

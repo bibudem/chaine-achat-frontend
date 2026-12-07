@@ -310,6 +310,7 @@
 .sd-courriel__apercu dt { font-size: .8rem; font-weight: 600; color: #607386; }
 .sd-courriel__apercu dd { margin: 0; font-size: .875rem; color: #1E2631; }
 .sd-courriel__note      { white-space: pre-wrap; }
+.sd-courriel__details   { margin: 0; padding-left: 1rem; font-size: .8rem; color: #607386; }
 .sd-courriel__manquant  { color: #9DABB9 !important; font-style: italic; }
 .sd-courriel__aide      { margin: 0; font-size: .78rem; color: #6c757d; }
 

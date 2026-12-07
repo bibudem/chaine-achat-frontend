@@ -66,20 +66,25 @@ export class FaqComponent {
     },
     {
       question: 'Comment fonctionne l\'envoi d\'un courriel après une décision ACQ ?',
-      answerHtml: `Rien n'est envoyé automatiquement. Dans l'onglet <strong>Décision ACQ</strong>, l'encadré <strong>Courriel à l'usager</strong> liste les destinataires possibles : la personne ayant saisi la demande et, selon ce qui a été rempli dans le formulaire, les personnes à aviser (réservation, activation, disponibilité…). Cochez celles à prévenir.
-        <br><br>Deux boutons sont proposés en bas de l'onglet :
+      answerHtml: `Rien n'est envoyé automatiquement. Dans l'onglet <strong>Décision ACQ</strong>, l'encadré <strong>Courriel</strong> propose :
+        <ul ${UL}>
+          <li><strong>De</strong> : acqmono ou acqperi (acqperi par défaut pour un fonds PE)</li>
+          <li><strong>À</strong> : le demandeur et, selon ce qui a été rempli dans le formulaire, le ou la bibliothécaire disciplinaire et les personnes à aviser (réservation, activation, disponibilité…) ; cochez celles à prévenir</li>
+          <li>un <strong>lien</strong> et une <strong>pièce jointe</strong> (3 Mo maximum), facultatifs</li>
+        </ul>
+        Deux boutons sont proposés en bas de l'onglet :
         <ul ${UL}>
           <li><strong>Enregistrer</strong> : sauvegarde seulement, aucun courriel</li>
           <li><strong>Enregistrer et envoyer le courriel</strong> : sauvegarde et prévient les destinataires cochés</li>
         </ul>
         Ce second bouton n'apparaît que dans l'onglet <strong>Décision ACQ</strong> (pas dans les onglets TechDoc Tri ou TDM) et reste grisé tant que le <strong>Suivi</strong> n'est pas choisi ou qu'aucun destinataire n'est coché. Il n'est pas proposé en aperçu d'un autre profil.
-        <br><br>Le courriel reprend le <strong>suivi de la demande</strong> et votre note ; il n'y a pas de notion d'« approuvé » ou de « refusé ».`,
+        <br><br>Le courriel reprend le <strong>statut</strong> et le <strong>suivi de la demande</strong>, votre note et les informations de la demande (document, bibliothèque, priorité…, sans prix ni fonds) ; il n'y a pas de notion d'« approuvé » ou de « refusé ».`,
       answer: '', open: false, roles: ADMINS, espace: 'admin'
     },
     {
       question: 'Comment transmettre une demande à l\'équipe TDM pour la création d\'une notice ?',
       answerHtml: `Sur la page de décision ACQ, activez <strong>Création de notice TDM (Acquisitions)</strong> (activé par défaut pour les formats imprimés).
-        <br><br>À l'enregistrement, la demande apparaît dans la file <strong>Mes items à traiter</strong> de l'équipe TDM, et la boîte commune TDM reçoit un courriel. Ce courriel n'est envoyé qu'une fois, au moment où la demande passe à cet état.`,
+        <br><br>À l'enregistrement, la demande apparaît dans la file <strong>Mes items à traiter</strong> de l'équipe TDM. Aucun courriel n'est envoyé.`,
       answer: '', open: false, roles: ADMINS, espace: 'admin'
     },
     {
@@ -151,12 +156,8 @@ export class FaqComponent {
     /* ━━ TDM ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
     {
       question: 'Comment une demande arrive-t-elle dans ma file TDM ?',
-      answerHtml: `Lorsque le Service des acquisitions traite une demande et active <strong>Création de notice TDM</strong>, elle est transmise à l'équipe TDM :
-        <ul ${UL}>
-          <li>elle apparaît dans <strong>Mes items à traiter</strong>, accessible depuis l'accueil du portail</li>
-          <li>la boîte commune TDM reçoit un courriel avec le lien vers la demande</li>
-        </ul>
-        Le compteur <strong>Total à trier — équipe TDM</strong> de l'accueil indique le nombre d'items en attente.`,
+      answerHtml: `Lorsque le Service des acquisitions traite une demande et active <strong>Création de notice TDM</strong>, elle apparaît dans <strong>Mes items à traiter</strong>, accessible depuis l'accueil du portail. Aucun courriel n'est envoyé.
+        <br><br>Le compteur <strong>Total à trier — équipe TDM</strong> de l'accueil indique le nombre d'items en attente.`,
       answer: '', open: false, roles: ['TDM']
     },
     {

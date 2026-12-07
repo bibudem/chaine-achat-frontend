@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Observable, Subscription, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { Observable, Subscription, from, of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -12,6 +12,29 @@ import { ReponsesService } from '../../services/reponses.service';
 import { AuthService } from '../../services/auth.service';
 import { environment } from 'src/environments/environment';
 import { courrielsPourEnvoi } from '../../lib/ValidateurCourriels';
+import { FIELD_LABELS, CHAMPS_COURRIEL_DEMANDE, LIBELLES_COURRIEL_DEMANDE } from '../../lib/DemandeDetailFields';
+
+/** Expéditeurs du courriel de décision (adresses dans la configuration n8n). */
+export const EXPEDITEURS_COURRIEL = [
+  { valeur: 'acqmono', libelle: 'acqmono@bib.umontreal.ca' },
+  { valeur: 'acqperi', libelle: 'acqperi@bib.umontreal.ca' },
+] as const;
+type Expediteur = typeof EXPEDITEURS_COURRIEL[number]['valeur'];
+
+/** Pièce jointe du courriel : même limite que le backend (POST /courriels/decision). */
+const PJ_TAILLE_MAX = 3 * 1024 * 1024;
+const URL_RE = /^https?:\/\/\S+$/i;
+const SUIVI_RESSOURCE_ACTIVEE = 'Ressource électronique activée';
+
+/** Contenu base64 d'un fichier (sans le préfixe data:). */
+function lireBase64(fichier: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const lecteur = new FileReader();
+    lecteur.onload  = () => resolve(String(lecteur.result).split(',')[1] || '');
+    lecteur.onerror = () => reject(lecteur.error);
+    lecteur.readAsDataURL(fichier);
+  });
+}
 
 @Component({
   selector: 'app-statut-decision',
@@ -112,6 +135,13 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
     selected: boolean;
   }> = [];
 
+  // Courriel de décision : expéditeur, lien et pièce jointe facultatifs.
+  readonly expediteurs = EXPEDITEURS_COURRIEL;
+  expediteur: Expediteur = 'acqmono';
+  lienCourriel = '';
+  pieceJointe: File | null = null;
+  pieceJointeTropGrosse = false;
+
   private httpOptions = {
     headers: new HttpHeaders({ 'Content-Type': 'application/json' })
   };
@@ -146,6 +176,13 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
       lien_plateforme:        [''],
       acq_responsable_nom:    [''],
       description_plateforme: [''],
+    });
+
+    // Ressource électronique activée : la personne à aviser lors de l'activation est cochée.
+    this.form.get('suivi_acq')!.valueChanges.subscribe(suivi => {
+      if (suivi !== SUIVI_RESSOURCE_ACTIVEE) return;
+      const cible = this.notifTargets.find(t => t.key === 'personne');
+      if (cible) cible.selected = true;
     });
   }
 
@@ -644,9 +681,9 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
 
           // Pas de redirection automatique : l'écran de confirmation propose de revenir à la
           // décision ou à la liste (voir revenirDecision).
-          if (sendEmail && this.peutEnvoyerCourriel && this.hasNotifEmail) {
+          if (sendEmail && this.peutEnvoyerCourriel && this.peutEnvoyer) {
             this.envoiEnCours = true;
-            this.envoyerCourrielDecision(suivi_acq, note_acq).subscribe(echecs => {
+            this.envoyerCourrielDecision(statut_acq, suivi_acq, note_acq).subscribe(echecs => {
               this.envoiEnCours = false;
               this.echecsEnvoi  = echecs;
               this.emailSent    = echecs.length < this.destinatairesChoisis.length;
@@ -667,19 +704,32 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
 
   buildNotifTargets(): void {
     this.notifTargets = [];
+    this.lienCourriel = '';
+    this.pieceJointe = null;
+    this.pieceJointeTropGrosse = false;
     if (!this.item) return;
 
-    // Destinataire principal, coché par défaut : la personne qui a saisi la demande (session au
-    // moment de l'envoi du formulaire). Les autres personnes à aviser restent proposées, mais
-    // non cochées — à cocher au besoin.
+    // Fonds PE (périodiques) : acqperi ; sinon acqmono.
+    this.expediteur = /^PE/i.test(this.item.fonds_budgetaire || '') ? 'acqperi' : 'acqmono';
+
+    // Demandeur coché par défaut ; les autres destinataires sont à cocher au besoin.
     const saisieCourriel = this.item.saisie_par_courriel || this.item.usager_courriel;
     if (saisieCourriel) {
       this.notifTargets.push({
-        key: 'saisie', label: 'Personne ayant saisi la demande', icon: 'bi-person-fill',
+        key: 'saisie', label: 'Demandeur', icon: 'bi-person-fill',
         email: saisieCourriel,
         nom: this.item.saisie_par_nom || this.item.demandeur,
-        description: 'Informer de la fin du traitement de la demande',
+        description: 'Personne qui a saisi la demande',
         selected: true
+      });
+    }
+
+    if (this.item.bibliothecaire_disciplinaire) {
+      this.notifTargets.push({
+        key: 'bib-disciplinaire', label: 'Bibliothécaire disciplinaire', icon: 'bi-mortarboard-fill',
+        email: this.item.bibliothecaire_disciplinaire,
+        description: 'Bibliothécaire responsable de la discipline',
+        selected: false
       });
     }
 
@@ -706,25 +756,51 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
       });
     }
 
-    // Personne à aviser lorsque le document est disponible (imprimé)
     if (this.item.personne_aviser_disponible) {
       this.notifTargets.push({
-        key: 'disponible', label: 'Personne à aviser — Disponible', icon: 'bi-box-seam',
+        key: 'disponible', label: 'Bibliothèque : Personne à aviser lorsque le document est disponible', icon: 'bi-box-seam',
         email: this.item.personne_aviser_disponible,
         description: 'Notifier lorsque le document est disponible en bibliothèque',
         selected: false
       });
     }
 
-    // Personne à aviser — si le champ courriel est renseigné
     if (this.item.personne_a_aviser_courriel) {
       this.notifTargets.push({
-        key: 'personne', label: 'Personne à aviser', icon: 'bi-person-badge-fill',
+        key: 'personne', label: 'Bibliothèque : Personne à aviser lors de l\'activation', icon: 'bi-person-badge-fill',
         email: this.item.personne_a_aviser_courriel,
-        description: 'Responsable à notifier lors de l\'activation',
-        selected: false
+        description: 'Notifier lors de l\'activation de la ressource',
+        selected: this.form.get('suivi_acq')?.value === SUIVI_RESSOURCE_ACTIVEE
       });
     }
+  }
+
+  /** Informations de la demande reprises dans le courriel (voir CHAMPS_COURRIEL_DEMANDE). */
+  get detailsCourriel(): { label: string; value: string }[] {
+    const item = this.item as Record<string, any> | null;
+    if (!item) return [];
+    return CHAMPS_COURRIEL_DEMANDE
+      .filter(k => item[k] != null && String(item[k]).trim() !== '')
+      .map(k => ({ label: LIBELLES_COURRIEL_DEMANDE[k] || FIELD_LABELS[k] || k, value: String(item[k]) }));
+  }
+
+  get lienCourrielInvalide(): boolean {
+    const v = this.lienCourriel.trim();
+    return !!v && !URL_RE.test(v);
+  }
+
+  choisirPieceJointe(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const fichier = input.files?.[0] || null;
+    this.pieceJointeTropGrosse = !!fichier && fichier.size > PJ_TAILLE_MAX;
+    if (this.pieceJointeTropGrosse) input.value = '';
+    this.pieceJointe = this.pieceJointeTropGrosse ? null : fichier;
+  }
+
+  retirerPieceJointe(input: HTMLInputElement): void {
+    input.value = '';
+    this.pieceJointe = null;
+    this.pieceJointeTropGrosse = false;
   }
 
   /** Envoi du courriel à l'usager : Admin et SuperAdmin seulement (le TDM enregistre sans
@@ -739,39 +815,54 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
     return this.destinatairesChoisis.length > 0;
   }
 
+  /** Bouton « Enregistrer et envoyer le courriel ». */
+  get peutEnvoyer(): boolean {
+    return this.hasNotifEmail && !this.lienCourrielInvalide;
+  }
+
   /** Envoi par le backend (POST /courriels/decision), qui journalise chaque courriel puis
    *  appelle n8n — un appel par destinataire coché. Émet la liste des adresses en échec. */
-  private envoyerCourrielDecision(suivi_acq: string, note_acq: string | null): Observable<string[]> {
+  private envoyerCourrielDecision(statut_acq: string | null, suivi_acq: string, note_acq: string | null): Observable<string[]> {
     const choisis = this.destinatairesChoisis;
     // Suggestion publique triée (acceptée ou refusée — avis) : copie du suivi final à l'équipe
     // de tri, avec le courriel au demandeur (cible 'saisie').
     const suggestionTriee = this.item?.tri_statut === 'accepte' || this.item?.tri_statut === 'refuse';
-    const corps = {
-      reponse_id:        this.reponseId ?? this.item?.reponse_id ?? null,
-      // Numéro de référence affiché dans le courriel (numéro de l'item).
-      item_id:           this.itemId,
-      suivi_acq,
-      note_acq,
-      titre_document:    this.item?.titre_document,
-      type_formulaire:   this.item?.formulaire_type,
-      aviser_equipe_tri: suggestionTriee,
-      destinataires:     choisis.map(t => ({
-        key: t.key, label: t.label, nom: t.nom || null,
-        // Saisie « a@x; b@y » → « a@x, b@y » pour le nœud courriel n8n.
-        email: courrielsPourEnvoi(t.email),
-      })),
-    };
-    return this.http
-      .post<{ resultats: { email: string; ok: boolean }[] }>(
-        `${environment.apiUrl}/courriels/decision`, corps, this.httpOptions)
-      .pipe(
-        map(res => (res.resultats || []).filter(r => !r.ok)
-          .map(r => choisis.find(t => courrielsPourEnvoi(t.email) === r.email)?.email || r.email)),
-        catchError(err => {
-          console.warn('[courriels/decision]', err);
-          return of(choisis.map(t => t.email));
-        })
-      );
+    const fichier = this.pieceJointe;
+    const pieceJointe$: Observable<{ nom: string; type: string; contenu: string } | null> = fichier
+      ? from(lireBase64(fichier)).pipe(map(contenu => ({ nom: fichier.name, type: fichier.type, contenu })))
+      : of(null);
+
+    return pieceJointe$.pipe(
+      switchMap(piece_jointe => this.http.post<{ resultats: { email: string; ok: boolean }[] }>(
+        `${environment.apiUrl}/courriels/decision`,
+        {
+          reponse_id:        this.reponseId ?? this.item?.reponse_id ?? null,
+          // Numéro de référence affiché dans le courriel (numéro de l'item).
+          item_id:           this.itemId,
+          statut_acq,
+          suivi_acq,
+          note_acq,
+          titre_document:    this.item?.titre_document,
+          type_formulaire:   this.item?.formulaire_type,
+          aviser_equipe_tri: suggestionTriee,
+          expediteur:        this.expediteur,
+          details:           this.detailsCourriel,
+          lien:              this.lienCourriel.trim() || null,
+          piece_jointe,
+          destinataires:     choisis.map(t => ({
+            key: t.key, label: t.label, nom: t.nom || null,
+            // Saisie « a@x; b@y » → « a@x, b@y » pour le nœud courriel n8n.
+            email: courrielsPourEnvoi(t.email),
+          })),
+        },
+        this.httpOptions)),
+      map(res => (res.resultats || []).filter(r => !r.ok)
+        .map(r => choisis.find(t => courrielsPourEnvoi(t.email) === r.email)?.email || r.email)),
+      catchError(err => {
+        console.warn('[courriels/decision]', err);
+        return of(choisis.map(t => t.email));
+      })
+    );
   }
 
   // ═══════════════════════════════════════════════════════════
