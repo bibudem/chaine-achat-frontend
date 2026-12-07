@@ -6,8 +6,8 @@ import { take } from 'rxjs/operators';
 import { ReponsesService } from '../../../../services/reponses.service';
 import { BibliothequesService } from '../../../../services/bibliotheques.service';
 import { AuthService } from '../../../../services/auth.service';
-import { STATUTS_BIBLIOTHEQUE_SUGGESTION, TYPES_DOCUMENT_SUGGESTION, categorieDepuisTypeDocument, typeDocumentDeSuggestion,
-         STATUT_SUGGESTION_RECUE, RAISON_REFUS_AUTRES } from '../../../../lib/ListeChoixOptions';
+import { STATUTS_BIBLIOTHEQUE_SUGGESTION, STATUTS_BIBLIOTHEQUE_SUGGESTION_REFUS, TYPES_DOCUMENT_SUGGESTION,
+         categorieDepuisTypeDocument, typeDocumentDeSuggestion, STATUT_SUGGESTION_RECUE, STATUT_SUGGESTION_REFUSEE, RAISON_REFUS_AUTRE } from '../../../../lib/ListeChoixOptions';
 import { IDENTIFIANT_MAX, nettoyerIdentifiant } from '../../../../lib/IdentifiantDocument';
 
 /** Refuse un texte composé uniquement d'espaces (le backend le traiterait comme vide). */
@@ -36,9 +36,24 @@ export class SuggestionPublicComponent implements OnInit {
   /** Avis de tri (Oui/Non) de l'équipe TechDoc, rappelé dans la section « TechDoc Tri » : un
    *  refus n'empêche pas de compléter ni de soumettre — la décision finale revient aux ACQ. */
   avisTri: { statut: 'accepte' | 'refuse'; raison: string | null; par: string | null; date: string | null } | null = null;
-  /** Suggestion publique ouverte par un autre rôle que l'équipe de tri ou un Admin : lecture
-   *  seule (le backend refuse aussi la modification, voir patchReponses). */
-  get lectureSeule(): boolean { return this.triMode && !this.authService.canTrier; }
+  /** Suggestion déjà fermée au statut « Suggestion refusée ». */
+  refusEnvoye = false;
+
+  /** Lecture seule : rôle autre que l'équipe de tri ou un Admin, ou suggestion déjà fermée
+   *  (le backend refuse aussi la modification). */
+  get lectureSeule(): boolean { return this.triMode && (!this.authService.canTrier || this.refusEnvoye); }
+
+  /** « Suggestion refusée » n'est offert que pour un refus au tri. */
+  get peutRefuserSuggestion(): boolean { return this.triMode && this.avisTri?.statut === 'refuse'; }
+
+  get refusSelectionne(): boolean {
+    return this.form?.get('statut_bibliotheque')?.value === STATUT_SUGGESTION_REFUSEE;
+  }
+
+  get peutEnvoyer(): boolean {
+    return this.exigeTousLesChamps || (this.refusSelectionne && this.peutRefuserSuggestion);
+  }
+
   /** Champs obligatoires seulement quand la demande est soumise aux ACQ (marqués « (*) » en
    *  gris en brouillon), comme les autres formulaires. */
   get exigeTousLesChamps(): boolean {
@@ -49,9 +64,9 @@ export class SuggestionPublicComponent implements OnInit {
     'bibliothecaire_disciplinaire', 'titre_document', 'type_document', 'auteur',
   ];
 
-  /** Refus « Autres » : le commentaire pour les ACQ précise la raison et devient obligatoire. */
+  /** Refus « Autre » : le commentaire pour les ACQ précise la raison et devient obligatoire. */
   get commentaireTriObligatoire(): boolean {
-    return this.avisTri?.statut === 'refuse' && this.avisTri.raison === RAISON_REFUS_AUTRES;
+    return this.avisTri?.statut === 'refuse' && this.avisTri.raison === RAISON_REFUS_AUTRE;
   }
 
   /** Section « TechDoc Tri » : modifiable par l'équipe de tri seulement. */
@@ -91,9 +106,9 @@ export class SuggestionPublicComponent implements OnInit {
 
   priorites: string[] = ['Régulier', 'Prioritaire', 'Urgent'];
 
-  // Inclut « Suggestion d’achat reçue » (statut des suggestions publiques, que l'équipe TechDoc
-  // complète ici) — voir STATUTS_BIBLIOTHEQUE_SUGGESTION.
-  statusOptions = STATUTS_BIBLIOTHEQUE_SUGGESTION;
+  // Inclut « Suggestion d’achat reçue » ; « Suggestion refusée » s'ajoute pour un refus au tri
+  // (voir loadDemande).
+  statusOptions: readonly { valeur: string; libelle: string }[] = STATUTS_BIBLIOTHEQUE_SUGGESTION;
 
   constructor(
     private fb: FormBuilder,
@@ -212,7 +227,7 @@ export class SuggestionPublicComponent implements OnInit {
           };
           const ctrl = this.form.get('tri_commentaire')!;
           ctrl.setValue(row.tri_commentaire ?? '');
-          // Refus « Autres » : le commentaire reste obligatoire (même règle qu'à la décision de tri).
+          // Refus « Autre » : le commentaire reste obligatoire (même règle qu'à la décision de tri).
           if (this.commentaireTriObligatoire) {
             ctrl.setValidators([Validators.required, Validators.maxLength(2000), espacesSeulsInterdits]);
             ctrl.updateValueAndValidity();
@@ -220,6 +235,8 @@ export class SuggestionPublicComponent implements OnInit {
         }
         const d = row.reponses ?? {};
         if (this.triMode) {
+          if (this.peutRefuserSuggestion) this.statusOptions = STATUTS_BIBLIOTHEQUE_SUGGESTION_REFUS;
+          this.refusEnvoye = d.statut_bibliotheque === STATUT_SUGGESTION_REFUSEE;
           this.demandeurOrigine         = { nom: row.usager_nom ?? '', courriel: row.usager_courriel ?? '' };
           this.categorieDocumentOrigine = d.categorie_document ?? null;
           this.form.patchValue({ nom: this.demandeurOrigine.nom, courriel: this.demandeurOrigine.courriel });
@@ -320,7 +337,7 @@ export class SuggestionPublicComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.lectureSeule) return;
+    if (this.lectureSeule || !this.peutEnvoyer) return;
     this.submitted = true;
     if (this.form.invalid) return;
 
@@ -391,10 +408,10 @@ export class SuggestionPublicComponent implements OnInit {
   }
 
   private naviguerApresSoumission(echecPieceJointe: boolean): void {
-    const message = echecPieceJointe
-      ? this.translate.instant('forms-usager.msg-soumise-pj-echec')
-      : this.translate.instant('forms-usager.msg-soumise');
-    this.naviguerVersListe(message);
+    const cle = echecPieceJointe      ? 'forms-usager.msg-soumise-pj-echec'
+              : this.refusSelectionne ? 'form-suggestion.msg-refus-envoye'
+              :                         'forms-usager.msg-soumise';
+    this.naviguerVersListe(this.translate.instant(cle));
   }
 
   /** Commentaire de tri pour les ACQ : envoyé seulement pour une suggestion publique triée et
@@ -404,7 +421,8 @@ export class SuggestionPublicComponent implements OnInit {
   }
 
   onSave(): void {
-    if (this.lectureSeule) return;
+    // « Suggestion refusée » ferme la suggestion : seulement par le bouton Envoyer.
+    if (this.lectureSeule || this.refusSelectionne) return;
     this.submitted = true;
     if (this.form.invalid) return;
     this.isLoading = true;

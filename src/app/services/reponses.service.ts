@@ -191,7 +191,7 @@ export class ReponsesService {
   // Routes    : GET /reponses/tri, PUT /reponses/:id/tri
   // ──────────────────────────────────────────────────────────
   getTri(opts: {
-    statut?: 'a_trier' | 'a_completer' | 'soumise' | 'refuse';
+    statut?: 'a_trier' | 'a_completer' | 'soumise' | 'refuse' | 'refus_envoye';
     search?: string;
     /** Tri sur la date affichée ; absent = ordre par priorité (à trier d'abord). */
     ordre?: 'date_desc' | 'date_asc';

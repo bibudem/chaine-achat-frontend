@@ -35,12 +35,20 @@
       </div>
     </div>
 
-    <!-- ══ SUGGESTION PUBLIQUE ACCEPTÉE (équipe TechDoc) ══════ -->
-    <div *ngIf="lectureSeule" class="alert alert-secondary mb-3">
+    <!-- ══ SUGGESTION PUBLIQUE TRIÉE (équipe TechDoc) ══════ -->
+    <div *ngIf="lectureSeule && !refusEnvoye" class="alert alert-secondary mb-3">
       <i class="bi bi-eye me-2"></i>
       <div>
         <strong>{{ 'form-suggestion.lecture-seule-titre' | translate }}</strong>
         {{ 'form-suggestion.lecture-seule-texte' | translate }}
+      </div>
+    </div>
+
+    <div *ngIf="refusEnvoye" class="alert alert-secondary mb-3">
+      <i class="bi bi-x-circle me-2"></i>
+      <div>
+        <strong>{{ 'form-suggestion.refus-envoye-titre' | translate }}</strong>
+        {{ 'form-suggestion.refus-envoye-texte' | translate }}
       </div>
     </div>
 
@@ -462,8 +470,14 @@
               <option *ngFor="let s of statusOptions" [value]="s.valeur">{{ s.libelle }}</option>
             </select>
             <small class="form-text">
-              <i class="fas fa-info-circle me-1"></i><span [innerHTML]="'forms-usager.statut-demande-hint' | translate"></span>
+              <i class="fas fa-info-circle me-1"></i><span [innerHTML]="(peutRefuserSuggestion ? 'form-suggestion.statut-demande-hint-refus' : 'forms-usager.statut-demande-hint') | translate"></span>
             </small>
+            <!-- La raison du refus détermine qui sera avisé -->
+            <ng-container *ngIf="refusSelectionne">
+              <small *ngIf="avisTri?.raison as raison" class="form-text d-block">
+                {{ 'form-suggestion.refus-raison' | translate }} <strong>{{ raison }}</strong>
+              </small>
+            </ng-container>
             <!-- Note interne : sous le statut de la demande -->
             <label class="form-label mt-3">
               <i class="fas fa-lock me-1" style="font-size:.8em;opacity:.6"></i>{{ 'forms-usager.note-interne' | translate }}
@@ -492,13 +506,13 @@
       <!-- BOUTONS -->
       <div class="form-actions" *ngIf="!lectureSeule">
         <button type="button" class="btn btn-outline-primary" (click)="onSave()"
-                [disabled]="isLoading">
+                [disabled]="isLoading || refusSelectionne">
           <span *ngIf="isLoading" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
           <i *ngIf="!isLoading" class="fas fa-save"></i>
           {{ 'btn-enregistrer' | translate }}
         </button>
         <button type="submit" class="btn btn-primary"
-                [disabled]="isLoading || form.get('statut_bibliotheque')?.value !== 'Soumettre aux ACQ'">
+                [disabled]="isLoading || !peutEnvoyer">
           <span *ngIf="isLoading" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
           <i *ngIf="!isLoading" class="fas fa-paper-plane"></i>
           {{ isLoading ? ('forms-usager.envoi-en-cours' | translate) : ('forms-usager.btn-envoyer-suggestion' | translate) }}

@@ -6,9 +6,9 @@ import { ReponsesService, SuggestionTri, TriDecision } from '../../../../service
 import { AuthService } from '../../../../services/auth.service';
 import { estAcqEnAttenteDefaut } from '../../../../lib/DemandeStatut';
 import { construireLignesDetail } from '../../../../lib/DemandeDetailFields';
-import { RAISONS_REFUS_TRI, RAISON_REFUS_AUTRES } from '../../../../lib/ListeChoixOptions';
+import { RAISONS_REFUS_TRI, RAISON_REFUS_AUTRE, STATUT_SUGGESTION_REFUSEE } from '../../../../lib/ListeChoixOptions';
 
-type StatutFiltre = '' | 'a_trier' | 'a_completer' | 'soumise' | 'refuse';
+type StatutFiltre = '' | 'a_trier' | 'a_completer' | 'soumise' | 'refuse' | 'refus_envoye';
 /** '' = ordre par défaut (priorité : à trier d'abord). */
 type OrdreDate = '' | 'date_desc' | 'date_asc';
 
@@ -190,9 +190,9 @@ export class TriSuggestionsComponent implements OnInit {
     });
   }
 
-  /** Commentaire obligatoire seulement pour un refus « Autres » (il précise la raison). */
+  /** Commentaire obligatoire seulement pour un refus « Autre » (il précise la raison). */
   commentaireObligatoire(d: DecisionSaisie): boolean {
-    return d.choix === 'refuse' && d.raison === RAISON_REFUS_AUTRES;
+    return d.choix === 'refuse' && d.raison === RAISON_REFUS_AUTRE;
   }
 
   /** Avis modifiable tant que la suggestion n'est pas soumise aux ACQ (pas encore un item). */
@@ -235,9 +235,11 @@ export class TriSuggestionsComponent implements OnInit {
   }
 
   /** Une suggestion triée (acceptée ou refusée — le refus n'est qu'un avis) reste à compléter
-   *  tant qu'elle n'est pas soumise aux ACQ. */
+   *  tant qu'elle n'est ni soumise aux ACQ ni fermée au statut « Suggestion refusée ». */
   estACompleter(s: SuggestionTri): boolean {
-    return s.tri_statut !== 'a_trier' && s.statut_bibliotheque !== 'Soumettre aux ACQ';
+    return s.tri_statut !== 'a_trier'
+        && s.statut_bibliotheque !== 'Soumettre aux ACQ'
+        && s.statut_bibliotheque !== STATUT_SUGGESTION_REFUSEE;
   }
 
   /** Progression d'une suggestion triée — même catégorisation que « Mes demandes » : tant que
@@ -245,6 +247,9 @@ export class TriSuggestionsComponent implements OnInit {
    *  formulaire de décision, voir estAcqEnAttenteDefaut), le texte reste « Soumise aux ACQ », pas
    *  « Traitée » — sinon le libellé se contredit lui-même (ex. « Traitée… — En attente »). */
   private etatAcq(s: SuggestionTri): { libelle: string; classe: string } {
+    if (s.statut_bibliotheque === STATUT_SUGGESTION_REFUSEE) {
+      return { libelle: this.t('etat-refus-envoye'), classe: 'ts-badge--refuse' };
+    }
     if (s.statut_bibliotheque !== 'Soumettre aux ACQ') {
       return { libelle: this.t('etat-a-completer'), classe: 'ts-badge--attente' };
     }
@@ -255,7 +260,7 @@ export class TriSuggestionsComponent implements OnInit {
   }
 
   /** Progression affichée pour n'importe quelle ligne de la liste unique. L'avis « Refusée »
-   *  s'affiche à part (gabarit), la suggestion poursuivant le même circuit qu'une acceptée. */
+   *  s'affiche à part (gabarit). */
   statutInfo(s: SuggestionTri): { libelle: string; classe: string } {
     if (s.tri_statut === 'a_trier') return { libelle: this.t('badge-a-trier'), classe: 'ts-badge--a-trier' };
     return this.etatAcq(s);

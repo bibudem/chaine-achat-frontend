@@ -31,6 +31,19 @@ export const STATUTS_BIBLIOTHEQUE: readonly { valeur: string; libelle: string }[
 // l'équipe TechDoc) et dans la fiche d'item admin, pas dans les 5 autres formulaires.
 export const STATUT_SUGGESTION_RECUE = 'Suggestion d’achat reçue';
 
+// Ferme une suggestion publique dont l'avis de tri est un refus, sans la soumettre aux ACQ.
+export const STATUT_SUGGESTION_REFUSEE = 'Suggestion refusée';
+
+// Raisons d'un refus au tri ; pour « Autre », le commentaire devient obligatoire.
+// Mêmes valeurs côté backend : util/suggestions.js.
+export const RAISON_REFUS_AUTRE = 'Autre';
+export const RAISONS_REFUS_TRI: readonly string[] = [
+  "Catégorie d'usagers : non admissible",
+  "Document détenu à l'UdeM ou PBUQ",
+  'Catégorie de document',
+  RAISON_REFUS_AUTRE,
+];
+
 // Type de document choisi par l'usager dans la Suggestion d'achat (formulaire de référence du
 // site des bibliothèques) — conservé tel quel (tbl_suggestion_achat.type_document), distinct de
 // la Catégorie de document des ACQ, préremplie à partir de lui (voir categorieDepuisTypeDocument).
@@ -61,6 +74,12 @@ export function typeDocumentDeSuggestion(d: { type_document?: string | null; cat
 export const STATUTS_BIBLIOTHEQUE_SUGGESTION: readonly { valeur: string; libelle: string }[] = [
   { valeur: STATUT_SUGGESTION_RECUE, libelle: STATUT_SUGGESTION_RECUE },
   ...STATUTS_BIBLIOTHEQUE,
+];
+
+/** Menu de statut d'une suggestion dont l'avis de tri est un refus. */
+export const STATUTS_BIBLIOTHEQUE_SUGGESTION_REFUS: readonly { valeur: string; libelle: string }[] = [
+  ...STATUTS_BIBLIOTHEQUE_SUGGESTION,
+  { valeur: STATUT_SUGGESTION_REFUSEE, libelle: STATUT_SUGGESTION_REFUSEE },
 ];
 
 export function formulaireTypeLabel(value: string | undefined | null): string {
@@ -150,17 +169,6 @@ export const LISTE_PLATEFORMES_PEB: readonly string[] = [PLATEFORMES_PEB.gobi, P
 
 /** Bibliothèque des demandes PEB numérique (Configuration > Bibliothèques). */
 export const BIBLIOTHEQUE_PEB = 'Prêt entre bibliothèques';
-
-/** Raisons d'un avis de refus au tri des suggestions (même liste côté backend, controllers/
- *  reponses.js) ; pour « Autres », le commentaire précise la raison et devient obligatoire. */
-export const RAISON_REFUS_AUTRES = 'Autres';
-export const RAISONS_REFUS_TRI: readonly string[] = [
-  "Catégorie d'usagers : non admissible",
-  "Le montant de l'achat excède 500$",
-  "Document détenu à l'UdeM",
-  "Non disponible pour l'achat",
-  RAISON_REFUS_AUTRES,
-];
 
 /** Fonds proposé par défaut pour une suggestion d'achat (formulaire admin de l'item). */
 export const FONDS_SUGGESTION_DEFAUT = 'MO-094';
