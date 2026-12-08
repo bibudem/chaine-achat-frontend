@@ -302,7 +302,9 @@ export class ImportComponent implements OnDestroy {
             message:  err.error?.error || err.error?.message || "Erreur lors de l'import",
             inserted: 0,
             total:    0,
-            errors:   [],
+            // Raison de chaque ligne rejetée (ex. « Aucune ligne valide à importer. ») : affichée
+            // dans la liste des erreurs par ligne, comme pour un import partiel.
+            errors:   Array.isArray(err.error?.errors) ? err.error.errors : [],
             logId:    null
           };
           this.step      = 'result';
