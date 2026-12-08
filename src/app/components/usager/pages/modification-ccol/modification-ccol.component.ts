@@ -6,7 +6,7 @@ import { take } from 'rxjs/operators';
 import { ReponsesService } from '../../../../services/reponses.service';
 import { BibliothequesService } from '../../../../services/bibliotheques.service';
 import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE, creationNoticeParDefaut, FORMATS, financesRequisesPourPrecision } from '../../../../lib/ListeChoixOptions';
-import { courrielsUdem } from '../../../../lib/ValidateurCourriels';
+import { courrielsUdem, courrielUdem } from '../../../../lib/ValidateurCourriels';
 import { FondsRepartitionComponent } from '../../../shared/fonds-repartition/fonds-repartition.component';
 import { IDENTIFIANT_MAX, nettoyerIdentifiant } from '../../../../lib/IdentifiantDocument';
 import { AuteurDemande, auteurSiAutre, messageServeur } from '../../../../lib/EditionCollaborative';
@@ -127,6 +127,7 @@ export class ModificationCcolComponent implements OnInit {
       usager_aviser_activation: [{ value: '', disabled: true }, [courrielsUdem, Validators.maxLength(255)]],
       personne_a_aviser_courriel: [{ value: '', disabled: true }, [courrielsUdem, Validators.maxLength(200)]],
       personne_aviser_disponible: ['', [courrielsUdem, Validators.maxLength(200)]],
+      usager_aviser_reservation:  ['', courrielUdem],
       fonds_sn_projet:    ['', Validators.maxLength(50)],
       source_information: ['', Validators.required],
       note_commentaire: ['', Validators.maxLength(1000)],
@@ -207,10 +208,13 @@ export class ModificationCcolComponent implements OnInit {
       aviser.disable();
       personne.disable();
     }
-    // Personne à aviser lorsque le document est disponible : imprimé seulement.
-    const disponible = this.form.get('personne_aviser_disponible')!;
-    if (this.showImprime) disponible.enable();
-    else { disponible.disable(); disponible.setValue('', { emitEvent: false }); }
+    // Personne à aviser lorsque le document est disponible et usager à aviser (réservation) :
+    // imprimé seulement (y compris Imprimé et électronique), comme pour Nouvel abonnement.
+    for (const nom of ['personne_aviser_disponible', 'usager_aviser_reservation']) {
+      const ctrl = this.form.get(nom)!;
+      if (this.showImprime) ctrl.enable();
+      else { ctrl.disable(); ctrl.setValue('', { emitEvent: false }); }
+    }
     lien.updateValueAndValidity({ emitEvent: false });
     aviser.updateValueAndValidity({ emitEvent: false });
     personne.updateValueAndValidity({ emitEvent: false });
@@ -249,6 +253,7 @@ export class ModificationCcolComponent implements OnInit {
           nombre_utilisateurs:      bd.nombre_utilisateurs,
           nombre_titres_inclus:     bd.nombre_titres_inclus,
           usager_aviser_activation: sd.usager_aviser_activation,
+          usager_aviser_reservation: sd.usager_aviser_reservation,
           personne_a_aviser_courriel: bd.personne_a_aviser_courriel,
           personne_aviser_disponible: bd.personne_aviser_disponible,
           fonds_sn_projet:          bd.fonds_sn_projet,
@@ -406,6 +411,7 @@ export class ModificationCcolComponent implements OnInit {
         precision_demande:        v.precision_demande,
         numero_oclc:              v.numero_oclc,
         usager_aviser_activation: this.showElectronique ? v.usager_aviser_activation : null,
+        usager_aviser_reservation: this.showImprime ? (v.usager_aviser_reservation || null) : null,
       },
     };
 
@@ -483,6 +489,7 @@ export class ModificationCcolComponent implements OnInit {
         precision_demande:        v.precision_demande,
         numero_oclc:              v.numero_oclc,
         usager_aviser_activation: this.showElectronique ? v.usager_aviser_activation : null,
+        usager_aviser_reservation: this.showImprime ? (v.usager_aviser_reservation || null) : null,
       },
     };
     const obs = this.editId

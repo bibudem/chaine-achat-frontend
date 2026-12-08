@@ -24,7 +24,7 @@ const CHAMPS_COMMUNS = new Set<string>([
 // Champs spécifiques à chaque type de formulaire (tables dédiées)
 const CHAMPS_PAR_TYPE: Record<string, string[]> = {
   'Modification et CCOL': [
-    'precision_demande', 'numero_oclc', 'date_debut_abonnement', 'usager_aviser_activation', 'contenu_autochtone'
+    'precision_demande', 'numero_oclc', 'date_debut_abonnement', 'usager_aviser_reservation', 'usager_aviser_activation', 'contenu_autochtone'
   ],
   'Nouvel abonnement': [
     'date_debut_abonnement', 'usager_aviser_reservation', 'usager_aviser_activation', 'type_monographie',

@@ -212,6 +212,7 @@ export const FORM_TYPES: FormTypeInfo[] = ([
       { name: 'nombre_utilisateurs',       required: false, example: 'Accès illimité' },
       { name: 'lien_plateforme',           required: false, example: 'https://...' },
       { name: 'personne_aviser_disponible', required: false, example: 'prenom.nom@umontreal.ca', label: LIBELLE_AVISER_DISPONIBLE },
+      { name: 'usager_aviser_reservation', required: false, example: 'prenom.nom@umontreal.ca' },
       { name: 'usager_aviser_activation',  required: false, example: 'prenom.nom@umontreal.ca' },
       { name: 'fonds_sn_projet',           required: false, example: 'RH000841', condition: SI_FONDS_SN },
       { name: 'note_commentaire',          required: false, example: 'Mise à jour champ 245' },

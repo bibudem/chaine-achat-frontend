@@ -954,6 +954,7 @@ export class ItemFormulaireComponent implements OnInit {
           precision_demande:        formData.precision_demande,
           numero_oclc:              formData.numero_oclc,
           date_debut_abonnement:    formData.date_debut_abonnement,
+          usager_aviser_reservation: formData.usager_aviser_reservation,
           usager_aviser_activation: formData.usager_aviser_activation,
         };
       case 'Nouvel abonnement':

@@ -341,6 +341,18 @@
                 <input type="text" class="form-control" formControlName="numero_oclc" [placeholder]="'item-formulaire.numero-oclc-placeholder' | translate">
               </div>
             </div>
+            <!-- Imprimé ou mixte seulement, comme pour Nouvel abonnement -->
+            <div class="col-md"
+                 *ngIf="itemForm.get('format_support')?.value === FORMATS.imprime || itemForm.get('format_support')?.value === FORMATS.mixte">
+              <div class="mb-3">
+                <label class="form-label">{{ 'item-formulaire.usager-aviser-reservation' | translate }}</label>
+                <input appCourrielUdem type="email" class="form-control" formControlName="usager_aviser_reservation"
+                       [class.is-invalid]="isInvalid('usager_aviser_reservation')"
+                       placeholder="prenom.nom">
+                <div class="invalid-feedback" *ngIf="hasError('usager_aviser_reservation', 'email')">{{ 'forms-usager.courriel-udem-invalide' | translate }}</div>
+                <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-reservation-hint' | translate }}</small>
+              </div>
+            </div>
             <!-- Électronique ou mixte seulement -->
             <div class="col-md"
                  *ngIf="itemForm.get('format_support')?.value === FORMATS.electronique || itemForm.get('format_support')?.value === FORMATS.mixte">

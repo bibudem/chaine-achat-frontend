@@ -527,7 +527,7 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
         'usager_aviser_reservation', 'usager_aviser_activation', 'bordereau_imprime'
       ];
     } else if (this.isModificationCcol) {
-      keys = ['precision_demande', 'numero_oclc', 'date_debut_abonnement', 'usager_aviser_activation'];
+      keys = ['precision_demande', 'numero_oclc', 'date_debut_abonnement', 'usager_aviser_reservation', 'usager_aviser_activation'];
     } else if (this.isNouvelAbonnement) {
       keys = ['date_debut_abonnement', 'type_monographie', 'usager_aviser_reservation', 'usager_aviser_activation'];
     } else if (this.isPebTipasa) {
@@ -733,7 +733,7 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
       });
     }
 
-    const hasReservation = (this.isNouvelAchat || this.isNouvelAbonnement)
+    const hasReservation = (this.isNouvelAchat || this.isNouvelAbonnement || this.isModificationCcol)
                            && !!this.item.usager_aviser_reservation
                            && this.item.usager_aviser_reservation !== saisieCourriel;
     if (hasReservation) {
