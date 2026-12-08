@@ -127,7 +127,7 @@
                 <div *ngFor="let col of communColumns; let i = index"
                      class="imp-col-item" [class.imp-col-item--req]="col.required">
                   <span class="imp-col-item__num">{{ i + 1 }}</span>
-                  <span class="imp-col-item__name">{{ col.name }}<small *ngIf="col.label" class="imp-col-item__label">{{ col.label }}</small></span>
+                  <span class="imp-col-item__name">{{ col.name }}<small *ngIf="col.label" class="imp-col-item__label">{{ col.label }}</small><small *ngIf="col.condition" class="imp-col-item__label">{{ col.condition }}</small></span>
                   <i *ngIf="col.required"  class="bi bi-check2 imp-col-item__check"></i>
                   <i *ngIf="!col.required" class="bi bi-dash imp-col-item__opt"></i>
                 </div>
@@ -146,7 +146,7 @@
                 <div *ngFor="let col of specificColumns; let i = index"
                      class="imp-col-item" [class.imp-col-item--req]="col.required">
                   <span class="imp-col-item__num">{{ communColumns.length + i + 1 }}</span>
-                  <span class="imp-col-item__name">{{ col.name }}<small *ngIf="col.label" class="imp-col-item__label">{{ col.label }}</small></span>
+                  <span class="imp-col-item__name">{{ col.name }}<small *ngIf="col.label" class="imp-col-item__label">{{ col.label }}</small><small *ngIf="col.condition" class="imp-col-item__label">{{ col.condition }}</small></span>
                   <i *ngIf="col.required"  class="bi bi-check2 imp-col-item__check"></i>
                   <i *ngIf="!col.required" class="bi bi-dash imp-col-item__opt"></i>
                 </div>

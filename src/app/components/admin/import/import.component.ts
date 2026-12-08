@@ -371,7 +371,9 @@ export class ImportComponent implements OnDestroy {
 
   /* Cellule vide dans colonne obligatoire ? */
   isMissingRequired(header: string, value: any): boolean {
-    return this.isRequiredCol(header) && (value === '' || value === null || value === undefined);
+    // Colonne conditionnelle : cellule vide permise selon la ligne (vérifiée à l'import).
+    const conditionnelle = this.selectedType?.columns.some(c => c.name === header && c.condition);
+    return this.isRequiredCol(header) && !conditionnelle && (value === '' || value === null || value === undefined);
   }
 
   /* Ligne contient au moins une cellule obligatoire vide ? */
