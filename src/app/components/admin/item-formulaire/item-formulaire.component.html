@@ -342,8 +342,7 @@
               </div>
             </div>
             <!-- Imprimé ou mixte seulement, comme pour Nouvel abonnement -->
-            <div class="col-md"
-                 *ngIf="itemForm.get('format_support')?.value === FORMATS.imprime || itemForm.get('format_support')?.value === FORMATS.mixte">
+            <div class="col-md" *ngIf="afficherAviserReservation">
               <div class="mb-3">
                 <label class="form-label">{{ 'item-formulaire.usager-aviser-reservation' | translate }}</label>
                 <input appCourrielUdem type="email" class="form-control" formControlName="usager_aviser_reservation"
@@ -398,8 +397,7 @@
                 </select>
               </div>
             </div>
-            <div class="col-md-6"
-                 *ngIf="itemForm.get('format_support')?.value === FORMATS.imprime">
+            <div class="col-md-6" *ngIf="afficherAviserReservation">
               <div class="mb-3">
                 <label class="form-label">{{ 'item-formulaire.usager-aviser-reservation' | translate }}</label>
                 <input appCourrielUdem type="email" class="form-control" formControlName="usager_aviser_reservation"

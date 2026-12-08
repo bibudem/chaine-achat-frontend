@@ -181,12 +181,18 @@ export class ItemFormulaireComponent implements OnInit {
     this.itemForm.get('formulaire_type')!.valueChanges.subscribe(() => this.majValidationRepartition());
     this.itemForm.get('gobi_vu_format_numerique')!.valueChanges.subscribe(() => this.majValidationPlateformePeb());
     // Champ masqué (autre type ou format) : vidé, pour qu'une saisie cachée ne bloque pas l'enregistrement.
-    const viderAviserDisponible = () => {
-      const ctrl = this.itemForm.get('personne_aviser_disponible')!;
-      if (!this.afficherAviserDisponible && ctrl.value) ctrl.setValue('', { emitEvent: false });
+    const viderAvisersMasques = () => {
+      const champs: [string, boolean][] = [
+        ['personne_aviser_disponible', this.afficherAviserDisponible],
+        ['usager_aviser_reservation',  this.afficherAviserReservation],
+      ];
+      for (const [nom, affiche] of champs) {
+        const ctrl = this.itemForm.get(nom)!;
+        if (!affiche && ctrl.value) ctrl.setValue('', { emitEvent: false });
+      }
     };
-    this.itemForm.get('format_support')!.valueChanges.subscribe(viderAviserDisponible);
-    this.itemForm.get('formulaire_type')!.valueChanges.subscribe(viderAviserDisponible);
+    this.itemForm.get('format_support')!.valueChanges.subscribe(viderAvisersMasques);
+    this.itemForm.get('formulaire_type')!.valueChanges.subscribe(viderAvisersMasques);
   }
 
   /** « Personne à aviser lorsque le document est disponible » : format imprimé (Achat unique),
@@ -194,6 +200,14 @@ export class ItemFormulaireComponent implements OnInit {
   get afficherAviserDisponible(): boolean {
     const f = this.itemForm.get('format_support')?.value;
     if (this.isNouvelAchatUnique()) return f === FORMATS.imprime;
+    return (this.isNouvelAbonnement() || this.isModificationCCOL()) && (f === FORMATS.imprime || f === FORMATS.mixte);
+  }
+
+  /** « Usager à aviser – Réservation » : toujours pour Achat unique ; imprimé ou imprimé et
+   *  électronique pour Nouvel abonnement et Modification et CCOL (comme l'espace de dépôt). */
+  get afficherAviserReservation(): boolean {
+    const f = this.itemForm.get('format_support')?.value;
+    if (this.isNouvelAchatUnique()) return true;
     return (this.isNouvelAbonnement() || this.isModificationCCOL()) && (f === FORMATS.imprime || f === FORMATS.mixte);
   }
 
