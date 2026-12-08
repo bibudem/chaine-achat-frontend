@@ -1,3 +1,4 @@
+import { contientRecherche } from '../../../lib/Recherche';
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, Output } from '@angular/core';
 
 export interface OptionFiltre { value: string; label: string; }
@@ -54,8 +55,8 @@ export class FiltreMultiComponent implements OnChanges {
   parValeur(_: number, o: OptionFiltre): string { return o.value; }
 
   get filtrees(): OptionFiltre[] {
-    const q = this.recherche.trim().toLowerCase();
-    return q ? this.toutes.filter(o => o.label.toLowerCase().includes(q)) : this.toutes;
+    const q = this.recherche.trim();
+    return q ? this.toutes.filter(o => contientRecherche(o.label, q)) : this.toutes;
   }
 
   get avecRecherche(): boolean { return this.toutes.length >= this.rechercheDes; }

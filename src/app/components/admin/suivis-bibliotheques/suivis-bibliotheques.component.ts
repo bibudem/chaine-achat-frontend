@@ -1,3 +1,4 @@
+import { normaliserRecherche } from '../../../lib/Recherche';
 import { Component, HostListener, OnInit } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { RapportsService, SuiviVue, ItemSuivi } from '../../../services/rapports.service';
@@ -198,11 +199,11 @@ export class SuivisBibliothequesComponent implements OnInit {
   }
 
   regrouper(): void {
-    const terme = this.recherche.trim().toLowerCase();
+    const terme = normaliserRecherche(this.recherche.trim());
     const jour = (d: string | null) => (d ?? '').slice(0, 10);
     const filtrees = this.filtrees = this.lignes.filter(l =>
       (!terme || [l.item_id, l.titre_document, l.isbn_issn, l.demandeur, l.cree_par, l.fonds_budgetaire, l.precision_demande]
-                   .some(v => v != null && String(v).toLowerCase().includes(terme)))
+                   .some(v => v != null && normaliserRecherche(v).includes(terme)))
       && (!this.filtreType || l.formulaire_type === this.filtreType)
       && (!this.filtrePriorite || l.priorite_demande === this.filtrePriorite)
       && (!this.filtreDateDebut || jour(l.date_creation) >= this.filtreDateDebut)

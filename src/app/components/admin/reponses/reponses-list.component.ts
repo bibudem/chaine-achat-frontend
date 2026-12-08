@@ -1,3 +1,4 @@
+import { contientRecherche } from '../../../lib/Recherche';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -279,9 +280,8 @@ export class ReponsesListComponent implements OnInit, OnDestroy {
   applyClientFiltering(): void {
     this.filteredReponses = this.reponses.filter(r => {
       if (this.searchText) {
-        const s = this.searchText.toLowerCase();
-        if (!r.usager_nom?.toLowerCase().includes(s) &&
-            !r.usager_courriel?.toLowerCase().includes(s)) {
+        if (!contientRecherche(r.usager_nom, this.searchText) &&
+            !contientRecherche(r.usager_courriel, this.searchText)) {
           return false;
         }
       }

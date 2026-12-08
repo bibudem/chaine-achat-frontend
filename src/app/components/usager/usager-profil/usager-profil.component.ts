@@ -1,3 +1,4 @@
+import { contientRecherche } from '../../../lib/Recherche';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { forkJoin, of, Subject } from 'rxjs';
@@ -74,7 +75,7 @@ export class UsagerProfilComponent implements OnInit {
   get demandesFiltrees(): DemandeUsager[] {
     return this.demandes.filter(d => {
       const rechercheOk    = !this.filtreRecherche ||
-        (d.titre_document ?? '').toLowerCase().includes(this.filtreRecherche.toLowerCase());
+        contientRecherche(d.titre_document, this.filtreRecherche);
       const typeOk         = !this.filtreType         || d.type_formulaire === this.filtreType;
       const bibliothequeOk = !this.filtreBibliotheque || d.bibliotheque === this.filtreBibliotheque;
       const statutOk       = !this.filtreStatut       || demandeBadgeStatut(d) === this.filtreStatut;
