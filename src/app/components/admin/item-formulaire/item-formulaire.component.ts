@@ -287,9 +287,15 @@ export class ItemFormulaireComponent implements OnInit {
     return this.isModificationCCOL() && !financesRequisesPourPrecision(this.itemForm.get('precision_demande')?.value);
   }
 
-  /** Lignes de fonds (et Fonds SN) obligatoires ou non selon le type de demande. */
+  /** Lignes de fonds obligatoires : pas en « Saisie en cours » (brouillon), ni pour une
+   *  Modification et CCOL autre qu'un achat. */
+  get fondsRequis(): boolean {
+    return this.financeFieldsRequired && !this.financesFacultatives;
+  }
+
+  /** Lignes de fonds (et Fonds SN) obligatoires ou non selon le type de demande et le statut. */
   private majValidationRepartition(): void {
-    this.fondsRepartitionArray.controls.forEach(c => FondsRepartitionComponent.appliquerValidation(c as FormGroup, !this.financesFacultatives));
+    this.fondsRepartitionArray.controls.forEach(c => FondsRepartitionComponent.appliquerValidation(c as FormGroup, this.fondsRequis));
     this.updateFondsSNValidator();
   }
 
@@ -327,8 +333,16 @@ export class ItemFormulaireComponent implements OnInit {
     const pu = this.itemForm.get('prix_unitaire_devise');
     pu?.setValidators(!isSaisie && rangeePrix ? [Validators.required, Validators.min(0.01)] : [Validators.min(0.01)]);
     pu?.updateValueAndValidity({ emitEvent: false });
+    // Quantité (Achat unique, section Informations financières) : même règle que les prix.
+    if (rangeePrix) {
+      const qte = this.itemForm.get('quantite');
+      qte?.setValidators(!isSaisie ? [Validators.required, Validators.min(1)] : [Validators.min(1)]);
+      qte?.updateValueAndValidity({ emitEvent: false });
+    }
     this.updateDeviseAutreValidator();
-    this.updateFondsSNValidator();
+    // Lignes de fonds (Achat unique, Abonnement, Modification et CCOL) : facultatives en
+    // « Saisie en cours », comme les champs financiers simples.
+    this.majValidationRepartition();
   }
 
   /** Fonds SN obligatoire (fonds SN-### choisi) seulement hors brouillon, pour les 3 types qui l'affichent. */

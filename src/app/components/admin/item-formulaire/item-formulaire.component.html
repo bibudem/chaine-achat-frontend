@@ -986,7 +986,7 @@
           </ng-container>
           <app-fonds-repartition *ngIf="gereFondsPartages"
             [fondsArray]="fondsRepartitionArray" [submitted]="submitted"
-            [exigeTousLesChamps]="!financesFacultatives" [facultatif]="financesFacultatives"
+            [exigeTousLesChamps]="fondsRequis" [facultatif]="financesFacultatives"
             [modeTotal]="isNouvelAchatUnique()" [deviseTotale]="itemForm.get('devise_originale')?.value"
             [deviseAutreTotale]="itemForm.get('devise_autre_precision')?.value"
             [totalDevise]="itemForm.get('prix_devise_originale')?.value"
