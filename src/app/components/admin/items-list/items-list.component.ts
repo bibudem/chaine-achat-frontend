@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { Router, ActivatedRoute, ParamMap } from '@angular/router';
-import { Subject, Subscription } from 'rxjs';
+import { Subject, Subscription, firstValueFrom } from 'rxjs';
 import { debounceTime, distinctUntilChanged, skip } from 'rxjs/operators';
 import { Item, ItemFormulaireService, ApiResponse } from '../../../services/items-formulaire.service';
 import { ListeChoixOptions, formulaireTypeLabel, FORMATS } from '../../../lib/ListeChoixOptions';
@@ -731,6 +731,9 @@ export class ItemsListComponent implements OnInit, OnDestroy {
 
   /** Plafond côté serveur (controllers/items.js, export=1). */
   private readonly EXPORT_MAX = 5000;
+  /** Fiches par appel : en production (AWS Lambda), une réponse est limitée à 6 Mo — 5000
+   *  fiches complètes d'un coup la dépassent. Par tranches de 500, chaque réponse reste petite. */
+  private readonly EXPORT_TRANCHE = 500;
 
   private valeurExport(id: ColonneId, item: Item): string | number {
     const date = (v?: string) => {
@@ -758,36 +761,42 @@ export class ItemsListComponent implements OnInit, OnDestroy {
 
   /** Fichier Excel des résultats de la recherche (tous, pas seulement la page affichée),
    *  avec les colonnes affichées dans leur ordre — même librairie que Rapports. */
-  exporterExcel(): void {
+  async exporterExcel(): Promise<void> {
     if (this.exportEnCours) return;
     this.exportEnCours = true;
-    this.itemService.getAll({ ...this.parametresRecherche(), limit: this.EXPORT_MAX, offset: 0, export: true }).subscribe({
-      next: (res: ApiResponse<Item[]>) => {
-        const items = Array.isArray(res?.data) ? res.data : [];
-        const total = res?.total ?? items.length;
-        const colonnes = this.colonnesVisibles;
-        const entetes = colonnes.map(c => this.translate.instant(c.libelleLong || c.libelle) as string);
-        const lignes = items.map(item => colonnes.map(c => this.valeurExport(c.id, item)));
-        import('xlsx').then(XLSX => {
-          const ws = XLSX.utils.aoa_to_sheet([entetes, ...lignes]);
-          ws['!cols'] = colonnes.map(c => ({ wch: Math.max(10, Math.round(c.poids * 3)) }));
-          const wb = XLSX.utils.book_new();
-          XLSX.utils.book_append_sheet(wb, ws, 'Recherche');
-          XLSX.writeFile(wb, `recherche_${new Date().toISOString().split('T')[0]}.xlsx`);
-          this.exportEnCours = false;
-          if (total > items.length) {
-            this.dialogService.showWarning(this.translate.instant('items.exporter-limite', { n: items.length, total }));
-          }
-        }).catch(() => {
-          this.exportEnCours = false;
-          this.dialogService.showError(this.translate.instant('items.exporter-erreur'));
-        });
-      },
-      error: () => {
-        this.exportEnCours = false;
-        this.dialogService.showError(this.translate.instant('items.exporter-erreur'));
+    try {
+      // Résultats récupérés par tranches (voir EXPORT_TRANCHE), jusqu'au plafond.
+      const params = this.parametresRecherche();
+      const items: Item[] = [];
+      let total = 0;
+      do {
+        const res: ApiResponse<Item[]> = await firstValueFrom(this.itemService.getAll({
+          ...params, limit: this.EXPORT_TRANCHE, offset: items.length, export: true
+        }));
+        const tranche = Array.isArray(res?.data) ? res.data : [];
+        total = res?.total ?? items.length + tranche.length;
+        items.push(...tranche);
+        if (tranche.length < this.EXPORT_TRANCHE) break;
+      } while (items.length < Math.min(total, this.EXPORT_MAX));
+      items.splice(this.EXPORT_MAX);
+
+      const colonnes = this.colonnesVisibles;
+      const entetes = colonnes.map(c => this.translate.instant(c.libelleLong || c.libelle) as string);
+      const lignes = items.map(item => colonnes.map(c => this.valeurExport(c.id, item)));
+      const XLSX = await import('xlsx');
+      const ws = XLSX.utils.aoa_to_sheet([entetes, ...lignes]);
+      ws['!cols'] = colonnes.map(c => ({ wch: Math.max(10, Math.round(c.poids * 3)) }));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Recherche');
+      XLSX.writeFile(wb, `recherche_${new Date().toISOString().split('T')[0]}.xlsx`);
+      if (total > items.length) {
+        this.dialogService.showWarning(this.translate.instant('items.exporter-limite', { n: items.length, total }));
       }
-    });
+    } catch {
+      this.dialogService.showError(this.translate.instant('items.exporter-erreur'));
+    } finally {
+      this.exportEnCours = false;
+    }
   }
 
   trackByItemId(index: number, item: Item): number {
