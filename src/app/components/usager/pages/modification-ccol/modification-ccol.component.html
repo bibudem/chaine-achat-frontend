@@ -260,10 +260,20 @@
             </div>
           </div>
 
-          <!-- Personnes à aviser, ancrées à droite du format : document disponible (imprimé),
-               activation (électronique) -->
-          <div class="col-md-4" *ngIf="showImprime || showElectronique">
-            <div *ngIf="showImprime">
+          <!-- Localisation — visible si Imprimé, à droite du format -->
+          <div class="col-md-4" *ngIf="showImprime">
+            <label class="form-label">{{ 'forms-usager.localisation' | translate }}</label>
+            <input type="text" formControlName="localisation_emplacement" class="form-control"
+                   [placeholder]="'forms-usager.localisation-placeholder' | translate">
+            <small class="form-text">{{ 'form-modification-ccol.localisation-hint' | translate }}</small>
+          </div>
+
+          <!-- Personnes à aviser, sur une ligne sous le format : document disponible et
+               réservation (imprimé), activation (électronique) ; 2 champs par ligne (imprimé, puis
+               électronique en Imprimé et électronique). -->
+          <div class="w-100 m-0"></div>
+          <ng-container *ngIf="showImprime || showElectronique">
+            <div *ngIf="showImprime" class="col-md-6">
               <label class="form-label">{{ 'forms-usager.aviser-disponible' | translate }}</label>
               <input appCourrielUdem type="text" inputmode="email" formControlName="personne_aviser_disponible" class="form-control"
                      [class.is-invalid]="isInvalid('personne_aviser_disponible')"
@@ -273,7 +283,7 @@
               </div>
               <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-disponible-hint' | translate }}</small>
             </div>
-            <div class="mt-3" *ngIf="showImprime">
+            <div *ngIf="showImprime" class="col-md-6">
               <label class="form-label">{{ 'forms-usager.aviser-reservation' | translate }}</label>
               <input appCourrielUdem type="email" formControlName="usager_aviser_reservation" class="form-control"
                      [class.is-invalid]="isInvalid('usager_aviser_reservation')"
@@ -283,7 +293,7 @@
               </div>
               <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-reservation-hint' | translate }}</small>
             </div>
-            <div *ngIf="showElectronique" [class.mt-3]="showImprime">
+            <div *ngIf="showElectronique" class="col-md-6">
               <label class="form-label">{{ 'forms-usager.aviser-activation-bib' | translate }}</label>
               <input appCourrielUdem type="text" inputmode="email" formControlName="personne_a_aviser_courriel" class="form-control"
                      [class.is-invalid]="isInvalid('personne_a_aviser_courriel')"
@@ -293,7 +303,7 @@
               </div>
               <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-activation-bib-hint' | translate }}</small>
             </div>
-            <div class="mt-3" *ngIf="showElectronique">
+            <div *ngIf="showElectronique" class="col-md-6">
               <label class="form-label">{{ 'forms-usager.aviser-activation' | translate }}</label>
               <input appCourrielUdem type="text" inputmode="email" formControlName="usager_aviser_activation" class="form-control"
                      [class.is-invalid]="isInvalid('usager_aviser_activation')"
@@ -303,19 +313,11 @@
               </div>
               <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-activation-hint' | translate }}</small>
             </div>
-          </div>
+          </ng-container>
 
           <!-- Création de notice TDM : non affichée aux bibliothèques (décision des Acquisitions).
                La valeur reste déduite du format (Oui pour l'imprimé, voir majValidationFormatSupport)
                et les ACQ la modifient au besoin dans la fiche de l'item. -->
-
-          <!-- Localisation — visible si Imprimé -->
-          <div class="col-md-6" *ngIf="showImprime">
-            <label class="form-label">{{ 'forms-usager.localisation' | translate }}</label>
-            <input type="text" formControlName="localisation_emplacement" class="form-control"
-                   [placeholder]="'forms-usager.localisation-placeholder' | translate">
-            <small class="form-text">{{ 'form-modification-ccol.localisation-hint' | translate }}</small>
-          </div>
 
           <!-- Champs électroniques -->
           <div class="col-12" *ngIf="showElectronique">

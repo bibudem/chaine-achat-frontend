@@ -354,7 +354,7 @@
             </div>
             <!-- Électronique ou mixte seulement -->
             <div class="col-md"
-                 *ngIf="itemForm.get('format_support')?.value === FORMATS.electronique || itemForm.get('format_support')?.value === FORMATS.mixte">
+                 *ngIf="afficherAviserActivation">
               <div class="mb-3">
                 <label class="form-label">{{ 'item-formulaire.usager-aviser-activation' | translate }}</label>
                 <input appCourrielUdem type="text" inputmode="email" class="form-control" formControlName="usager_aviser_activation"
@@ -408,7 +408,7 @@
               </div>
             </div>
             <div class="col-md-6"
-                 *ngIf="itemForm.get('format_support')?.value === FORMATS.electronique || itemForm.get('format_support')?.value === FORMATS.mixte">
+                 *ngIf="afficherAviserActivation">
               <div class="mb-3">
                 <label class="form-label">{{ 'item-formulaire.usager-aviser-activation' | translate }}</label>
                 <input appCourrielUdem type="text" inputmode="email" class="form-control" formControlName="usager_aviser_activation"
@@ -488,8 +488,8 @@
             </div>
           </div>
 
-          <!-- Usager à aviser -->
-          <div class="row mt-2">
+          <!-- Usager à aviser : réservation (imprimé) ou activation (électronique), selon le format -->
+          <div class="row mt-2" *ngIf="afficherAviserReservation || afficherAviserActivation">
             <div class="col-12">
               <h6 class="pb-1 border-bottom text-muted small fw-semibold mb-3">
                 <i class="bi bi-person me-1"></i>{{ 'item-formulaire.usager-aviser-section' | translate }}
@@ -497,7 +497,7 @@
             </div>
           </div>
           <div class="row">
-            <div class="col-md-6">
+            <div class="col-md-6" *ngIf="afficherAviserReservation">
               <div class="mb-3">
                 <label class="form-label">{{ 'item-formulaire.usager-aviser-reservation' | translate }}</label>
                 <input appCourrielUdem type="email" class="form-control" formControlName="usager_aviser_reservation"
@@ -507,15 +507,9 @@
                 <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-reservation-hint' | translate }}</small>
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-6" *ngIf="afficherAviserActivation">
               <div class="mb-3">
-                <label class="form-label">
-                  {{ 'item-formulaire.usager-aviser-activation' | translate }}
-                  <span class="text-muted fw-normal small"
-                        *ngIf="itemForm.get('format_support')?.value === FORMATS.electronique"> {{ 'item-formulaire.electronique-label' | translate }}</span>
-                  <span class="text-muted fw-normal small"
-                        *ngIf="itemForm.get('format_support')?.value === FORMATS.imprime"> {{ 'item-formulaire.imprime-label' | translate }}</span>
-                </label>
+                <label class="form-label">{{ 'item-formulaire.usager-aviser-activation' | translate }}</label>
                 <input appCourrielUdem type="text" inputmode="email" class="form-control" formControlName="usager_aviser_activation"
                        [class.is-invalid]="isInvalid('usager_aviser_activation')"
                        placeholder="prenom.nom">

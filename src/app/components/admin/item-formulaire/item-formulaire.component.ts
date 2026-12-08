@@ -185,6 +185,9 @@ export class ItemFormulaireComponent implements OnInit {
       const champs: [string, boolean][] = [
         ['personne_aviser_disponible', this.afficherAviserDisponible],
         ['usager_aviser_reservation',  this.afficherAviserReservation],
+        // Activation : vidée seulement pour les 3 types qui l'affichent (une valeur importée
+        // pour un autre type, ex. Accessibilité, est gardée).
+        ['usager_aviser_activation',   this.afficherAviserActivation || !this.gereAvisersUsager],
       ];
       for (const [nom, affiche] of champs) {
         const ctrl = this.itemForm.get(nom)!;
@@ -199,16 +202,44 @@ export class ItemFormulaireComponent implements OnInit {
    *  imprimé ou imprimé et électronique (Nouvel abonnement, Modification et CCOL). */
   get afficherAviserDisponible(): boolean {
     const f = this.itemForm.get('format_support')?.value;
+    if (this.gereAvisersUsager && this.formatInconnu) return true;
     if (this.isNouvelAchatUnique()) return f === FORMATS.imprime;
     return (this.isNouvelAbonnement() || this.isModificationCCOL()) && (f === FORMATS.imprime || f === FORMATS.mixte);
   }
 
-  /** « Usager à aviser – Réservation » : toujours pour Achat unique ; imprimé ou imprimé et
-   *  électronique pour Nouvel abonnement et Modification et CCOL (comme l'espace de dépôt). */
-  get afficherAviserReservation(): boolean {
+  /** Types qui ont les champs « Usager à aviser » (réservation et activation). */
+  get gereAvisersUsager(): boolean {
+    return this.isNouvelAchatUnique() || this.isNouvelAbonnement() || this.isModificationCCOL();
+  }
+
+  /** Format autre qu'imprimé / électronique / mixte (ex. « Absent dans Mentor », demandes
+   *  reprises de Mentor) : support inconnu, les deux champs « Usager à aviser » restent
+   *  affichés — sinon une adresse reprise serait masquée puis effacée à l'enregistrement. */
+  private get formatInconnu(): boolean {
     const f = this.itemForm.get('format_support')?.value;
-    if (this.isNouvelAchatUnique()) return true;
-    return (this.isNouvelAbonnement() || this.isModificationCCOL()) && (f === FORMATS.imprime || f === FORMATS.mixte);
+    return !!f && f !== FORMATS.imprime && f !== FORMATS.electronique && f !== FORMATS.mixte;
+  }
+
+  /** « Usager à aviser – Réservation » : usager au nom de qui le document papier est réservé
+   *  (mis de côté) à sa réception. Imprimé pour Achat unique ; imprimé ou imprimé et
+   *  électronique pour Nouvel abonnement et Modification et CCOL — comme l'espace de dépôt. */
+  get afficherAviserReservation(): boolean {
+    if (!this.gereAvisersUsager) return false;
+    if (this.formatInconnu) return true;
+    const f = this.itemForm.get('format_support')?.value;
+    if (this.isNouvelAchatUnique()) return f === FORMATS.imprime;
+    return f === FORMATS.imprime || f === FORMATS.mixte;
+  }
+
+  /** « Usager à aviser lors de l'activation » : usager(s) à prévenir quand l'accès en ligne
+   *  est ouvert. Électronique pour Achat unique ; électronique ou imprimé et électronique pour
+   *  Nouvel abonnement et Modification et CCOL — comme l'espace de dépôt. */
+  get afficherAviserActivation(): boolean {
+    if (!this.gereAvisersUsager) return false;
+    if (this.formatInconnu) return true;
+    const f = this.itemForm.get('format_support')?.value;
+    if (this.isNouvelAchatUnique()) return f === FORMATS.electronique;
+    return f === FORMATS.electronique || f === FORMATS.mixte;
   }
 
   /** Suggestion d'achat de monographie : pas de localisation / emplacement à saisir. */
@@ -968,15 +999,15 @@ export class ItemFormulaireComponent implements OnInit {
           precision_demande:        formData.precision_demande,
           numero_oclc:              formData.numero_oclc,
           date_debut_abonnement:    formData.date_debut_abonnement,
-          usager_aviser_reservation: formData.usager_aviser_reservation,
-          usager_aviser_activation: formData.usager_aviser_activation,
+          usager_aviser_reservation: this.afficherAviserReservation ? (formData.usager_aviser_reservation || null) : null,
+          usager_aviser_activation: this.afficherAviserActivation ? (formData.usager_aviser_activation || null) : null,
         };
       case 'Nouvel abonnement':
         return {
           date_debut_abonnement:      formData.date_debut_abonnement,
           type_monographie:           formData.type_monographie,
-          usager_aviser_reservation:  formData.usager_aviser_reservation,
-          usager_aviser_activation:   formData.usager_aviser_activation,
+          usager_aviser_reservation:  this.afficherAviserReservation ? (formData.usager_aviser_reservation || null) : null,
+          usager_aviser_activation:   this.afficherAviserActivation ? (formData.usager_aviser_activation || null) : null,
         };
       case 'Nouvel achat unique':
         return {
@@ -991,8 +1022,8 @@ export class ItemFormulaireComponent implements OnInit {
           bordereau_imprime:          formData.bordereau_imprime,
           quantite:                   formData.quantite,
           prix_unitaire_devise:       formData.prix_unitaire_devise || null,
-          usager_aviser_reservation:  formData.usager_aviser_reservation,
-          usager_aviser_activation:   formData.usager_aviser_activation
+          usager_aviser_reservation:  this.afficherAviserReservation ? (formData.usager_aviser_reservation || null) : null,
+          usager_aviser_activation:   this.afficherAviserActivation ? (formData.usager_aviser_activation || null) : null
         };
       case 'PEB Tipasa numérique':
         return {

@@ -237,53 +237,7 @@
             </div>
           </div>
 
-          <!-- Champ courriel — ancré à droite du format, peu importe la sélection -->
-          <div class="col-md-6">
-            <ng-container *ngIf="showAviserReservation">
-              <div>
-                <label class="form-label">{{ 'forms-usager.aviser-disponible' | translate }}</label>
-                <input appCourrielUdem type="text" inputmode="email" formControlName="personne_aviser_disponible" class="form-control"
-                       [class.is-invalid]="isInvalid('personne_aviser_disponible')"
-                       placeholder="prenom.nom">
-                <div *ngIf="isInvalid('personne_aviser_disponible')" class="invalid-feedback">
-                  <i class="fas fa-exclamation-triangle me-1"></i>{{ 'forms-usager.courriel-udem-invalide' | translate }}
-                </div>
-                <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-disponible-hint' | translate }}</small>
-              </div>
-              <label class="form-label mt-3">{{ 'forms-usager.aviser-reservation' | translate }}</label>
-              <input appCourrielUdem type="email" formControlName="aviser_reservation" class="form-control"
-                     [class.is-invalid]="isInvalid('aviser_reservation')"
-                     placeholder="prenom.nom">
-              <div *ngIf="isInvalid('aviser_reservation')" class="invalid-feedback">
-                <i class="fas fa-exclamation-triangle me-1"></i>{{ 'forms-usager.courriel-udem-invalide' | translate }}
-              </div>
-              <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-reservation-hint' | translate }}</small>
-            </ng-container>
-            <ng-container *ngIf="showElectronique">
-              <div>
-                <label class="form-label">{{ 'forms-usager.aviser-activation-bib' | translate }}</label>
-                <input appCourrielUdem type="text" inputmode="email" formControlName="personne_a_aviser_courriel" class="form-control"
-                       [class.is-invalid]="isInvalid('personne_a_aviser_courriel')"
-                       placeholder="prenom.nom">
-                <div *ngIf="isInvalid('personne_a_aviser_courriel')" class="invalid-feedback">
-                  <i class="fas fa-exclamation-triangle me-1"></i>{{ 'forms-usager.courriel-udem-invalide' | translate }}
-                </div>
-                <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-activation-bib-hint' | translate }}</small>
-              </div>
-              <div class="mt-3">
-                <label class="form-label">{{ 'forms-usager.aviser-activation' | translate }}</label>
-                <input appCourrielUdem type="text" inputmode="email" formControlName="aviser_activation" class="form-control"
-                       [class.is-invalid]="isInvalid('aviser_activation')"
-                       placeholder="prenom.nom">
-                <div *ngIf="isInvalid('aviser_activation')" class="invalid-feedback">
-                  <i class="fas fa-exclamation-triangle me-1"></i>{{ 'forms-usager.courriel-udem-invalide' | translate }}
-                </div>
-                <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-activation-hint' | translate }}</small>
-              </div>
-            </ng-container>
-          </div>
-
-          <!-- Localisation / Emplacement — documents sur support physique -->
+          <!-- Localisation / Emplacement — documents sur support physique, à droite du format -->
           <div class="col-md-6" *ngIf="showAviserReservation">
             <label class="form-label">{{ 'forms-usager.localisation' | translate }}</label>
             <input type="text" formControlName="localisation_emplacement" class="form-control"
@@ -291,6 +245,50 @@
             <small class="form-text">
               <i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.localisation-hint-physique' | translate }}
             </small>
+          </div>
+
+          <!-- Personnes à aviser, sur une ligne sous le format : document disponible et
+               réservation (imprimé), activation (électronique). -->
+          <div class="w-100 m-0"></div>
+          <div *ngIf="showAviserReservation" class="col-md-6">
+            <label class="form-label">{{ 'forms-usager.aviser-disponible' | translate }}</label>
+            <input appCourrielUdem type="text" inputmode="email" formControlName="personne_aviser_disponible" class="form-control"
+                   [class.is-invalid]="isInvalid('personne_aviser_disponible')"
+                   placeholder="prenom.nom">
+            <div *ngIf="isInvalid('personne_aviser_disponible')" class="invalid-feedback">
+              <i class="fas fa-exclamation-triangle me-1"></i>{{ 'forms-usager.courriel-udem-invalide' | translate }}
+            </div>
+            <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-disponible-hint' | translate }}</small>
+          </div>
+          <div *ngIf="showAviserReservation" class="col-md-6">
+            <label class="form-label">{{ 'forms-usager.aviser-reservation' | translate }}</label>
+            <input appCourrielUdem type="email" formControlName="aviser_reservation" class="form-control"
+                   [class.is-invalid]="isInvalid('aviser_reservation')"
+                   placeholder="prenom.nom">
+            <div *ngIf="isInvalid('aviser_reservation')" class="invalid-feedback">
+              <i class="fas fa-exclamation-triangle me-1"></i>{{ 'forms-usager.courriel-udem-invalide' | translate }}
+            </div>
+            <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-reservation-hint' | translate }}</small>
+          </div>
+          <div *ngIf="showElectronique" class="col-md-6">
+            <label class="form-label">{{ 'forms-usager.aviser-activation-bib' | translate }}</label>
+            <input appCourrielUdem type="text" inputmode="email" formControlName="personne_a_aviser_courriel" class="form-control"
+                   [class.is-invalid]="isInvalid('personne_a_aviser_courriel')"
+                   placeholder="prenom.nom">
+            <div *ngIf="isInvalid('personne_a_aviser_courriel')" class="invalid-feedback">
+              <i class="fas fa-exclamation-triangle me-1"></i>{{ 'forms-usager.courriel-udem-invalide' | translate }}
+            </div>
+            <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-activation-bib-hint' | translate }}</small>
+          </div>
+          <div *ngIf="showElectronique" class="col-md-6">
+            <label class="form-label">{{ 'forms-usager.aviser-activation' | translate }}</label>
+            <input appCourrielUdem type="text" inputmode="email" formControlName="aviser_activation" class="form-control"
+                   [class.is-invalid]="isInvalid('aviser_activation')"
+                   placeholder="prenom.nom">
+            <div *ngIf="isInvalid('aviser_activation')" class="invalid-feedback">
+              <i class="fas fa-exclamation-triangle me-1"></i>{{ 'forms-usager.courriel-udem-invalide' | translate }}
+            </div>
+            <small class="form-text"><i class="fas fa-info-circle me-1"></i>{{ 'forms-usager.aviser-activation-hint' | translate }}</small>
           </div>
 
           <div class="col-12" *ngIf="showElectronique">
