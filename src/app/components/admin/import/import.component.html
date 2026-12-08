@@ -282,11 +282,11 @@
                   [class.imp-preview-table__row--error]="hasRowError(row)">
                 <td class="imp-preview-table__num">{{ i + 1 }}</td>
                 <td *ngFor="let h of previewHeaders; let j = index"
-                    [class.imp-preview-table__cell--missing]="isMissingRequired(h, row[j])">
+                    [class.imp-preview-table__cell--missing]="isMissingRequired(h, row)">
                   <span *ngIf="row[j] !== '' && row[j] !== null">{{ row[j] }}</span>
                   <span *ngIf="row[j] === '' || row[j] === null" class="imp-preview-table__empty">
-                    <i *ngIf="isRequiredCol(h)" class="bi bi-exclamation-circle text-danger"></i>
-                    <span *ngIf="!isRequiredCol(h)" class="text-muted">—</span>
+                    <i *ngIf="isMissingRequired(h, row)" class="bi bi-exclamation-circle text-danger"></i>
+                    <span *ngIf="!isMissingRequired(h, row)" class="text-muted">—</span>
                   </span>
                 </td>
               </tr>

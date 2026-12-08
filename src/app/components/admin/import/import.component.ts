@@ -369,24 +369,44 @@ export class ImportComponent implements OnDestroy {
     return this.selectedType?.columns.some(c => c.required && c.name === header) ?? false;
   }
 
-  /* Cellule vide dans colonne obligatoire ? */
-  isMissingRequired(header: string, value: any): boolean {
-    // Colonne conditionnelle : cellule vide permise selon la ligne (vérifiée à l'import).
-    const conditionnelle = this.selectedType?.columns.some(c => c.name === header && c.condition);
-    return this.isRequiredCol(header) && !conditionnelle && (value === '' || value === null || value === undefined);
+  /* Cellule obligatoire vide dans cette ligne ? Colonne conditionnelle : même règle que le
+     formulaire « Nouveau » et que controllers/import.js (validateRow), évaluée sur la ligne. */
+  isMissingRequired(header: string, row: any[]): boolean {
+    if (!this.isRequiredCol(header) || !this.estVide(this.cellule(row, header))) return false;
+    const col = this.selectedType?.columns.find(c => c.name === header);
+    return !col?.condition || this.conditionApplicable(header, row);
   }
 
   /* Ligne contient au moins une cellule obligatoire vide ? */
   hasRowError(row: any[]): boolean {
-    return this.previewHeaders.some((h: string, j: number) =>
-      this.isMissingRequired(h, row[j])
-    );
+    return this.previewHeaders.some(h => this.isMissingRequired(h, row));
   }
 
   /* Nb de lignes avec erreur (cellule obligatoire vide) */
   get rowsWithErrors(): number {
-    return this.previewRows.filter(row =>
-      this.previewHeaders.some((h, i) => this.isMissingRequired(h, row[i]))
-    ).length;
+    return this.previewRows.filter(row => this.hasRowError(row)).length;
+  }
+
+  private cellule(row: any[], nom: string): any {
+    const i = this.previewHeaders.indexOf(nom);
+    return i < 0 ? '' : row[i];
+  }
+
+  private estVide(v: any): boolean {
+    return v == null || String(v).trim() === '';
+  }
+
+  /** Colonne conditionnelle obligatoire pour cette ligne ? */
+  private conditionApplicable(header: string, row: any[]): boolean {
+    // Suggestion d'achat : source_information OU date_publication.
+    if (header === 'source_information') return this.estVide(this.cellule(row, 'date_publication'));
+    // Informations financières : pas exigées pour un brouillon (« Saisie en cours »).
+    if (/^saisie en cours/i.test(String(this.cellule(row, 'statut_bibliotheque') ?? '').trim())) return false;
+    // Modification et CCOL : exigées seulement pour un achat (précision vide ou « Achat … »).
+    if (this.selectedType?.type === 'Modification et CCOL') {
+      const precision = String(this.cellule(row, 'precision_demande') ?? '').trim();
+      return !precision || /^achat\b/i.test(precision);
+    }
+    return true;
   }
 }
