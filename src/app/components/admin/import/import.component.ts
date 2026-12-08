@@ -400,13 +400,8 @@ export class ImportComponent implements OnDestroy {
   private conditionApplicable(header: string, row: any[]): boolean {
     // Suggestion d'achat : source_information OU date_publication.
     if (header === 'source_information') return this.estVide(this.cellule(row, 'date_publication'));
-    // Informations financières : pas exigées pour un brouillon (« Saisie en cours »).
-    if (/^saisie en cours/i.test(String(this.cellule(row, 'statut_bibliotheque') ?? '').trim())) return false;
-    // Modification et CCOL : exigées seulement pour un achat (précision vide ou « Achat … »).
-    if (this.selectedType?.type === 'Modification et CCOL') {
-      const precision = String(this.cellule(row, 'precision_demande') ?? '').trim();
-      return !precision || /^achat\b/i.test(precision);
-    }
-    return true;
+    // Informations financières : pas exigées pour un brouillon (« Saisie en cours »). Modification
+    // et CCOL : jamais exigées à l'import (colonnes facultatives, voir import.service).
+    return !/^saisie en cours/i.test(String(this.cellule(row, 'statut_bibliotheque') ?? '').trim());
   }
 }

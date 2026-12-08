@@ -47,7 +47,6 @@ const LIBELLE_AVISER_DISPONIBLE = 'Bibliothèque : Personne à aviser lorsque le
 
 // Conditions affichées sous le nom de colonne (voir controllers/import.js, validateRow).
 const SAUF_BROUILLON   = 'Sauf statut « Saisie en cours »';
-const SI_ACHAT_CCOL    = 'Si la précision est un achat, sauf statut « Saisie en cours »';
 const SI_FONDS_SN      = 'Obligatoire pour un fonds SN-###';
 
 export interface FormTypeInfo {
@@ -197,10 +196,10 @@ export const FORM_TYPES: FormTypeInfo[] = ([
       { name: 'precision_demande',         required: true,  example: 'Correction champ 245' },
       { name: 'categorie_document',        required: true,  example: 'Périodique' },
       { name: 'format_support',            required: true,  example: FORMATS.electronique },
-      { name: 'devise_originale',          required: true,  example: 'CAD', condition: SI_ACHAT_CCOL },
-      { name: 'prix_devise_originale',     required: true,  example: '49.95', condition: SI_ACHAT_CCOL },
-      { name: 'prix_cad',                  required: true,  example: '49.95', condition: SI_ACHAT_CCOL },
-      { name: 'fonds_budgetaire',          required: true,  example: 'PE-001', condition: SI_ACHAT_CCOL },
+      { name: 'devise_originale',          required: false, example: 'CAD' },
+      { name: 'prix_devise_originale',     required: false, example: '49.95' },
+      { name: 'prix_cad',                  required: false, example: '49.95' },
+      { name: 'fonds_budgetaire',          required: false, example: 'PE-001' },
       ...FONDS_PARTAGES_COLUMNS,
       { name: 'source_information',        required: true,  example: 'https://www.example.com' },
       { name: 'priorite_demande',          required: false, example: 'Régulier' },
