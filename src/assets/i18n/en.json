@@ -1014,6 +1014,7 @@
     "fonds-budgetaire-hint": "Format: AA-###",
     "fonds-budgetaire-required": "Budget fund is required",
     "fonds-sn": "SN Fund – Synchro Project No.",
+    "finances-facultatives-ccol": "Optional for Modification and CCOL, whatever the status.",
     "fonds-sn-placeholder": "e.g. RH000841, SBIBBI04",
     "fonds-sn-hint": "If your purchase must be charged to a donor fund (SN), enter the 8-character project number for the donor.",
     "fonds-sn-obligatoire": "The Synchro project number is required for an SN fund.",

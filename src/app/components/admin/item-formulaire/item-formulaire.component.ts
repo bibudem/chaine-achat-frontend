@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { Item, ItemFormulaireService, ApiResponse } from '../../../services/items-formulaire.service';
-import { ListeChoixOptions, TYPES_DOCUMENT_SUGGESTION, creationNoticeParDefaut, FORMATS, financesRequisesPourPrecision, PLATEFORMES_PEB, LISTE_PLATEFORMES_PEB, FONDS_SUGGESTION_DEFAUT } from '../../../lib/ListeChoixOptions';
+import { ListeChoixOptions, TYPES_DOCUMENT_SUGGESTION, creationNoticeParDefaut, FORMATS, PLATEFORMES_PEB, LISTE_PLATEFORMES_PEB, FONDS_SUGGESTION_DEFAUT } from '../../../lib/ListeChoixOptions';
 import { DialogService } from '../../../services/dialog.service';
 import { Location } from '@angular/common';
 import { ReponsesService } from '../../../services/reponses.service';
@@ -282,13 +282,15 @@ export class ItemFormulaireComponent implements OnInit {
     }
   }
 
-  /** Modification et CCOL d'un autre type qu'un achat : aucun montant à prévoir, section facultative. */
+  /** Modification et CCOL (espace admin) : section Informations financières toujours facultative,
+   *  quels que soient le statut et la précision (comme à l'import). Le formulaire usager, lui,
+   *  les exige encore pour un achat. */
   get financesFacultatives(): boolean {
-    return this.isModificationCCOL() && !financesRequisesPourPrecision(this.itemForm.get('precision_demande')?.value);
+    return this.isModificationCCOL();
   }
 
   /** Lignes de fonds obligatoires : pas en « Saisie en cours » (brouillon), ni pour une
-   *  Modification et CCOL autre qu'un achat. */
+   *  Modification et CCOL. */
   get fondsRequis(): boolean {
     return this.financeFieldsRequired && !this.financesFacultatives;
   }

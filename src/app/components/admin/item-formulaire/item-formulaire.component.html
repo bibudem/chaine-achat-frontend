@@ -973,9 +973,9 @@
             </div>
           </ng-container>
 
-          <!-- Modification et CCOL hors achat : section facultative (aucun montant à prévoir) -->
+          <!-- Modification et CCOL (admin) : section toujours facultative, quel que soit le statut -->
           <div class="col-md-2" *ngIf="gereFondsPartages && financesFacultatives">
-            <small class="form-text"><i class="bi bi-info-circle me-1"></i>{{ 'forms-usager.finances-facultatives' | translate }}</small>
+            <small class="form-text"><i class="bi bi-info-circle me-1"></i>{{ 'item-formulaire.finances-facultatives-ccol' | translate }}</small>
           </div>
           <!-- Nouvel achat unique : rangée Prix (quantité × prix unitaire), puis les fonds se
                partagent ce total (mode total) -->
@@ -986,7 +986,7 @@
           </ng-container>
           <app-fonds-repartition *ngIf="gereFondsPartages"
             [fondsArray]="fondsRepartitionArray" [submitted]="submitted"
-            [exigeTousLesChamps]="fondsRequis" [facultatif]="financesFacultatives"
+            [exigeTousLesChamps]="fondsRequis"
             [modeTotal]="isNouvelAchatUnique()" [deviseTotale]="itemForm.get('devise_originale')?.value"
             [deviseAutreTotale]="itemForm.get('devise_autre_precision')?.value"
             [totalDevise]="itemForm.get('prix_devise_originale')?.value"
@@ -1011,7 +1011,8 @@
         <!-- Fonds SN et taux de change : rangée 4 pour Achat unique, rangée 5 pour les autres types -->
         <ng-template #champFondsSN>
           <div class="mb-3">
-            <label class="form-label" [class.required]="fondsSNRequis && financeFieldsRequired && !financesFacultatives">{{ 'item-formulaire.fonds-sn' | translate }}</label>
+            <label class="form-label" [class.required]="fondsSNRequis && financeFieldsRequired && !financesFacultatives"
+                   [class.requis-soumission]="fondsSNRequis && financesFacultatives">{{ 'item-formulaire.fonds-sn' | translate }}</label>
             <input type="text" class="form-control" formControlName="fonds_sn_projet"
                    [class.is-invalid]="isInvalid('fonds_sn_projet')"
                    [placeholder]="'item-formulaire.fonds-sn-placeholder' | translate">
