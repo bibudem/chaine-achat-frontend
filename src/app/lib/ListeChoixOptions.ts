@@ -164,8 +164,9 @@ export function financesRequisesPourPrecision(precision: string | null | undefin
 }
 
 /** PEB numérique : plateforme où le titre est offert, et seuil de prix propre à chacune. */
-export const PLATEFORMES_PEB = { gobi: 'GOBI', libraires: 'Leslibraires.ca' } as const;
-export const LISTE_PLATEFORMES_PEB: readonly string[] = [PLATEFORMES_PEB.gobi, PLATEFORMES_PEB.libraires];
+/** « À vérifier » : disponibilité pas encore confirmée — aucune question de prix associée. */
+export const PLATEFORMES_PEB = { gobi: 'GOBI', libraires: 'Leslibraires.ca', aVerifier: 'À vérifier' } as const;
+export const LISTE_PLATEFORMES_PEB: readonly string[] = [PLATEFORMES_PEB.gobi, PLATEFORMES_PEB.libraires, PLATEFORMES_PEB.aVerifier];
 
 /** Bibliothèque des demandes PEB numérique (Configuration > Bibliothèques). */
 export const BIBLIOTHEQUE_PEB = 'Prêt entre bibliothèques';
