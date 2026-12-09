@@ -4,7 +4,11 @@ import { MatTableDataSource } from "@angular/material/table";
 import { MatPaginator } from "@angular/material/paginator";
 import { MatSort } from "@angular/material/sort";
 import { Router } from "@angular/router";
-import { RapportsService, FiltresRapport, ApiResponse } from '../../../services/rapports.service';
+import { RapportsService, FiltresRapport, ApiResponse, ItemDetaille } from '../../../services/rapports.service';
+
+/** Chargement du rapport par tranches (limite de 6 Mo par réponse Lambda). */
+const RAPPORT_TRANCHE = 500;
+const RAPPORT_MAX     = 5000;
 import { formulaireTypeLabel, FORMULAIRE_TYPES_ORDRE } from '../../../lib/ListeChoixOptions';
 
 // Champs présents dans tbl_items — visibles quel que soit le type de formulaire filtré
@@ -300,16 +304,21 @@ export class RapportsComponent implements OnInit, AfterViewInit, OnDestroy {
       this.listeRapport  = [];
       this.donneesBrutes = [];
 
-      const filtres  = this.construireFiltres();
-      const response = await this.rapportsService.toPromise(
-        this.rapportsService.getRapportDetaille(filtres)
-      );
-
-      if (!response?.success) return;
-
-      const rows = Array.isArray(response.data)
-        ? response.data
-        : response.data ? [response.data] : [];
+      // Par tranches : une seule réponse de 5000 lignes × ~90 colonnes dépasse la limite de
+      // 6 Mo d'AWS Lambda en production (aucun résultat affiché). Même principe que l'export
+      // Excel de Rechercher ; le backend trie de façon stable (date_creation, item_id).
+      const filtres = this.construireFiltres();
+      const rows: ItemDetaille[] = [];
+      while (rows.length < RAPPORT_MAX) {
+        const response = await this.rapportsService.toPromise(
+          this.rapportsService.getRapportDetaille({ ...filtres, limit: RAPPORT_TRANCHE, offset: rows.length })
+        );
+        if (!response?.success) return;
+        const tranche = Array.isArray(response.data) ? response.data : response.data ? [response.data] : [];
+        rows.push(...tranche);
+        const total = response.pagination?.total ?? 0;
+        if (tranche.length < RAPPORT_TRANCHE || rows.length >= total) break;
+      }
 
       this.donneesBrutes = rows;
       this.updateFilterOptions(rows);
