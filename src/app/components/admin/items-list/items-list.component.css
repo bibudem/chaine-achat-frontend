@@ -301,7 +301,11 @@
 a.item-action-btn { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* ID — style discret */
+/* Tableau : cloche sous l'ID (et non devant) pour que tous les ID restent alignés. */
 .items-table td.col-id .id-badge {
+  flex-direction: column-reverse;
+  align-items:    center;
+  gap:            .4rem;
   color: #94a3b8;
   font-size: .75rem;
 }
