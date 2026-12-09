@@ -103,8 +103,9 @@
           <i class="fas fa-book-open"></i>{{ 'form-peb-tipasa.section-biblio-dispo' | translate }}
         </h2>
         <div class="row g-3">
-          <!-- Ligne 1 : titre, sous-titre -->
-          <div class="col-md-6">
+          <!-- 3 champs par ligne : titre, sous-titre, éditeur / ISBN, date, type de monographie /
+               référence Tipasa, plateforme, question de prix (selon la plateforme), source -->
+          <div class="col-md-4">
             <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'forms-usager.titre-document' | translate }}</label>
             <input type="text" formControlName="titre_document" class="form-control"
                    [class.is-invalid]="isInvalid('titre_document')"
@@ -114,14 +115,13 @@
             </div>
           </div>
 
-          <div class="col-md-6">
+          <div class="col-md-4">
             <label class="form-label">{{ 'forms-usager.sous-titre' | translate }}</label>
             <input type="text" formControlName="sous_titre" class="form-control"
                    [placeholder]="'forms-usager.sous-titre-placeholder' | translate">
           </div>
 
-          <!-- Ligne 2 : éditeur, ISBN / ISSN, date de publication, type de monographie -->
-          <div class="col-md-3">
+          <div class="col-md-4">
             <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'forms-usager.editeur' | translate }}</label>
             <input type="text" formControlName="editeur" class="form-control"
                    [class.is-invalid]="isInvalid('editeur')"
@@ -131,7 +131,7 @@
             </div>
           </div>
 
-          <div class="col-md-3">
+          <div class="col-md-4">
             <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'forms-usager.isbn-issn' | translate }}</label>
             <input type="text" formControlName="isbn_issn" class="form-control"
                    [class.is-invalid]="isInvalid('isbn_issn')"
@@ -143,7 +143,7 @@
             <small class="form-text">{{ 'forms-usager.isbn-issn-hint' | translate }}</small>
           </div>
 
-          <div class="col-md-3">
+          <div class="col-md-4">
             <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'forms-usager.date-publication' | translate }}</label>
             <input type="text" formControlName="date_publication" class="form-control"
                    [class.is-invalid]="isInvalid('date_publication')"
@@ -153,7 +153,7 @@
             </div>
           </div>
 
-          <div class="col-md-3">
+          <div class="col-md-4">
             <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'forms-usager.type-monographie' | translate }}</label>
             <select formControlName="type_monographie" class="form-select"
                     [class.is-invalid]="isInvalid('type_monographie')">
@@ -165,15 +165,13 @@
             </div>
           </div>
 
-          <!-- Ligne 3 : référence Tipasa, plateforme (GOBI ou Leslibraires.ca), question de prix selon
-               la plateforme, source -->
-          <div class="col-md-3">
+          <div class="col-md-4">
             <label class="form-label">{{ 'form-peb-tipasa.reference-tipasa' | translate }}</label>
             <input type="text" formControlName="reference_tipasa" class="form-control"
                    [placeholder]="'form-peb-tipasa.reference-tipasa-placeholder' | translate">
             <small class="form-text">{{ 'form-peb-tipasa.reference-tipasa-hint' | translate }}</small>
           </div>
-          <div class="col-md-3">
+          <div class="col-md-4">
             <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'form-peb-tipasa.gobi-disponible' | translate }}</label>
             <select formControlName="gobi_vu_format_numerique" class="form-select"
                     [class.is-invalid]="isInvalid('gobi_vu_format_numerique')">
@@ -186,7 +184,7 @@
             <small class="form-text">{{ 'form-peb-tipasa.gobi-hint' | translate }}</small>
           </div>
 
-          <div class="col-md-3" *ngIf="form.get('gobi_vu_format_numerique')?.value === PLATEFORMES.gobi">
+          <div class="col-md-4" *ngIf="form.get('gobi_vu_format_numerique')?.value === PLATEFORMES.gobi">
             <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'form-peb-tipasa.gobi-365' | translate }}</label>
             <select formControlName="gobi_version_moins_365_usd" class="form-select"
                     [class.is-invalid]="isInvalid('gobi_version_moins_365_usd')">
@@ -199,7 +197,7 @@
             </div>
           </div>
 
-          <div class="col-md-3" *ngIf="form.get('gobi_vu_format_numerique')?.value === PLATEFORMES.libraires">
+          <div class="col-md-4" *ngIf="form.get('gobi_vu_format_numerique')?.value === PLATEFORMES.libraires">
             <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'form-peb-tipasa.libraires-500' | translate }}</label>
             <select formControlName="libraires_version_moins_500_cad" class="form-select"
                     [class.is-invalid]="isInvalid('libraires_version_moins_500_cad')">
@@ -212,7 +210,7 @@
             </div>
           </div>
 
-          <div class="col-md-3">
+          <div class="col-md-4">
             <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'forms-usager.source-info' | translate }}</label>
             <input type="url" formControlName="source_information" class="form-control"
                    [class.is-invalid]="isInvalid('source_information')"
