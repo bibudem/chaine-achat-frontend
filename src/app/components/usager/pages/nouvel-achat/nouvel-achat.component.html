@@ -338,19 +338,18 @@
         <h2 class="form-section__title">
           <i class="fas fa-dollar-sign"></i>{{ 'forms-usager.section-finances' | translate }}
         </h2>
-        <!-- Rangée Prix (quantité × prix unitaire), puis répartition du total entre les fonds -->
+        <!-- 3 champs par ligne : Quantité, Devise, Prix unitaire / Prix total devise, Prix total CAD,
+             Fonds budgétaire (les fonds partagés prennent toute la largeur en dessous) -->
         <div class="row g-3">
           <app-prix-quantite [form]="form" [submitted]="submitted" [exigeTousLesChamps]="exigeTousLesChamps"
                              [devisesMultiples]="devisesMultiples"></app-prix-quantite>
-        </div>
-        <div class="row g-3 mt-1">
           <app-fonds-repartition [fondsArray]="fondsRepartitionArray" [submitted]="submitted" [exigeTousLesChamps]="exigeTousLesChamps"
                                  [modeTotal]="true" [deviseTotale]="form.get('devise_originale')?.value"
                                  [deviseAutreTotale]="form.get('devise_autre_precision')?.value"
                                  [totalDevise]="form.get('prix_devise_originale')?.value"
                                  [totalCad]="form.get('prix_cad')?.value"></app-fonds-repartition>
 
-          <div class="col-md-6" *ngIf="afficherFondsSN">
+          <div class="col-md-4" *ngIf="afficherFondsSN">
             <label class="form-label" [class.required]="fondsSNRequis && exigeTousLesChamps" [class.requis-soumission]="fondsSNRequis && !exigeTousLesChamps">{{ 'forms-usager.fonds-sn' | translate }}</label>
             <input type="text" formControlName="fonds_sn_projet" class="form-control"
                    [class.is-invalid]="isInvalid('fonds_sn_projet')"
