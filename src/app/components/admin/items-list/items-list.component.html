@@ -346,7 +346,7 @@
                 <tr *ngFor="let item of pagedItems; trackBy: trackByItemId" class="align-top">
                   <ng-container *ngFor="let c of colonnesVisibles" [ngSwitch]="c.id">
                   <td *ngSwitchCase="'id'" class="col-id">
-                    <span class="fw-semibold text-muted id-badge" [class.id-badge--pending]="isPending(item)"
+                    <span class="text-muted id-badge" [class.id-badge--pending]="isPending(item)"
                           [title]="isPending(item) ? 'En attente de décision ACQ' : ''">
                       <i class="bi bi-bell-fill id-badge__pulse" *ngIf="isPending(item)"></i>
                       #{{ item.item_id }}

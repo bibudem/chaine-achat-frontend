@@ -301,19 +301,18 @@
 a.item-action-btn { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* ID — style discret */
-.items-table td.col-id .fw-semibold {
+.items-table td.col-id .id-badge {
   color: #94a3b8;
   font-size: .75rem;
 }
 
 /* Alerte visuelle — item présent dans la notification (décision ACQ en attente) */
+/* ID sans gras (même en attente) : la cloche suffit comme signal. */
 .id-badge {
   display:     inline-flex;
   align-items: center;
   gap:         .3rem;
-}
-.id-badge--pending {
-  font-weight: 700 !important;
+  font-weight: 400;
 }
 .id-badge__pulse {
   font-size: .68rem;
@@ -377,7 +376,6 @@ a.item-action-btn { display: inline-flex; align-items: center; text-decoration: 
 }
 
 .item-card__id {
-  font-weight: 700;
   font-size:   .82rem;
   color:       var(--text-gray, #607386);
 }
