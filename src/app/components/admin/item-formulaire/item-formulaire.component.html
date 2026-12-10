@@ -121,7 +121,8 @@
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.statut-bib' | translate }}</label>
               <select class="form-select form-control" formControlName="statut_bibliotheque">
-                <option *ngFor="let statut of options.statusOptions" [value]="statut">{{ statut }}</option>
+                <option value="">{{ 'item-formulaire.selectionner' | translate }}</option>
+                <option *ngFor="let s of statutsBibliotheque" [value]="s.valeur">{{ s.libelle }}</option>
               </select>
             </div>
           </div>

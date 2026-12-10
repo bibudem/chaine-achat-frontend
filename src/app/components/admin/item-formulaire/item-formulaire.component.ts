@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { Item, ItemFormulaireService, ApiResponse } from '../../../services/items-formulaire.service';
-import { ListeChoixOptions, TYPES_DOCUMENT_SUGGESTION, creationNoticeParDefaut, FORMATS, PLATEFORMES_PEB, LISTE_PLATEFORMES_PEB, FONDS_SUGGESTION_DEFAUT } from '../../../lib/ListeChoixOptions';
+import { ListeChoixOptions, TYPES_DOCUMENT_SUGGESTION, creationNoticeParDefaut, FORMATS, statutBibliothequeCanonique, STATUTS_BIBLIOTHEQUE, STATUTS_BIBLIOTHEQUE_SUGGESTION, STATUTS_BIBLIOTHEQUE_SUGGESTION_REFUS, STATUT_SUGGESTION_REFUSEE, PLATEFORMES_PEB, LISTE_PLATEFORMES_PEB, FONDS_SUGGESTION_DEFAUT } from '../../../lib/ListeChoixOptions';
 import { DialogService } from '../../../services/dialog.service';
 import { Location } from '@angular/common';
 import { ReponsesService } from '../../../services/reponses.service';
@@ -258,6 +258,18 @@ export class ItemFormulaireComponent implements OnInit {
         fondsCtrl.markAsDirty();
       }
     });
+  }
+
+  /** Menu « Statut de la demande » : mêmes options et libellés que les formulaires usager
+   *  (Suggestion reçue seulement pour une suggestion ; Suggestion refusée seulement si la
+   *  suggestion l'est déjà, le refus se faisant au tri). Une ancienne valeur hors liste reste
+   *  affichée pour ne pas être perdue. */
+  get statutsBibliotheque(): readonly { valeur: string; libelle: string }[] {
+    const actuel: string = this.itemForm.get('statut_bibliotheque')?.value || '';
+    const base = this.isSuggestionAchat()
+      ? (actuel === STATUT_SUGGESTION_REFUSEE ? STATUTS_BIBLIOTHEQUE_SUGGESTION_REFUS : STATUTS_BIBLIOTHEQUE_SUGGESTION)
+      : STATUTS_BIBLIOTHEQUE;
+    return !actuel || base.some(s => s.valeur === actuel) ? base : [...base, { valeur: actuel, libelle: actuel }];
   }
 
   /** PEB numérique : plateforme choisie (GOBI ou Leslibraires.ca), ou ancienne réponse Oui / Non. */
@@ -791,7 +803,8 @@ export class ItemFormulaireComponent implements OnInit {
           this.itemForm.patchValue({
             ...response.data,
             formulaire_type:        normalizedType,
-            devise_originale:       deviseConnue || !deviseOriginale ? deviseOriginale : 'Autre',
+            statut_bibliotheque:    statutBibliothequeCanonique((response.data as any).statut_bibliotheque),
+            devise_originale:      deviseConnue || !deviseOriginale ? deviseOriginale : 'Autre',
             devise_autre_precision: deviseConnue || !deviseOriginale ? '' : deviseOriginale,
           }, { emitEvent: false });
           this.updateDeviseAutreValidator();

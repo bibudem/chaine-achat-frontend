@@ -25,6 +25,21 @@ export const STATUTS_BIBLIOTHEQUE_VALEURS: readonly string[] = [
 export const STATUTS_BIBLIOTHEQUE: readonly { valeur: string; libelle: string }[] =
   STATUTS_BIBLIOTHEQUE_VALEURS.map(valeur => ({ valeur, libelle: valeur.replace(/ - /g, ' – ') }));
 
+/** Clé de comparaison : sans accents, tirets unifiés, espaces réduits, minuscules. */
+function cleStatut(v: string): string {
+  return v.normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[‐-―−]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+/** Ramène un statut enregistré avec une variante d'écriture (import, migration : « - A valider »
+ *  au lieu de « – À valider ») à la valeur exacte du menu, pour qu'il y soit sélectionné.
+ *  Valeur inconnue : rendue telle quelle. */
+export function statutBibliothequeCanonique<T>(v: T): T | string {
+  if (typeof v !== 'string' || !v) return v;
+  const cle = cleStatut(v);
+  return STATUTS_BIBLIOTHEQUE_VALEURS.find(s => cleStatut(s) === cle) ?? v;
+}
+
 // Statut par défaut d'une suggestion envoyée par la communauté UdeM (/suggestion-public) —
 // même valeur imposée par le backend (ReponsesController.createSuggestionPublique). Propre à
 // la suggestion d'achat : proposé seulement dans le formulaire de suggestion (complétion par
@@ -217,9 +232,8 @@ export class ListeChoixOptions {
     { label: 'Autre',                       code: 'Autre' }
   ];
 
-  // Options pour le statut (bibliothèque) — fiche d'item admin, tous types confondus : inclut
-  // le statut des suggestions publiques pour qu'un item qui le porte s'affiche correctement.
-  statusOptions = [STATUT_SUGGESTION_RECUE, ...STATUTS_BIBLIOTHEQUE_VALEURS];
+  // Statut (bibliothèque) de la fiche admin : voir ItemFormulaireComponent.statutsBibliotheque
+  // (mêmes listes que les formulaires usager : STATUTS_BIBLIOTHEQUE / _SUGGESTION).
 
 
   // Options pour la priorité

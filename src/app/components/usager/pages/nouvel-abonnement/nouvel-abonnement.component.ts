@@ -5,7 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { take } from 'rxjs/operators';
 import { ReponsesService } from '../../../../services/reponses.service';
 import { BibliothequesService } from '../../../../services/bibliotheques.service';
-import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE, FORMATS } from '../../../../lib/ListeChoixOptions';
+import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE, statutBibliothequeCanonique, FORMATS } from '../../../../lib/ListeChoixOptions';
 import { courrielsUdem, courrielUdem } from '../../../../lib/ValidateurCourriels';
 import { FondsRepartitionComponent } from '../../../shared/fonds-repartition/fonds-repartition.component';
 import { IDENTIFIANT_MAX, nettoyerIdentifiant } from '../../../../lib/IdentifiantDocument';
@@ -259,7 +259,7 @@ export class NouvelAbonnementComponent implements OnInit {
           fonds_sn_projet:            bd.fonds_sn_projet,
           source_information:         bd.source_information,
           note_commentaire:           bd.note_commentaire,
-          statut_bibliotheque:        bd.statut_bibliotheque,
+          statut_bibliotheque:        statutBibliothequeCanonique(bd.statut_bibliotheque),
           bibliotheque_note_interne:           bd.bibliotheque_note_interne,
         });
         this.chargerFondsRepartition(bd);

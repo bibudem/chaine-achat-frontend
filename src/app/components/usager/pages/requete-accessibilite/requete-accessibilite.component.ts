@@ -6,7 +6,7 @@ import { take } from 'rxjs/operators';
 import { ReponsesService } from '../../../../services/reponses.service';
 import { ConfigService, TauxRates } from '../../../../services/config.service';
 import { BibliothequesService } from '../../../../services/bibliotheques.service';
-import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE, FORMATS } from '../../../../lib/ListeChoixOptions';
+import { ListeChoixOptions, STATUTS_BIBLIOTHEQUE, statutBibliothequeCanonique, FORMATS } from '../../../../lib/ListeChoixOptions';
 import { convertirPrixCad, estDeviseConvertible } from '../../../../lib/ConversionDevise';
 import { IDENTIFIANT_MAX, nettoyerIdentifiant } from '../../../../lib/IdentifiantDocument';
 import { AuteurDemande, auteurSiAutre, messageServeur } from '../../../../lib/EditionCollaborative';
@@ -200,7 +200,7 @@ export class RequeteAccessibiliteComponent implements OnInit {
           prix_cad:                         bd.prix_cad,
           source_information:               bd.source_information,
           note_commentaire:                 bd.note_commentaire,
-          statut_bibliotheque:              bd.statut_bibliotheque,
+          statut_bibliotheque:              statutBibliothequeCanonique(bd.statut_bibliotheque),
           bibliotheque_note_interne:                 bd.bibliotheque_note_interne,
         });
         this.updateBesoinSpecifiqueDerive(this.form.get('besoin_specifique_format')!.value);
