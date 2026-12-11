@@ -327,7 +327,7 @@ export const FORM_TYPES: FormTypeInfo[] = ([
       { name: 'note_interne_dtdm',             required: false, example: 'À vérifier avec le TDM' },
       { name: 'statut_bibliotheque',                required: false, example: 'Soumettre aux ACQ' },
       { name: 'statut_acq',                        required: false, example: 'Traité' },
-      { name: 'suivi_acq',                         required: false, example: 'Commande éditeur' },
+      { name: 'suivi_acq',                         required: false, example: 'Achat : Commande créée' },
       { name: 'note_acq',                          required: false, example: 'Format accessible fourni' },
       { name: 'bibliotheque_note_interne',         required: false, example: 'Note interne bibliothèque' },
     ]

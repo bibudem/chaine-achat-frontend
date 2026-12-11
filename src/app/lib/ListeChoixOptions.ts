@@ -25,14 +25,48 @@ export const STATUTS_BIBLIOTHEQUE_VALEURS: readonly string[] = [
 export const STATUTS_BIBLIOTHEQUE: readonly { valeur: string; libelle: string }[] =
   STATUTS_BIBLIOTHEQUE_VALEURS.map(valeur => ({ valeur, libelle: valeur.replace(/ - /g, ' – ') }));
 
-/** Clé de comparaison : sans accents, tirets unifiés, espaces réduits, minuscules. */
-function cleStatut(v: string): string {
-  return v.normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/[‐-―−]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
+/** Suivi de la demande (ACQ) : tous les types sauf la Requête ACQ Accessibilité. */
+export const SUIVIS_ACQ_GENERAL: readonly string[] = [
+  'En attente de traitement',
+  'Commande créée',
+  'Abonnement modifié / annulé',
+  'Ressource électronique activée',
+  'Demande annulée (non traitée)',
+  'Demande reportée (budget atteint)',
+  'Envoi en bibliothèque sans catalogage',
+  'MONOS : saisie en cours',
+];
+
+/** Suivi de la demande (ACQ) de la Requête ACQ Accessibilité. */
+export const SUIVIS_ACQ_ACCESSIBILITE: readonly string[] = [
+  'En attente de traitement',
+  'Version numérique gratuite : courriel envoyé à l\'éditeur',
+  'Version numérique gratuite : PDF ou URL privé transmis à Accessibilité',
+  'Achat : Commande créée',
+  'Achat : Ressource électronique activée (Sofia)',
+  'Achat : Document papier transmis à Accessibilité (sans catalogage)',
+  'Demande annulée (non traitée)',
+];
+
+/** Suivis « ressource activée » : la personne à aviser lors de l'activation est cochée. */
+export const SUIVIS_RESSOURCE_ACTIVEE: readonly string[] = [
+  'Ressource électronique activée',
+  'Achat : Ressource électronique activée (Sofia)',
+];
+
+/** Menu « Suivi de la demande » selon le type. Un ancien suivi hors liste reste proposé. */
+export function suivisAcqPourType(formulaireType: string | null | undefined, actuel?: string | null): string[] {
+  const base = formulaireType === 'Requête ACQ Accessibilité' ? SUIVIS_ACQ_ACCESSIBILITE : SUIVIS_ACQ_GENERAL;
+  return actuel && !base.includes(actuel) ? [...base, actuel] : base as string[];
 }
 
-/** Ramène un statut enregistré avec une variante d'écriture (import, migration : « - A valider »
- *  au lieu de « – À valider ») à la valeur exacte du menu, pour qu'il y soit sélectionné.
+/** Clé de comparaison : sans accents, tirets unifiés, espaces réduits, minuscules. */
+function cleStatut(v: string): string {
+  return v.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+/** Valeur exacte du menu pour un statut écrit autrement (« - A valider » au lieu de « – À valider »).
  *  Valeur inconnue : rendue telle quelle. */
 export function statutBibliothequeCanonique<T>(v: T): T | string {
   if (typeof v !== 'string' || !v) return v;
@@ -232,8 +266,6 @@ export class ListeChoixOptions {
     { label: 'Autre',                       code: 'Autre' }
   ];
 
-  // Statut (bibliothèque) de la fiche admin : voir ItemFormulaireComponent.statutsBibliotheque
-  // (mêmes listes que les formulaires usager : STATUTS_BIBLIOTHEQUE / _SUGGESTION).
 
 
   // Options pour la priorité
@@ -317,15 +349,12 @@ export class ListeChoixOptions {
   ];
 
   // Options pour le suivi DIRCOL ACQ
-  dircolAcqSuiviOptions = [
-    'En attente de traitement',
-    'Commande créée',
-    'Abonnement modifié / annulé',
-    'Ressource électronique activée',
-    'Demande annulée (non traitée)',
-    'Demande reportée (budget atteint)',
-    'Envoi en bibliothèque sans catalogage',
-    'MONOS : saisie en cours',
+  dircolAcqSuiviOptions = [...SUIVIS_ACQ_GENERAL];
+
+  // Filtres Suivi ACQ : valeurs de tous les types
+  readonly tousSuivisAcqOptions: string[] = [
+    ...SUIVIS_ACQ_GENERAL,
+    ...SUIVIS_ACQ_ACCESSIBILITE.filter(s => !SUIVIS_ACQ_GENERAL.includes(s)),
   ];
 
   // Options pour le statut accessibilité

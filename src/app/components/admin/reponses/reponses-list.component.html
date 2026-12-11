@@ -42,14 +42,7 @@
 
     <select class="rl-filterbar__select rl-filterbar__select--wide" [(ngModel)]="selectedSuiviAcq" (ngModelChange)="applyFilters()">
       <option value="">Suivi ACQ</option>
-      <option value="En attente de traitement">En attente</option>
-      <option value="Commande créée">Commande créée</option>
-      <option value="Abonnement modifié / annulé">Abonnement modifié</option>
-      <option value="Ressource électronique activée">Ressource activée</option>
-      <option value="Demande annulée (non traitée)">Demande annulée</option>
-      <option value="Demande reportée (budget atteint)">Demande reportée</option>
-      <option value="Envoi en bibliothèque sans catalogage">Envoi sans catalogage</option>
-      <option value="MONOS : saisie en cours">MONOS : saisie</option>
+      <option *ngFor="let s of suivisAcq" [value]="s">{{ s }}</option>
     </select>
 
     <button class="rl-filterbar__reset"

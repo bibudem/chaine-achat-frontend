@@ -5,7 +5,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { ReponsesService, Reponse, PaginatedResponse } from '../../../services/reponses.service';
 import { DialogService } from '../../../services/dialog.service';
 import { PageEvent } from '@angular/material/paginator';
-import { formulaireTypeLabel, FORMULAIRE_TYPES_ORDRE } from '../../../lib/ListeChoixOptions';
+import { formulaireTypeLabel, FORMULAIRE_TYPES_ORDRE, ListeChoixOptions } from '../../../lib/ListeChoixOptions';
 
 export type SortDirection = 'asc' | 'desc' | '';
 
@@ -16,6 +16,7 @@ export type SortDirection = 'asc' | 'desc' | '';
 })
 export class ReponsesListComponent implements OnInit, OnDestroy {
   private querySub?: Subscription;
+  readonly suivisAcq = new ListeChoixOptions().tousSuivisAcqOptions;
 
   reponses: Reponse[] = [];
   filteredReponses: Reponse[] = [];
@@ -391,7 +392,7 @@ export class ReponsesListComponent implements OnInit, OnDestroy {
     if (s.includes('reportée') || s.includes('budget')) return 'bi-pause-circle';
     if (s.includes('activée') || s.includes('activé'))  return 'bi-check-circle';
     if (s.includes('commande'))                         return 'bi-cart-check';
-    if (s.includes('envoi') || s.includes('catalogage'))return 'bi-send';
+    if (s.includes('envoi') || s.includes('envoyé') || s.includes('transmis') || s.includes('catalogage')) return 'bi-send';
     if (s.includes('monos') || s.includes('saisie'))    return 'bi-pencil';
     if (s.includes('abonnement'))                       return 'bi-arrow-repeat';
     return 'bi-clock';

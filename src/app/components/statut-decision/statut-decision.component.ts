@@ -5,7 +5,7 @@ import { Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { ListeChoixOptions, formulaireTypeLabel, formulaireTypeIcon, creationNoticeParDefaut } from '../../lib/ListeChoixOptions';
+import { ListeChoixOptions, formulaireTypeLabel, formulaireTypeIcon, creationNoticeParDefaut, suivisAcqPourType, SUIVIS_RESSOURCE_ACTIVEE } from '../../lib/ListeChoixOptions';
 import { ouvrirFenetreImpression, ecrireImpressionBordereau } from '../../lib/PrintBordereau';
 import { Item, ItemFormulaireService } from '../../services/items-formulaire.service';
 import { ReponsesService } from '../../services/reponses.service';
@@ -24,7 +24,6 @@ type Expediteur = typeof EXPEDITEURS_COURRIEL[number]['valeur'];
 /** Pièce jointe du courriel : même limite que le backend (POST /courriels/decision). */
 const PJ_TAILLE_MAX = 3 * 1024 * 1024;
 const URL_RE = /^https?:\/\/\S+$/i;
-const SUIVI_RESSOURCE_ACTIVEE = 'Ressource électronique activée';
 
 /** Contenu base64 d'un fichier (sans le préfixe data:). */
 function lireBase64(fichier: File): Promise<string> {
@@ -180,7 +179,7 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
 
     // Ressource électronique activée : la personne à aviser lors de l'activation est cochée.
     this.form.get('suivi_acq')!.valueChanges.subscribe(suivi => {
-      if (suivi !== SUIVI_RESSOURCE_ACTIVEE) return;
+      if (!SUIVIS_RESSOURCE_ACTIVEE.includes(suivi)) return;
       const cible = this.notifTargets.find(t => t.key === 'personne');
       if (cible) cible.selected = true;
     });
@@ -575,6 +574,7 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
   get isNouvelAbonnement() { return this.formulaireType === 'Nouvel abonnement'; }
   get isPebTipasa()        { return this.formulaireType === 'PEB Tipasa numérique'; }
   get isAccessibilite()    { return this.formulaireType === 'Requête ACQ Accessibilité'; }
+  get suivisAcq(): string[] { return suivisAcqPourType(this.formulaireType, this.form?.get('suivi_acq')?.value); }
   get isSuggestion()       { return this.formulaireType.includes('Suggestion'); }
 
   get typeHeaderColor(): string {
@@ -770,7 +770,7 @@ export class StatutDecisionComponent implements OnInit, OnDestroy {
         key: 'personne', label: 'Bibliothèque : Personne à aviser lors de l\'activation', icon: 'bi-person-badge-fill',
         email: this.item.personne_a_aviser_courriel,
         description: 'Notifier lors de l\'activation de la ressource',
-        selected: this.form.get('suivi_acq')?.value === SUIVI_RESSOURCE_ACTIVEE
+        selected: SUIVIS_RESSOURCE_ACTIVEE.includes(this.form.get('suivi_acq')?.value)
       });
     }
   }

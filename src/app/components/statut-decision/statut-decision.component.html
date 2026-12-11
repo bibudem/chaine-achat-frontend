@@ -258,7 +258,7 @@
                 <select id="suivi_acq" formControlName="suivi_acq"
                         class="form-select form-select-lg">
                   <option value="" disabled>{{ 'acq-decision.selectionner-suivi' | translate }}</option>
-                  <option *ngFor="let o of options.dircolAcqSuiviOptions" [value]="o">{{ o }}</option>
+                  <option *ngFor="let o of suivisAcq" [value]="o">{{ o }}</option>
                 </select>
                 <small class="text-danger"
                   *ngIf="form.get('suivi_acq')?.invalid && form.get('suivi_acq')?.touched">

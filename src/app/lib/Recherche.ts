@@ -1,12 +1,9 @@
-/**
- * Recherche textuelle tolérante (même règle que le backend, util/recherche.js) :
- * insensible à la casse, aux accents (précomposés « é » ou décomposés « e + ◌́ ») et au type
- * d'apostrophe (’ ‘ ʼ ` ´ → '). Les fiches migrées contiennent souvent ces variantes.
- */
+/** Recherche insensible à la casse, aux accents et au type d'apostrophe (même règle que
+ *  le backend, util/recherche.js). */
 export function normaliserRecherche(texte: unknown): string {
   return String(texte ?? '')
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[‘’‛ʼ`´′]/g, "'")
     .toLowerCase();
 }

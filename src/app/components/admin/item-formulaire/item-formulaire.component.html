@@ -1169,7 +1169,7 @@
               <select class="form-select form-control" formControlName="suivi_acq"
                       [class.is-invalid]="isInvalid('suivi_acq')">
                 <option value="">{{ 'item-formulaire.selectionner' | translate }}</option>
-                <option *ngFor="let s of options.dircolAcqSuiviOptions" [value]="s">{{ s }}</option>
+                <option *ngFor="let s of suivisAcq" [value]="s">{{ s }}</option>
               </select>
               <div class="invalid-feedback" *ngIf="hasError('suivi_acq', 'required')">
                 {{ 'item-formulaire.obligatoire' | translate }}
