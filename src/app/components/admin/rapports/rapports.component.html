@@ -60,7 +60,7 @@
         <div class="col-md-4">
           <label for="rechercheTitre" class="form-label">{{ 'titre' | translate }}</label>
         
-            <input type="text" id="rechercheTitre" class="form-control" appSuggestionsSaisie="titre_document"
+            <input type="text" id="rechercheTitre" class="form-control"
                    [(ngModel)]="rechercheTitre" name="rechercheTitre"
                    placeholder="Rechercher par titre..."
                    [disabled]="isLoading"

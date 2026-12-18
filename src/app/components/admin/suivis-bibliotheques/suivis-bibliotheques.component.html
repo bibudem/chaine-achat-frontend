@@ -26,7 +26,7 @@
   <div class="sb-aide-barre">
     <p class="sb-aide">{{ (vue === 'montants' ? 'suivis.aide.montants' : 'suivis.aide.statuts') | translate }}</p>
     <div class="sb-aide-actions">
-      <input type="search" class="form-control sb-recherche" appSuggestionsSaisie="recherche" [(ngModel)]="recherche" (ngModelChange)="regrouper()"
+      <input type="search" class="form-control sb-recherche" [(ngModel)]="recherche" (ngModelChange)="regrouper()"
              [placeholder]="'suivis.filtres.rechercher-placeholder' | translate"
              [attr.aria-label]="'suivis.filtres.rechercher' | translate">
       <button type="button" class="btn btn-outline-secondary sb-btn-icone" (click)="reinitialiser()" [disabled]="isLoading"
