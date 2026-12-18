@@ -98,7 +98,7 @@
           <div class="col-md-3">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.titre-document' | translate }} <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" formControlName="titre_document"
+              <input type="text" class="form-control" formControlName="titre_document" appSuggestionsSaisie="titre_document"
                      [class.is-invalid]="isInvalid('titre_document')"
                      [placeholder]="'item-formulaire.titre-document-placeholder' | translate">
               <div class="invalid-feedback" *ngIf="hasError('titre_document', 'required')">
@@ -140,7 +140,7 @@
           <div class="col-md">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.editeur' | translate }} <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" formControlName="editeur"
+              <input type="text" class="form-control" formControlName="editeur" appSuggestionsSaisie="editeur"
                      [class.is-invalid]="isInvalid('editeur')"
                      [placeholder]="'item-formulaire.editeur-placeholder' | translate">
               <div class="invalid-feedback" *ngIf="hasError('editeur', 'required')">{{ 'item-formulaire.editeur-required' | translate }}</div>
@@ -245,7 +245,7 @@
                *ngIf="itemForm.get('format_support')?.value == FORMATS.imprime && !localisationSansObjet">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.localisation' | translate }}</label>
-              <input type="text" class="form-control" formControlName="localisation_emplacement">
+              <input type="text" class="form-control" formControlName="localisation_emplacement" appSuggestionsSaisie="localisation_emplacement">
             </div>
           </div>
 
@@ -1270,7 +1270,7 @@
           <div class="col-md-6">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.acq-responsable-nom' | translate }}</label>
-              <input type="text" class="form-control" formControlName="acq_responsable_nom">
+              <input type="text" class="form-control" formControlName="acq_responsable_nom" appSuggestionsSaisie="acq_responsable_nom">
               <small class="text-muted">
                 <i class="bi bi-info-circle me-1"></i>{{ 'item-formulaire.acq-responsable-nom-info' | translate }}
               </small>
@@ -1283,7 +1283,7 @@
           <div class="col-md-4">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.acq-responsable-nom' | translate }}</label>
-              <input type="text" class="form-control" formControlName="acq_responsable_nom">
+              <input type="text" class="form-control" formControlName="acq_responsable_nom" appSuggestionsSaisie="acq_responsable_nom">
               <small class="text-muted">
                 <i class="bi bi-info-circle me-1"></i>{{ 'item-formulaire.acq-responsable-nom-info' | translate }}
               </small>
@@ -1301,7 +1301,7 @@
           <div class="col-md-4">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.description-plateforme' | translate }}</label>
-              <input type="text" class="form-control" formControlName="description_plateforme">
+              <input type="text" class="form-control" formControlName="description_plateforme" appSuggestionsSaisie="description_plateforme">
               <small class="text-muted">
                 <i class="bi bi-info-circle me-1"></i>{{ 'item-formulaire.description-plateforme-info' | translate }}
               </small>

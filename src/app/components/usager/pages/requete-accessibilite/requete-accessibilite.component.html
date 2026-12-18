@@ -115,7 +115,7 @@
           <!-- Ligne 1 : titre, sous-titre -->
           <div class="col-md-6">
             <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'forms-usager.titre-document' | translate }}</label>
-            <input type="text" formControlName="titre_document" class="form-control"
+            <input type="text" formControlName="titre_document" appSuggestionsSaisie="titre_document" class="form-control"
                    [class.is-invalid]="isInvalid('titre_document')"
                    [placeholder]="'forms-usager.titre-placeholder' | translate">
             <div *ngIf="isInvalid('titre_document')" class="invalid-feedback">
@@ -132,7 +132,7 @@
           <!-- Ligne 2 : éditeur, ISBN, date de publication -->
           <div class="col-md-4">
             <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'forms-usager.editeur' | translate }}</label>
-            <input type="text" formControlName="editeur" class="form-control"
+            <input type="text" formControlName="editeur" appSuggestionsSaisie="editeur" class="form-control"
                    [class.is-invalid]="isInvalid('editeur')"
                    [placeholder]="'forms-usager.maison-edition-placeholder' | translate">
             <div *ngIf="isInvalid('editeur')" class="invalid-feedback">

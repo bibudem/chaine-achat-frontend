@@ -50,6 +50,7 @@ import { FondsBudgetaireMaskDirective, IsbnMaskDirective, EmailMaskDirective } f
 import { ValidationSaisieDirective } from './directives/validation-saisie.directive';
 import { InfobulleDirective } from './directives/infobulle.directive';
 import { CourrielUdemDirective } from './directives/courriel-udem.directive';
+import { SuggestionsSaisieDirective } from './directives/suggestions-saisie.directive';
 import {NotUserComponent} from "./components/not-user/not-user.component";
 import {ListFondsComponent} from "./components/configuration/fonds/list-fonds/list-fonds.component";
 import {ListBoxModule} from "@syncfusion/ej2-angular-dropdowns";
@@ -141,6 +142,7 @@ import { BibliothequesComponent } from './components/configuration/bibliotheques
     FiltreMultiComponent,
     InfobulleDirective,
     CourrielUdemDirective,
+    SuggestionsSaisieDirective,
     FondsBudgetaireSelectComponent,
     PieceJointeUploaderComponent,
     SuggestionEmbedComponent,
