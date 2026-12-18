@@ -192,7 +192,11 @@ Utilisateurs) — Azure AD (UdeM) sert uniquement de porte d'entrée à l'authen
 
 ## À propos
 
-**Chaîne d'acquisitions – Frontend** · Bibliothèques de l'Université de Montréal  
-Développée par Natalia Jabinschi
+**Chaîne d'acquisitions – Frontend** · [Bibliothèques de l'Université de Montréal](https://bib.umontreal.ca)
 
-© 2026 Bibudem – Tous droits réservés
+- **Autrice** : Natalia Jabinschi
+- **Responsable** : équipe DRIN des Bibliothèques de l'Université de Montréal
+
+## Licence
+
+Distribué sous licence MIT. Voir le fichier [LICENSE](LICENSE).
