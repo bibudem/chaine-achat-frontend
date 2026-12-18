@@ -125,7 +125,7 @@
           <!-- Ligne 2 : auteur, éditeur, ISBN / ISSN, date de publication -->
           <div class="col-md-3">
             <label class="form-label">{{ 'forms-usager.auteur' | translate }}</label>
-            <input type="text" formControlName="auteur" class="form-control"
+            <input type="text" formControlName="auteur" appSuggestionsSaisie="auteur" class="form-control"
                    [placeholder]="'forms-usager.auteur-placeholder' | translate">
           </div>
 

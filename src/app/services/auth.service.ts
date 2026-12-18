@@ -179,6 +179,8 @@ export class AuthService {
   /** Rôles du portail usager (/usager) — pour les droits communs (formulaires, "Mes
    *  demandes"...) ; utiliser isEmploye seul pour ce qui est réservé au personnel. */
   get isUsagerSpace(): boolean  { return this.isEmploye || this.isTechDoc; }
+  /** Personnel (même liste que ROLES_PERSONNEL du backend). */
+  get isPersonnel(): boolean    { return this.isAdmin || this.isTdm || this.isEmploye || this.isTechDoc; }
   /** Accès à la file de tri des suggestions publiques et à son historique (/usager/tri) :
    *  l'équipe TechDoc, plus Admin/SuperAdmin pour la supervision. */
   get canTrier(): boolean       { return this.isTechDoc || this.isAdmin; }

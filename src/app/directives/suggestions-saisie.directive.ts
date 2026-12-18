@@ -22,6 +22,7 @@ export class SuggestionsSaisieDirective implements OnInit, OnDestroy {
   constructor(private el: ElementRef<HTMLInputElement>, private http: HttpClient) {}
 
   ngOnInit(): void {
+    if (!this.champ) return;
     const input = this.el.nativeElement;
     this.liste.id = `suggestions-saisie-${++SuggestionsSaisieDirective.compteur}`;
     input.insertAdjacentElement('afterend', this.liste);

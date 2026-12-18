@@ -226,7 +226,7 @@
           <!-- Ligne 1 : titre, sous-titre -->
           <div class="col-md-6">
             <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'forms-usager.titre-document' | translate }}</label>
-            <input type="text" formControlName="titre_document" class="form-control"
+            <input type="text" formControlName="titre_document" [appSuggestionsSaisie]="suggestionsPour('titre_document')" class="form-control"
                    [class.is-invalid]="voirErreur('titre_document')"
                    [placeholder]="'forms-usager.titre-placeholder' | translate">
             <div *ngIf="voirErreur('titre_document')" class="invalid-feedback">
@@ -243,7 +243,7 @@
           <!-- Ligne 2 : auteur, éditeur, ISBN / ISSN -->
           <div class="col-md-4">
             <label class="form-label" [class.required]="exigeTousLesChamps" [class.requis-soumission]="!exigeTousLesChamps">{{ 'form-suggestion.auteur-autrice' | translate }}</label>
-            <input type="text" formControlName="auteur" class="form-control"
+            <input type="text" formControlName="auteur" [appSuggestionsSaisie]="suggestionsPour('auteur')" class="form-control"
                    [class.is-invalid]="voirErreur('auteur')"
                    [placeholder]="'form-suggestion.auteur-placeholder' | translate">
             <div *ngIf="voirErreur('auteur')" class="invalid-feedback">
@@ -253,7 +253,7 @@
 
           <div class="col-md-4">
             <label class="form-label">{{ 'forms-usager.editeur' | translate }}</label>
-            <input type="text" formControlName="editeur" class="form-control"
+            <input type="text" formControlName="editeur" [appSuggestionsSaisie]="suggestionsPour('editeur')" class="form-control"
                    [placeholder]="'forms-usager.maison-edition-placeholder' | translate">
           </div>
 

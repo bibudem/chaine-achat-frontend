@@ -38,7 +38,7 @@
     <form class="ts-filters" (ngSubmit)="rechercher()">
       <div class="ts-filters__search">
         <i class="bi bi-search"></i>
-        <input type="search" class="form-control form-control-sm" name="recherche" [(ngModel)]="recherche"
+        <input type="search" class="form-control form-control-sm" name="recherche" appSuggestionsSaisie="titre_document" [(ngModel)]="recherche"
                [placeholder]="'tri-suggestions-page.recherche-placeholder' | translate"
                [attr.aria-label]="'tri-suggestions-page.recherche-aria' | translate">
       </div>

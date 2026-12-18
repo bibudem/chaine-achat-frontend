@@ -172,7 +172,7 @@
           <div class="col-md" *ngIf="isSuggestionAchat()">
             <div class="mb-3">
               <label class="form-label">{{ 'item-formulaire.auteur' | translate }} <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" formControlName="auteur"
+              <input type="text" class="form-control" formControlName="auteur" appSuggestionsSaisie="auteur"
                      [class.is-invalid]="isInvalid('auteur')"
                      [placeholder]="'item-formulaire.auteur-placeholder' | translate">
               <div class="invalid-feedback" *ngIf="hasError('auteur', 'required')">{{ 'item-formulaire.auteur-required' | translate }}</div>

@@ -35,7 +35,7 @@
 
     <div class="filterbar__search">
       <i class="bi bi-search filterbar__search-icon"></i>
-      <input type="text" class="filterbar__search-input"
+      <input type="text" class="filterbar__search-input" appSuggestionsSaisie="recherche"
              [placeholder]="'items.recherche-placeholder' | translate"
              [(ngModel)]="searchTerm"
              (keyup.enter)="onSearch()"
