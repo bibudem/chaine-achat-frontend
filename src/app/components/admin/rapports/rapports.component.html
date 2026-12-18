@@ -70,7 +70,7 @@
         <!-- Demandeur -->
         <div class="col-md-4">
           <label for="demandeur" class="form-label">{{ 'rapport.demandeur' | translate }}</label>
-          <input type="text" id="demandeur" class="form-control" appSuggestionsSaisie="demandeur"
+          <input type="text" id="demandeur" class="form-control"
                  [(ngModel)]="filtres.demandeur" name="demandeur"
                  [placeholder]="'rapport.recherche-partielle' | translate"
                  [disabled]="isLoading">

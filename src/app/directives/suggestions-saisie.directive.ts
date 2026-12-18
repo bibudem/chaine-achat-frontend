@@ -5,9 +5,9 @@ import { catchError, debounceTime, distinctUntilChanged, map, switchMap } from '
 import { environment } from '../../environments/environment';
 
 /**
- * Suggestions de saisie : propose sous un champ texte les valeurs déjà enregistrées dans les
- * fiches pour ce champ (comme dans Mentor). Usage : <input appSuggestionsSaisie="editeur">.
- * Champs disponibles : voir CHAMPS_SUGGESTIONS (backend, controllers/items.js).
+ * Propose sous un champ texte les valeurs déjà enregistrées pour ce champ.
+ * Usage : <input appSuggestionsSaisie="editeur">. Sans nom de champ, la directive ne fait rien.
+ * Champs disponibles : CHAMPS_SUGGESTIONS (backend, controllers/items.js).
  */
 @Directive({ selector: 'input[appSuggestionsSaisie]' })
 export class SuggestionsSaisieDirective implements OnInit, OnDestroy {
@@ -49,7 +49,7 @@ export class SuggestionsSaisieDirective implements OnInit, OnDestroy {
     if (enCache) return of(enCache);
     const params = new HttpParams().set('champ', this.champ).set('q', terme);
     return this.http.get<{ data?: string[] }>(`${environment.apiUrl}/items/suggestions`, { params }).pipe(
-      map(res => Array.isArray(res?.data) ? res.data : []),
+      map(res => Array.isArray(res?.data) ? res.data.filter(v => typeof v === 'string') : []),
       map(valeurs => { SuggestionsSaisieDirective.cache.set(cle, valeurs); return valeurs; }),
       catchError(() => of([] as string[])),
     );

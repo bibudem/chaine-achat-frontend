@@ -72,8 +72,9 @@ export class SuggestionPublicComponent implements OnInit {
   /** Section « TechDoc Tri » : modifiable par l'équipe de tri seulement. */
   get peutSuiviTri(): boolean { return this.authService.canSuiviTri; }
 
-  /** Suggestions de saisie réservées au personnel (la communauté UdeM ne voit pas les demandes). */
+  /** Suggestions de saisie : personnel seulement, la communauté UdeM ne voit pas les demandes. */
   suggestionsPour(champ: string): string { return this.authService.isPersonnel ? champ : ''; }
+
   private demandeurOrigine: { nom: string; courriel: string } | null = null;
   /** Catégorie de document d'origine (suggestion du site Web) : conservée si le type de
    *  document ne permet pas de la déduire (voir categorieDepuisTypeDocument). */
