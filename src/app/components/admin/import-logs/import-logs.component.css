@@ -31,7 +31,7 @@
   cursor: pointer;
   transition: border-color .15s, background .15s;
 }
-.ilog-filters__select:has(option[value=""]:checked) { color: #aab4c0; }
+.ilog-filters__select:has(option[value=""]:checked) { color: #64748b; }
 .ilog-filters__select option { color: #334155; }
 .ilog-filters__select:focus {
   border-color: #93c5fd; background: #fff;
@@ -49,7 +49,7 @@
   height: 30px;
   transition: border-color .15s, background .15s;
 }
-.ilog-filters__input::placeholder { color: #aab4c0; }
+.ilog-filters__input::placeholder { color: #64748b; }
 .ilog-filters__input:focus {
   border-color: #93c5fd; background: #fff;
   box-shadow: 0 0 0 3px #dbeafe55; outline: none;

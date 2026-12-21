@@ -6,13 +6,10 @@
 
 /* =============================================
    CHAMPS DÉSACTIVÉS
-   Inclut ng-select qui a son propre sélecteur.
+   Fond et couleur du texte : voir css_udem.css (texte non atténué pour rester lisible).
    ============================================= */
 .form-control:disabled,
-.form-select:disabled,
-ng-select.ngs-control.ng-select-disabled .ng-select-container {
-  background-color: var(--light-gray);
-  opacity: 0.7;
+.form-select:disabled {
   cursor: not-allowed;
 }
 

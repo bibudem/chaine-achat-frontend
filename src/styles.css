@@ -82,7 +82,7 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
   outline: none;
   transition: border-color .15s, background .15s, box-shadow .15s;
 }
-.filterbar__search-input::placeholder { color: #94a3b8; }
+.filterbar__search-input::placeholder { color: #64748b; }
 .filterbar__search-input:focus {
   border-color: #93c5fd;
   background: #fff;
@@ -129,9 +129,9 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
   box-shadow: 0 0 0 3px #dbeafe55;
 }
 /* Placeholder discret quand aucune option sélectionnée */
-.filterbar__select:has(option[value=""]:checked) { color: #aab4c0; }
+.filterbar__select:has(option[value=""]:checked) { color: #64748b; }
 .filterbar__select option { color: #334155; }
-.filterbar__input::placeholder { color: #aab4c0; }
+.filterbar__input::placeholder { color: #64748b; }
 
 /* Plage de dates */
 .filterbar__dategroup {
@@ -210,7 +210,7 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 .filterbar__export:disabled { color: #a0aec0; background: #f8fafc; border-color: #e2e8f0; cursor: not-allowed; }
 
 /* Compteur de résultats */
-.filterbar__count { font-size: .74rem; color: #a0aec0; white-space: nowrap; }
+.filterbar__count { font-size: .74rem; color: #64748b; white-space: nowrap; }
 
 /* Responsive */
 @media (max-width: 991px) {

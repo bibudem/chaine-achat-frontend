@@ -24,6 +24,12 @@
 
   --typo-aide:     0.75rem;   /* 12 px — textes d'aide sous les champs */
   --couleur-aide:  #66788a;   /* gris des textes d'aide : le plus pâle qui garde un contraste AA (4,5:1) sur blanc */
+
+  /* Champs de saisie (admin et usager) — contrastes sur blanc */
+  --champ-texte:     #1F2937; /* valeur saisie : 14,7:1 */
+  --champ-indicatif: #5F6E7D; /* placeholder : 5,2:1 (AA) */
+  --champ-bordure:   #8592A0; /* contour : 3,2:1 (AA composants) */
+  --champ-inactif:   #F1F3F5; /* fond d'un champ désactivé ou en lecture seule */
   --typo-label:    0.875rem;  /* 14 px */
   --typo-texte:    1rem;      /* 16 px */
   --typo-texte-l:  1.125rem;  /* 18 px */
@@ -768,13 +774,11 @@ select.form-control,
 .select2-container--default select.select2-selection--single,
 .select2-container--default .select2-selection--single select.select2-search__field,
 select.typeahead, select.tt-query, select.tt-hint {
-  outline: 1px solid var(--border-gray);
-  color: var(--medium-gray);
+  color: var(--champ-texte);
 }
 
 .form-control {
-  outline: 1px solid var(--border-gray);
-  color: var(--medium-gray);
+  color: var(--champ-texte);
   font-family: 'Figtree', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   border: 1px solid var(--light-gray);
   border-radius: 8px;
@@ -1540,11 +1544,11 @@ input[type="date"],
 .ms-trigger {
   min-height: 46px !important;
   border-radius: 8px !important;
-  border: 1px solid var(--light-gray) !important;
+  border: 1px solid var(--champ-bordure) !important;
   background-color: var(--white) !important;
   font-size: 0.9rem !important;
   padding: 0 1rem !important;
-  color: var(--medium-gray) !important;
+  color: var(--champ-texte) !important;
   box-shadow: none !important;
   transition: all 0.15s ease;
   font-family: 'Figtree', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
@@ -1552,7 +1556,7 @@ input[type="date"],
 .form-control:hover,
 .form-select:hover,
 input[type="date"]:hover,
-.ms-trigger:hover { border-color: var(--border-gray) !important; }
+.ms-trigger:hover { border-color: var(--text-gray) !important; }
 
 .form-control:focus,
 .form-select:focus,
@@ -1562,7 +1566,18 @@ input[type="date"]:focus,
   box-shadow: 0 0 0 3px rgba(35,128,209,.15) !important;
   outline: none !important;
 }
-.form-control::placeholder { font-size: 0.85rem; color: var(--border-gray); }
+.form-control::placeholder { font-size: 0.85rem; color: var(--champ-indicatif); opacity: 1; }
+
+/* Champ désactivé ou en lecture seule : fond grisé, mais texte toujours lisible
+   (sans opacité réduite ; -webkit-text-fill-color contre l'atténuation de Safari). */
+.form-control:disabled,
+.form-select:disabled,
+.form-control[readonly] {
+  background-color: var(--champ-inactif) !important;
+  color: var(--champ-texte) !important;
+  -webkit-text-fill-color: var(--champ-texte);
+  opacity: 1;
+}
 .form-select { background-position: right 0.9rem center; background-size: 14px; }
 input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: pointer; }
 .bib-input-icon { border-radius: 0 8px 8px 0 !important; }

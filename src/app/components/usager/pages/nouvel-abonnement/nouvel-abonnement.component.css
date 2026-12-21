@@ -40,7 +40,7 @@
 /* ── Champs en lecture seule ───────────────────────────────── */
 .form-control[readonly] {
   background: var(--abo-light) !important;
-  color:      var(--text-gray) !important;
+  color:      var(--champ-texte) !important;
   cursor:     default;
 }
 
