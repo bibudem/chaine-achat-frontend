@@ -272,6 +272,11 @@
 .items-table td.col-actions { white-space: nowrap; padding-top: .45rem; }
 .items-table td.col-titre .fw-semibold { font-weight: 500; }
 
+/* Sous-textes (type · support, éditeur, localisation) : le thème impose un .text-muted
+   très pâle (#a5abcc) et .small réduit à 80 % ; on garde un gris lisible (5:1) et une taille suffisante. */
+.items-table td .small { font-size: .75rem; line-height: 1.35; }
+.items-table td .text-muted { color: #64748b !important; }
+
 /* Hover sur les lignes */
 .items-table tbody tr { transition: background .1s; }
 .items-table tbody tr:hover td { background: #f8fafc; }
@@ -306,8 +311,8 @@ a.item-action-btn { display: inline-flex; align-items: center; text-decoration: 
   flex-direction: column-reverse;
   align-items:    center;
   gap:            .4rem;
-  color: #94a3b8;
-  font-size: .75rem;
+  color: #64748b !important;
+  font-size: .8rem;
 }
 
 /* Alerte visuelle — item présent dans la notification (décision ACQ en attente) */
