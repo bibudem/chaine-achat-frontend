@@ -111,6 +111,10 @@
   vertical-align: middle;
 }
 .rl-table tbody tr:last-child td { border-bottom: none; }
+
+/* ID et courriel : gris lisible (5:1) au lieu du .text-muted très pâle du thème (#a5abcc). */
+.rl-id,
+.rl-table td.rl-courriel { color: #64748b !important; font-size: .8rem; }
 .rl-table tbody tr:hover td { background: #f8fafc; }
 .rl-table tbody tr.row-expanded td { background: #f8fafc !important; border-bottom: none !important; }
 

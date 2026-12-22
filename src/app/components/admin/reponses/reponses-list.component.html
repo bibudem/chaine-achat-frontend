@@ -109,7 +109,7 @@
           <tr [id]="'reponse-row-' + reponse.id"
               [class.row-expanded]="expandedId === reponse.id"
               [class.row-highlighted]="highlightId === reponse.id">
-            <td class="text-muted small">#{{ reponse.id }}</td>
+            <td class="text-muted small rl-id">#{{ reponse.id }}</td>
             <td>
               <div class="rl-badges">
                 <span class="badge-type" [ngClass]="getTypeBadgeClass(reponse.type_formulaire)">
@@ -135,7 +135,7 @@
                 <i class="bi bi-pencil"></i> {{ reponse.modifie_par_nom }}, {{ reponse.date_modification | date:'d MMM' }}
               </div>
             </td>
-            <td class="small text-muted">{{ reponse.usager_courriel || '—' }}</td>
+            <td class="small text-muted rl-courriel">{{ reponse.usager_courriel || '—' }}</td>
             <td class="small text-nowrap">{{ formatDate(reponse.dateA) }}</td>
             <td class="text-center">
               <button class="btn btn-sm"
@@ -155,7 +155,7 @@
                 <!-- En-tête panneau -->
                 <div class="panel-header d-flex justify-content-between align-items-center">
                   <div>
-                    <span class="text-muted small me-2">#{{ expandedReponse.id }}</span>
+                    <span class="text-muted small me-2 rl-id">#{{ expandedReponse.id }}</span>
                     <strong>{{ formulaireTypeLabel(expandedReponse.type_formulaire) }}</strong>
                   </div>
                   <span class="badge bg-light text-dark border small">
